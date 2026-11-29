@@ -152,6 +152,7 @@ class CorpusCompositions
     raise Invalid, 'expected at least one inventory source' unless sources.is_a?(Array) && !sources.empty?
     directory = File.dirname(manifest) + '/'
     expected = Set.new
+    conflicts = {}
     sources.each do |source|
       entries, by_id = inventory(source)
       selected = ids(source['caps'], 'caps')
@@ -170,10 +171,15 @@ class CorpusCompositions
         end
         metadata = yaml(contents(directory + File.basename(meta)))
         raise Invalid, "#{meta} declares a different id" unless metadata['id'] == id
+        conflicts[id] = ids(metadata.fetch('conflicts', []), 'conflicts')
         ids(metadata.fetch('requires', []), 'requires').each { |dep| walk.call(dep, pending + [id]) }
         visited << id
       end
       selected.each { |id| walk.call(id, []) }
+    end
+    conflicts.each do |id, excluded|
+      incompatible = excluded & conflicts.keys
+      raise Invalid, "#{id} conflicts with selected #{incompatible.join(', ')}" unless incompatible.empty?
     end
     copies = @files.select { |p| p.start_with?(directory) && (p.end_with?('.md') || p.end_with?('.meta.yaml')) }
     extra = copies.to_set - expected

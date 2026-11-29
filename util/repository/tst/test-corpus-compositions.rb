@@ -93,6 +93,17 @@ class CorpusCompositionsTest < Minitest::Test
     end
   end
 
+  def test_transitive_conflict_in_materialized_profile
+    fixture do
+      path = "#{INV}/group/a.meta.yaml"
+      write(path, File.read(path) + "conflicts: [c]\n")
+      materialize
+      source = commit('Conflicting transitive selection')
+      manifest("ref: #{source}")
+      assert_match(/a conflicts with selected c/, audit.errors.join)
+    end
+  end
+
   def test_ref_source_and_exact_transitive_copies
     fixture do
       assert_empty audit.errors
