@@ -87,7 +87,7 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 
 ### Verify Haskell changes
 
-The following policy governs the CI automation in [#238](https://github.com/normenmueller/ai4X/issues/238). Until it is implemented, continue using all checks required by the current workflow.
+On a technical draft PR, the first run publishes `draft-verify`. To obtain the required `verify` check, Gertrud selects the current PR revision’s completed `verify.yml` pull request run and executes `gh-gertrud run rerun <run-id>` (all jobs). Verify the run belongs to the current PR head before handoff. A push to a PR already marked ready runs the full technical check automatically.
 
 - **Development.** Test the affected Haskell code locally. Routine draft pushes run the remote structure and licensing checks.
 - **Handoff.** For a change that requires Haskell verification, Gertrud triggers the full Linux Haskell check while the PR is still a draft. Require a successful run for the current PR revision before marking it ready for review or moving the Story to `In review`. For an already reviewable PR without a successful full check on its current revision, Gertrud triggers and verifies that run before PO handoff or merge. A subsequent push invalidates the previous result and requires a fresh Linux run before merge. A successful draft-only check cannot satisfy this gate. Gertrud handles the trigger.

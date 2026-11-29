@@ -1,4 +1,6 @@
 name: verify
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('verify PR #{0}', github.event.pull_request.number) || format('verify {0}', github.ref_name) }}
 
 on:
   push:
@@ -15,8 +17,13 @@ jobs:
     name: structure
     runs-on: ubuntu-latest
     outputs:
-      haskell_required: ${{ steps.changes.outputs.haskell_required }}
-      haskell_reason: ${{ steps.changes.outputs.haskell_reason }}
+      haskell_required: ${{ steps.select.outputs.required }}
+      haskell_deferred: ${{ steps.select.outputs.deferred }}
+      checkout_tree: ${{ steps.select.outputs.tree }}
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -85,7 +92,7 @@ jobs:
           fi
 
           haskell_required=true
-          haskell_reason='Haskell runs: changed paths were not proven documentation-only.'
+          haskell_reason='Linux verification required: changed paths were not proven documentation-only.'
           base_sha=''
           head_sha=''
 
@@ -99,7 +106,7 @@ jobs:
               head_sha="$CURRENT_SHA"
               ;;
             *)
-              haskell_reason="Haskell runs: event '$EVENT_NAME' has no trusted changed-path comparison."
+              haskell_reason="Linux verification required: event '$EVENT_NAME' has no trusted changed-path comparison."
               ;;
           esac
 
@@ -120,7 +127,7 @@ jobs:
                   comparison_sha="$merge_base_sha"
                 else
                   comparison_ready=false
-                  haskell_reason='Haskell runs: no trusted pull-request merge base was available.'
+                  haskell_reason='Linux verification required: no trusted pull-request merge base was available.'
                 fi
               fi
 
@@ -143,34 +150,53 @@ jobs:
                 done < "$changed_paths_file"
 
                 if (( changed_path_count == 0 )); then
-                  haskell_reason='Haskell runs: the trusted comparison contained no changed paths.'
+                  haskell_reason='Linux verification required: the trusted comparison contained no changed paths.'
                 else
                   if [[ "$documentation_only" == true ]]; then
                     haskell_required=false
-                    haskell_reason="Haskell skips: all $changed_path_count changed path(s) are explicitly documentation-only."
+                    haskell_reason="Documentation exemption: all $changed_path_count changed path(s) are explicitly documentation-only."
                   else
                     printf -v quoted_path '%q' "$first_technical_path"
-                    haskell_reason="Haskell runs: changed path $quoted_path is technical or unknown."
+                    haskell_reason="Linux verification required: changed path $quoted_path is technical or unknown."
                   fi
                 fi
               elif [[ "$comparison_ready" == true ]]; then
-                haskell_reason='Haskell runs: the changed-path comparison failed.'
+                haskell_reason='Linux verification required: the changed-path comparison failed.'
               fi
             else
-              haskell_reason='Haskell runs: comparison SHAs were missing, invalid, or unavailable.'
+              haskell_reason='Linux verification required: comparison SHAs were missing, invalid, or unavailable.'
             fi
           fi
 
-          {
-            printf 'haskell_required=%s\n' "$haskell_required"
-            printf 'haskell_reason=%s\n' "$haskell_reason"
-          } >> "$GITHUB_OUTPUT"
-
-          {
-            printf '### Haskell selection\n\n'
-            printf -- '- Required: `%s`\n' "$haskell_required"
-            printf -- '- Reason: %s\n' "$haskell_reason"
-          } >> "$GITHUB_STEP_SUMMARY"
+          printf 'haskell_required=%s\n' "$haskell_required" >> "$GITHUB_OUTPUT"
+          printf 'Path classification: %s\n' "$haskell_reason" >> "$GITHUB_STEP_SUMMARY"
+      - name: Find a matching PR verification
+        id: reuse
+        if: github.event_name == 'push' && steps.changes.outputs.haskell_required == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          source=$(python3 util/repository/haskell-reuse.py) || source=''
+          printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"
+      - name: Select Linux verification
+        id: select
+        env:
+          REQUIRED: ${{ steps.changes.outputs.haskell_required }}
+          SOURCE: ${{ steps.reuse.outputs.source }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        run: |
+          deferred=false
+          if [[ "$REQUIRED" == true && "$DRAFT" == true && "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+            REQUIRED=false
+            deferred=true
+            echo 'Draft verification only. Re-run all jobs on this revision before review.' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$SOURCE" ]]; then
+            REQUIRED=false
+            printf 'Reusing [the successful Linux job](%s) for the identical Git tree.\n' "$SOURCE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          tree=$(git rev-parse 'HEAD^{tree}')
+          printf 'required=%s\ndeferred=%s\ntree=%s\n' "$REQUIRED" "$deferred" "$tree" >> "$GITHUB_OUTPUT"
       - name: Verify integrated trunk return route
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/trunk'
         run: ./util/repository/verify-session-continuity.sh . --integration
@@ -190,7 +216,7 @@ jobs:
         run: make licensing-check
 
   haskell:
-    name: haskell
+    name: haskell (${{ needs.structure.outputs.checkout_tree }})
     needs: structure
     if: ${{ always() && needs.structure.outputs.haskell_required == 'true' }}
     runs-on: ubuntu-latest
@@ -198,6 +224,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Confirm the Linux checkout
+        env:
+          EXPECTED_TREE: ${{ needs.structure.outputs.checkout_tree }}
+        run: test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
       - uses: haskell-actions/setup@cd0d9bdd65b20557f41bea4dbe43d0b5fbbfe553 # v2.11.0
         with:
           ghc-version: 9.10.3
@@ -206,7 +236,7 @@ jobs:
         run: make haskell-check
 
   verify:
-    name: verify
+    name: ${{ needs.structure.outputs.haskell_deferred == 'true' && 'draft-verify' || 'verify' }}
     needs: [structure, licensing, haskell]
     if: ${{ always() }}
     runs-on: ubuntu-latest
