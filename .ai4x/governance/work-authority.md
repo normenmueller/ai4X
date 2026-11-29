@@ -38,16 +38,18 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
 
-Explicit Product Owner release of one exact Ready Issue authorizes its declared work envelope through `In review`:
+The PO may release a named Ready Story or explicitly ask Gertrud to start the next Ready Story. For the latter, read the current Epic’s Focus board from top to bottom. Among its open Ready Stories assigned to Gertrud, select the first whose dependencies and work contract allow it to start. Report the reason for passing over a higher-ranked assigned Ready Story. If none can start, report the blocker or the empty selection to the PO. If the current Epic or Focus order cannot be established, report the missing information and pause selection. A notification of a Ready status or assignment alone is a board update. Each start instruction covers one Story.
+
+Once the exact Ready Issue is identified, its release authorizes the declared work envelope through `In review`:
 
 ```text
 implementation
 -> capability-matched co-authoring when triggered
+-> for implementation Stories, publish the first reviewable commit and open its linked draft PR
 -> independent review when required
 -> corrections within the same scope
 -> verification
--> commit and branch publication
--> focused Pull Request and CI
+-> publish the verified revision and follow PR checks
 -> In review
 ```
 
@@ -77,8 +79,8 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 
 1. **Prepare the worktree.** Keep the primary checkout on `trunk`. Inspect `git worktree list --porcelain`. For new work, use `git worktree add -b <branch> <sibling-path> <published-trunk-oid>`. The sibling path mirrors the branch name under the directory containing the primary checkout, for example `doc/update-guide/`. For existing work, inspect and reuse its matching worktree. Preserve unexpected changes and occupied paths.
 2. **Verify before editing.** In the topic worktree run `python3 util/repository/verify-delivery.py worktree <branch> --new`. This compares a new branch with live published `trunk`. Omit `--new` when resuming an existing branch, including one newly checked out on this machine. Resolve a failed check before editing. For a fresh-session greeting, follow [Cold Start](../operation/session-continuity.md) from published `trunk` unless a branch-specific return route was explicitly prepared.
-3. **Prepare the revision.** Make the authorized change. For a Project Memory change, record in the PR which Corpus contracts were compared and what changed or why the decision belongs to this project. Run the [proportionate repository checks](../../CONTRIBUTING.md#delivery) and obtain any required independent review. Commit with the authorized identity. Honor an expressly narrower stopping point.
-4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
+3. **Prepare the revision.** Make the authorized change. For a Project Memory change, record in the PR which Corpus contracts were compared and what changed or why the decision belongs to this project. Run the [proportionate repository checks](../../CONTRIBUTING.md#delivery) and obtain any required independent review. For an implementation Story, publish the first reviewable commit as a linked draft PR using step 4, then continue verification and independent review on that PR. Commit with the authorized identity. Honor an expressly narrower stopping point.
+4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
 ### Apply lifecycle decisions
@@ -101,6 +103,7 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
   and it is ready for Product Owner review.
 - Use the [independent reviewer criteria](../TEAM.md#independent-reviewer) for findings, evidence and residual risks.
 - When selecting the first Story of an Epic, move both to `Refinement`. Clarify the Epic outcome and its contribution to the milestone, and refine the selected Story's acceptance criteria. Pull subsequent Stories into refinement as their turn approaches.
+- Each implementation Story has its own linked PR against `trunk`. Keep it in draft during implementation and technical review, then mark it ready for review at the Story’s existing `In review` gate. The parent Epic tracks the integrated outcome across these PRs.
 - When implementation of the first authorized Story begins, move both Story and Epic to `In progress`. The Epic tracks the overall work while its Stories pass through their own review and acceptance gates. A milestone may ship while the Epic continues into a later release.
 - After all Stories of an Epic are merged and `Done`, review the integrated Epic
   against its acceptance criteria and dependency boundaries before requesting
