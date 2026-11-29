@@ -71,6 +71,7 @@ The [Need-to-Capability design](doc/system-design/need-to-capability/README.md) 
 
 # Explore ai4X
 
+- [Install the ai4X CLI](INSTALL.md)
 - [Browse the documentation](doc/README.md)
 - [Browse the issue boards](https://github.com/users/normenmueller/projects/3) · [Contribute to ai4X](CONTRIBUTING.md)
 

@@ -1,4 +1,4 @@
-.PHONY: verify structure-check licensing-check haskell-check
+.PHONY: verify structure-check licensing-check haskell-check install uninstall
 
 GHC_VERSION := 9.10.3
 CABAL_VERSION := 3.16.1.0
@@ -167,6 +167,9 @@ LEGACY_DIRS := \
 verify: structure-check licensing-check haskell-check
 	@git diff --check
 	@echo '[ai4x] verify: passed'
+
+install uninstall:
+	@sh util/install-cli.sh $@
 
 structure-check:
 	@for path in $(REQUIRED_FILES); do \
