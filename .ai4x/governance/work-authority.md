@@ -57,6 +57,8 @@ The Ready Issue covers only the declared work through `In review`. Apply the exa
 
 The PO personally performs the squash merge into `trunk`. Hand the reviewed revision to the PO once the required checks pass.
 
+For v0.1, merge each accepted Story directly into `trunk`, the tested integration branch. Milestones group work for planning and can contribute to the same release. Use the Story-to-trunk workflow across milestones. A release requires a separate PO decision identifying the version and the tested commit on `trunk`. Tag that exact commit and publish the approved release under the PO’s release authorization.
+
 The PO’s standing instruction authorizes retirement of the matching local and remote topic branches after a verified merge. Confirm their tips match the merged PR head, the work is preserved in `trunk`, and no open PR, active worktree or local changes need the branch. Delete only the verified revisions and confirm the remaining refs. Preserve the branch if a check is inconclusive.
 
 Before retiring a worktree, confirm its registered path and branch, the merged PR head, and that its tracked, untracked and ignored contents contain no work that needs preserving. Confirm authority to remove that particular worktree. Leave unexpected content or a moved ref intact. For remote retirement, bind deletion to the verified expected tip. Verify preservation against the actual squash result on published `trunk`.
