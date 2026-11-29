@@ -2,7 +2,7 @@
 
 Start with [BEHAVIOR.md](BEHAVIOR.md). Then load only what the task needs:
 
-- [context/architecture.md](context/architecture.md) for structure, authority boundaries, recording architecture decisions, host facades and repository tooling;
+- [context/architecture.md](context/architecture.md) for structure, authority boundaries, recording architecture decisions, [Haskell client and library boundaries](context/architecture.md#haskell-client-and-library-boundaries), host facades and repository tooling;
 - [context/domain-language.md](context/domain-language.md) for core terminology;
 - [operation/session-continuity.md](operation/session-continuity.md) when a
   fresh session begins with only a continuation greeting, including discovery

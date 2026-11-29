@@ -23,7 +23,11 @@ library client-lib
   visibility: private
   hs-source-dirs: src/lib
   exposed-modules: AI4X.CLI
-  other-modules: Paths_ai4x_cli
+  other-modules:
+    AI4X.CLI.Command
+    AI4X.CLI.Options
+    AI4X.CLI.Output
+    Paths_ai4x_cli
   autogen-modules: Paths_ai4x_cli
   build-depends: optparse-applicative >=0.19 && <0.20
 
