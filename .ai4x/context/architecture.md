@@ -45,3 +45,15 @@ The Need-to-Capability ownership flow is tracked in [need-to-capability.md](need
 
 - `generated/agent-context/`, `generated/assignment/`, `generated/assurance/`, `generated/declaration/`, and `generated/host/`;
 - `local/declaration-cache/`, `local/locks/`, `local/session-scratch/`, and `local/staging/`.
+
+## Recording architecture decisions
+
+When the PO adopts an architecture decision that governs future work, record it in the owning tracked Project Memory section. State when the rule applies, what the agent must do, why it matters and how the PO can verify the outcome. Link the section from the applicable task entry. Cite the decision Issue when one exists. Keep proposals, work status and run results in their respective owners. For a recurring human question, add a short example under `doc/` and link to the rule.
+
+## Host facades
+
+Apply the same canonical behavior and acceptance cases to every supported AI host. Codex CLI enters through `AGENTS.md` and GitHub Copilot CLI through `.github/copilot-instructions.md`. Each adapter may use its host's native mechanisms. For each shared behavior under review, verify the expected outcome independently on every supported host and identify the host and version in its evidence. If evidence is missing on any host, keep shared acceptance open. Apply the same criteria when adding a host such as Kiro. [Host decision in #106](https://github.com/normenmueller/ai4X/issues/106)
+
+## Repository tooling and product semantics
+
+Use Python for the repository worktree verifier and its Git regression tests because this reuses the delivery tooling under `util/repository/`. The host or its operating-system sandbox must enforce any promised write restriction. A successful checkout check alone supplies evidence about that checkout. For product graphs and loops, follow the [Dhall and Haskell boundary](need-to-capability.md#formal-boundary). [Worktree decision in #231](https://github.com/normenmueller/ai4X/issues/231)

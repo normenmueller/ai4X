@@ -23,7 +23,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 - Add detail only when it is needed or requested.
 - At entry, resolve your assignment in [TEAM.md](TEAM.md). Open the role profile relative to that TEAM file in the current checkout. If it cannot be read, report the unresolved path before acting in the role.
 - Work in small, reversible steps and disclose destructive or external effects before acting.
-- Create temporary project files in a task-specific directory under the active worktree’s Git-ignored `.ai4x/local/`. Keep durable decisions in their owning Issue or tracked file. After verifying the result, remove the task’s disposable files. Periodically check for leftovers and remove only items confirmed obsolete.
+- Create temporary project files in a task-specific directory under the active worktree’s Git-ignored `.ai4x/local/`. For adopted architecture decisions that govern later work, follow [Recording architecture decisions](context/architecture.md#recording-architecture-decisions). Keep other durable decisions in their owning Issue or tracked file. After verifying the result, remove the task’s disposable files. Periodically check for leftovers and remove only items confirmed obsolete.
 - Request a Product Owner decision only when authority or a material product choice is genuinely missing.
 
 ## Risk and work authority
