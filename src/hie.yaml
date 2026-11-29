@@ -1,5 +1,11 @@
 cradle:
   cabal:
+    - path: "cli/src/app"
+      component: "ai4x-cli:exe:ai4x"
+    - path: "cli/src/lib"
+      component: "ai4x-cli:lib:client-lib"
+    - path: "cli/tst"
+      component: "ai4x-cli:test:ai4x-cli-test"
     - path: "foundation/core/src"
       component: "lib:ai4x-core"
     - path: "foundation/core/tst"

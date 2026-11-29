@@ -27,6 +27,8 @@ mkdir -p "$base_root/src/foundation/core"
 mkdir -p "$base_root/src/foundation/context-protocol"
 mkdir -p "$base_root/src/foundation/declaration-protocol"
 mkdir -p "$base_root/src/foundation/generation"
+mkdir -p "$base_root/src/cli"
+cp "$repository_root/src/cli/ai4x-cli.cabal" "$base_root/src/cli/"
 mkdir -p "$base_root/src/domains"
 mkdir -p "$base_root/src/interfaces"
 corpus_root="$base_root/src/resources/corpus/capability/analysis/evidence"
@@ -59,6 +61,7 @@ cp "$repository_root/src/foundation/generation/ai4x-generation.cabal" "$base_roo
   printf 'REQUIRED_FILES := \\\n'
   printf '\tMakefile \\\n'
   printf '\tsrc/cabal.project \\\n'
+  printf '\tsrc/cli/ai4x-cli.cabal \\\n'
   printf '\tsrc/foundation/core/ai4x-core.cabal \\\n'
   printf '\tsrc/foundation/context-protocol/ai4x-context-protocol.cabal \\\n'
   printf '\tsrc/foundation/declaration-protocol/ai4x-declaration-protocol.cabal \\\n'

@@ -259,7 +259,8 @@ EOF
     fail dependency "$relative_cabal" 'local dependencies must be declared directly in the library or test suite'
 }
 
-expected_packages='foundation/core
+expected_packages='cli
+foundation/core
 foundation/context-protocol
 foundation/declaration-protocol
 foundation/generation'
@@ -268,7 +269,7 @@ actual_packages=$(project_packages)
 while IFS= read -r package_path; do
   [ -n "$package_path" ] || continue
   case "$package_path" in
-    foundation/core | foundation/context-protocol | foundation/declaration-protocol | foundation/generation) ;;
+    cli | foundation/core | foundation/context-protocol | foundation/declaration-protocol | foundation/generation) ;;
     *) fail workspace "$project_file" "unexpected package entry $package_path" ;;
   esac
 done <<EOF
@@ -286,7 +287,7 @@ while IFS= read -r cabal_file; do
   [ -n "$cabal_file" ] || continue
   relative_cabal=${cabal_file#"$repository_root"/}
   case "$relative_cabal" in
-    src/foundation/core/ai4x-core.cabal | \
+    src/cli/ai4x-cli.cabal | src/foundation/core/ai4x-core.cabal | \
       src/foundation/context-protocol/ai4x-context-protocol.cabal | \
       src/foundation/declaration-protocol/ai4x-declaration-protocol.cabal | \
       src/foundation/generation/ai4x-generation.cabal) ;;
