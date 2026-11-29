@@ -50,11 +50,13 @@ case ${1:-} in
         message info "Installed $target."
         ;;
     uninstall)
+        present=false
         if [ -e "$target" ] || [ -L "$target" ]; then
-            rm -f "$target" 2>/dev/null || fail "Cannot remove $target."
+            present=true
+        fi
+        rm -f "$target" 2>/dev/null || fail "Cannot remove $target."
+        if [ "$present" = true ]; then
             message info "Removed $target."
-        elif [ -d "$bindir" ] && [ ! -x "$bindir" ]; then
-            fail "Cannot access $bindir."
         else
             message warn "No ai4x installed at $target." >&2
         fi
