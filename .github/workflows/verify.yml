@@ -92,7 +92,7 @@ jobs:
           fi
 
           haskell_required=true
-          haskell_reason='Haskell runs: changed paths were not proven documentation-only.'
+          haskell_reason='Linux verification required: changed paths were not proven documentation-only.'
           base_sha=''
           head_sha=''
 
@@ -106,7 +106,7 @@ jobs:
               head_sha="$CURRENT_SHA"
               ;;
             *)
-              haskell_reason="Haskell runs: event '$EVENT_NAME' has no trusted changed-path comparison."
+              haskell_reason="Linux verification required: event '$EVENT_NAME' has no trusted changed-path comparison."
               ;;
           esac
 
@@ -127,7 +127,7 @@ jobs:
                   comparison_sha="$merge_base_sha"
                 else
                   comparison_ready=false
-                  haskell_reason='Haskell runs: no trusted pull-request merge base was available.'
+                  haskell_reason='Linux verification required: no trusted pull-request merge base was available.'
                 fi
               fi
 
@@ -150,21 +150,21 @@ jobs:
                 done < "$changed_paths_file"
 
                 if (( changed_path_count == 0 )); then
-                  haskell_reason='Haskell runs: the trusted comparison contained no changed paths.'
+                  haskell_reason='Linux verification required: the trusted comparison contained no changed paths.'
                 else
                   if [[ "$documentation_only" == true ]]; then
                     haskell_required=false
-                    haskell_reason="Haskell skips: all $changed_path_count changed path(s) are explicitly documentation-only."
+                    haskell_reason="Documentation exemption: all $changed_path_count changed path(s) are explicitly documentation-only."
                   else
                     printf -v quoted_path '%q' "$first_technical_path"
-                    haskell_reason="Haskell runs: changed path $quoted_path is technical or unknown."
+                    haskell_reason="Linux verification required: changed path $quoted_path is technical or unknown."
                   fi
                 fi
               elif [[ "$comparison_ready" == true ]]; then
-                haskell_reason='Haskell runs: the changed-path comparison failed.'
+                haskell_reason='Linux verification required: the changed-path comparison failed.'
               fi
             else
-              haskell_reason='Haskell runs: comparison SHAs were missing, invalid, or unavailable.'
+              haskell_reason='Linux verification required: comparison SHAs were missing, invalid, or unavailable.'
             fi
           fi
 
