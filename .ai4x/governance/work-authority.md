@@ -85,6 +85,16 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
+### Verify Haskell changes
+
+The following policy governs the CI automation in [#238](https://github.com/normenmueller/ai4X/issues/238). Until it is implemented, continue using all checks required by the current workflow.
+
+- **Development.** Test the affected Haskell code locally. Routine draft pushes run the remote structure and licensing checks.
+- **Handoff.** For a change that requires Haskell verification, Gertrud triggers the full Linux Haskell check while the PR is still a draft. Require a successful run for the current PR revision before marking it ready for review or moving the Story to `In review`. For an already reviewable PR without a successful full check on its current revision, Gertrud triggers and verifies that run before PO handoff or merge. A subsequent push invalidates the previous result and requires a fresh Linux run before merge. A successful draft-only check cannot satisfy this gate. Gertrud handles the trigger.
+- **Integration.** After a squash merge to `trunk`, reuse the successful PR Haskell check only when the expected workflow ran that check and the Git tree it actually tested matches the merged tree. Link the source run in the verification summary. If the tree differs or the evidence is missing or inconclusive, run the full Linux check for changes requiring Haskell verification. Keep structure, licensing, and the required aggregate on `trunk`.
+
+Apply the existing documentation-only classification and release checks.
+
 ### Apply lifecycle decisions
 
 - GitHub Issues and the project board own planned work and lifecycle state. When work on an Issue starts, pauses, resumes, enters review or completes, or you discover a stale Status while handling the Issue, ensure the Issue is on the project board and set its Status to the stage authorized and actually reached. Read back both the Issue state and board Status before reporting the transition. If an update fails, report the mismatch. If a required PO decision is missing, request it before changing either state.
