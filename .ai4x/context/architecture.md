@@ -52,6 +52,16 @@ The Need-to-Capability ownership flow is tracked in [need-to-capability.md](need
 
 When the PO adopts an architecture decision that governs future work, record it in the owning tracked Project Memory section. State when the rule applies, what the agent must do, why it matters and how the PO can verify the outcome. Link the section from the applicable task entry. Cite the decision Issue when one exists. Keep proposals, work status and run results in their respective owners. For a recurring human question, add a short example under `doc/` and link to the rule.
 
+## Haskell client and library boundaries
+
+Keep `Main` as the executable entry and expose `AI4X.CLI.runCLI` from the private client library. Under `AI4X.CLI`, `Command` defines client requests, `Options` parses arguments with optparse-applicative, and `Output` renders responses. The facade handles the process streams and exit status. Introduce a CLI error module when distinct client failures need a shared representation, as in [#235](https://github.com/normenmueller/ai4X/issues/235).
+
+**Separation of concerns.** Keep shared value types in Core, host file formats in adapters, and use-case decisions in operations. The existing `ai4x-core` package owns shared identities and digests. Each host adapter exposes a small library interface for translating ai4X data to host-specific files, such as `AI4X.Adapter.Codex` and `AI4X.Adapter.Copilot`. A library operation coordinates a complete use case. For example, `inject` prepares a change plan and applies the approved plan using the relevant adapter. The same operation should be callable by a Haskell program without a CLI parser or terminal. [Inject Story #225](https://github.com/normenmueller/ai4X/issues/225)
+
+At review, check that another Haskell caller can execute the operation without a terminal, and that changing a host file format is confined to its adapter when the operation contract stays the same. See the [init and inject examples](../../doc/system-design/project-architecture/README.md#how-the-cli-uses-the-library).
+
+Use the first implemented use case to settle module signatures and Cabal package boundaries. Decide then whether operations or adapters warrant separate packages. Review the Cabal exports and imports to verify that each public interface exposes the capability its caller needs and keeps implementation modules private.
+
 ## Host facades
 
 Apply the same canonical behavior and acceptance cases to every supported AI host. Codex CLI enters through `AGENTS.md` and GitHub Copilot CLI through `.github/copilot-instructions.md`. Each adapter may use its host's native mechanisms. For each shared behavior under review, verify the expected outcome independently on every supported host and identify the host and version in its evidence. If evidence is missing on any host, keep shared acceptance open. Apply the same criteria when adding a host such as Kiro. [Host decision in #106](https://github.com/normenmueller/ai4X/issues/106)
