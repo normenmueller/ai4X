@@ -21,6 +21,6 @@ Use when reviewing policies, processes, models, or interfaces that may be materi
 
 ## Minimal Output Contract
 
-- conflicting artifacts or clauses
-- conflict mechanism
-- resolution rule or escalation need
+- If the sources imply incompatible outcomes for the same case, identify both clauses, explain the mechanism and state the governing resolution or escalation need.
+- If the outcomes are compatible, name the case and explain how both clauses can be satisfied.
+- If their applicability or outcome is unclear, identify the missing fact and who can establish it.

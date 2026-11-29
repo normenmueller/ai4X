@@ -6,21 +6,21 @@ Use this role to implement an authorized change against its acceptance criteria.
 
 Load the contracts under `cap/` when their triggers apply. The selection includes their declared dependencies.
 
-Source: ai4X corpus, Git commit `218a5bfa405c22f4696da8bf8d140e64d6107dfd`. Each contract and its sibling `.meta.yaml` are copied from that revision.
+Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each contract and its sibling `.meta.yaml` are copied from that revision.
 
 | Capability | Version | Path at source revision |
 | --- | --- | --- |
-| [abstraction-boundary-discipline](cap/abstraction-boundary-discipline.md) | 0.2.0 | `src/resources/corpus/capabilities/engineering/principles/abstraction-boundary-discipline.md` |
-| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capabilities/foundation/deterministic-reasoning.md` |
-| [domain-modeling-rigor](cap/domain-modeling-rigor.md) | 0.2.0 | `src/resources/corpus/capabilities/engineering/principles/domain-modeling-rigor.md` |
-| [functional-error-modeling](cap/functional-error-modeling.md) | 0.2.0 | `src/resources/corpus/capabilities/engineering/principles/functional-error-modeling.md` |
-| [interface-contract-first](cap/interface-contract-first.md) | 0.2.0 | `src/resources/corpus/capabilities/engineering/principles/interface-contract-first.md` |
+| [abstraction-boundary-discipline](cap/abstraction-boundary-discipline.md) | 0.2.0 | `src/resources/corpus/capability/engineering/design/abstraction-boundary-discipline.md` |
+| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md` |
+| [domain-modeling-rigor](cap/domain-modeling-rigor.md) | 0.2.0 | `src/resources/corpus/capability/engineering/design/domain-modeling-rigor.md` |
+| [functional-error-modeling](cap/functional-error-modeling.md) | 0.2.0 | `src/resources/corpus/capability/engineering/design/functional-error-modeling.md` |
+| [interface-contract-first](cap/interface-contract-first.md) | 0.2.0 | `src/resources/corpus/capability/engineering/design/interface-contract-first.md` |
 
 ## Haskell capabilities
 
-Load these local contracts when their triggers apply. Source for the following pairs is ai4X corpus revision `2f3166cb1b3fc0722b98960c6406292295d8e2a1`.
+Load these local contracts when their triggers apply. Source for the following pairs is ai4X corpus revision `a55132292e2561fcfa310ec9126939094f35a9f6`.
 
 | Capability | Version | Path at source revision |
 | --- | --- | --- |
-| [haskell-type-design](cap/haskell-type-design.md) | 0.1.1 | `src/resources/corpus/capabilities/engineering/haskell/haskell-type-design.md` |
-| [haskell-implementation](cap/haskell-implementation.md) | 0.1.1 | `src/resources/corpus/capabilities/engineering/haskell/haskell-implementation.md` |
+| [haskell-type-design](cap/haskell-type-design.md) | 0.1.1 | `src/resources/corpus/capability/engineering/haskell/haskell-type-design.md` |
+| [haskell-implementation](cap/haskell-implementation.md) | 0.1.1 | `src/resources/corpus/capability/engineering/haskell/haskell-implementation.md` |

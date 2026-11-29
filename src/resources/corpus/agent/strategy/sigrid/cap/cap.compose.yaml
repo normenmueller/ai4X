@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: 4427a069b349283cb905586038bda2bb12905a54
+    inventory_tree: b4b2b3311e0af02f0ad154328122828f38fb1966
     caps:
       - strategy-diagnosis
       - strategic-fit

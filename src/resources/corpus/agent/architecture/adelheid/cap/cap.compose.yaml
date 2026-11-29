@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: 1a790801926445e6b2d76866145a97b6a7519202
+    ref: a55132292e2561fcfa310ec9126939094f35a9f6
     caps:
       # Five capabilities selected in the original profile.
       - enterprise-architecture-integration

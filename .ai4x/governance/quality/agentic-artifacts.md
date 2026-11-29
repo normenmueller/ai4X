@@ -4,7 +4,7 @@ Agentic-facing artifacts are discoverable through the entry for their task. Agen
 
 ## Review triggers
 
-Before accepting a change to behavior, roles, selection, metadata, provenance or authority, assign a fresh reviewer who did not author that change. Exercise the affected task and its neighboring route. For an editorial-only change, check meaning and links and finish there. Following a wrong action, repeated misrouting or ambiguous authority, reproduce the failing case and check its correction.
+Before accepting a change to the behavior, roles, selection, metadata, provenance or authority of an agent-facing artifact, the primary agent assigns a fresh reviewer under the [independent reviewer rules](../../TEAM.md#independent-reviewer). Exercise the affected task and its neighboring route. For an editorial-only change, checking meaning and links completes the content review. Follow [work authority](../work-authority.md) for the remaining delivery and handoff steps. Following a wrong action, repeated misrouting or ambiguous authority, reproduce the failing case and check its correction.
 
 Before closing the reboot and before a release milestone adopting a new baseline of either Project Memory or Corpus, review both complete tracked trees together, including the host facades that consume them. Inventory ignored local state by purpose; a clean checkout must suffice. Apply the [capability sweep](../../../src/resources/corpus/governance/capability-sweep.md) to overlaps and gaps. Reuse evidence that covers the same revision, scope and case.
 

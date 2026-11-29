@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: 92d28ad0e6a95184e7065c245679497c82904767
+    ref: a55132292e2561fcfa310ec9126939094f35a9f6
     caps:
       # Five capabilities selected in the original profile.
       - segment-architecture-stewardship

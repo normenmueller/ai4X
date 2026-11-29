@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: 6134a4868e79f115918ceb862a33f8b4d8662b19
+    ref: a55132292e2561fcfa310ec9126939094f35a9f6
     caps:
       - category-theoretic-reasoning
       - guided-practice

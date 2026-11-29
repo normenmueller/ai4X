@@ -1,10 +1,10 @@
 id: kpi-system
-version: 0.3.0
+version: 0.3.1
 owner: nemron
 requires: ["deterministic-reasoning"]
 conflicts: []
 do_not_use_when:
-  - "Setting stretch goals or defining change-oriented objectives with measurable key results — use okr-discipline instead."
+  - "The task is limited to setting stretch goals or defining change-oriented objectives with measurable key results."
 distinguish_from:
   - id: okr-discipline
     boundary: "okr-discipline defines goal-setting for intentional change with measurable Key Results; kpi-system defines stable measurement semantics for ongoing health monitoring and decision support. KPIs measure state, OKRs drive change."

@@ -29,7 +29,7 @@ The reboot preserves the cognitive contracts and their YAML metadata under `src/
 - `interfaces/` owns thin entry points and host adapters;
 - `resources/` owns declarative, versioned product resources.
 
-Use singular names for ai4X domain directories in product resources and Project Memory. Keep `src/resources/` as the common root. The paths for reusable agent profiles, project roles and capability definitions are `src/resources/corpus/agent/<use-case-domain>/<name>/`, `.ai4x/agent/<role>/` and `src/resources/corpus/capability/`, respectively. Reusable assurance packs belong under `src/resources/corpus/assurance/<pack>/`.
+Use singular names for ai4X domain directories in product resources and Project Memory. The documentation branch prefix and its worktree grouping directory also use singular `doc/`. See the [delivery conventions](../../CONTRIBUTING.md#delivery). Keep `src/resources/` as the common root. The paths for reusable agent profiles, project roles and capability definitions are `src/resources/corpus/agent/<use-case-domain>/<name>/`, `.ai4x/agent/<role>/` and `src/resources/corpus/capability/`, respectively. Reusable assurance packs belong under `src/resources/corpus/assurance/<pack>/`.
 
 Dependencies point inward: `interfaces -> domains -> foundation`. All three use typed access to `resources`; `foundation` never imports `domains` or `interfaces`, and `domains` never imports `interfaces`. Product semantics do not belong in CLI or adapter code, and executable business rules do not belong in resources.
 

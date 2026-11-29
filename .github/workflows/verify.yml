@@ -171,6 +171,9 @@ jobs:
             printf -- '- Required: `%s`\n' "$haskell_required"
             printf -- '- Reason: %s\n' "$haskell_reason"
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify integrated trunk return route
+        if: github.event_name == 'pull_request' || github.ref == 'refs/heads/trunk'
+        run: ./util/repository/verify-session-continuity.sh . --integration
       - name: Verify structure
         run: make structure-check
 
