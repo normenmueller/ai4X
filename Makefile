@@ -36,6 +36,11 @@ REQUIRED_FILES := \
 	src/cabal.project \
 	src/cabal.project.freeze \
 	src/hie.yaml \
+	src/cli/LICENSE \
+	src/cli/ai4x-cli.cabal \
+	src/cli/src/app/Main.hs \
+	src/cli/src/lib/AI4X/CLI.hs \
+	src/cli/tst/Main.hs \
 	src/foundation/core/LICENSE \
 	src/foundation/core/ai4x-core.cabal \
 	src/foundation/core/src/AI4X/Core.hs \
@@ -123,7 +128,7 @@ REQUIRED_DIRS := \
 	src/domains/project-entry \
 	src/domains/activation \
 	src/domains/bundle \
-	src/interfaces/cli \
+	src/cli \
 	src/interfaces/adapters/codex \
 	src/interfaces/adapters/github \
 	src/resources/bundle \
@@ -151,7 +156,6 @@ LEGACY_DIRS := \
 	doc/usr \
 	src/assurance \
 	src/bundles \
-	src/cli \
 	src/corpus \
 	src/light \
 	src/packages \
@@ -208,6 +212,7 @@ haskell-check:
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src build all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src test all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src haddock all
+	@cd src/cli && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/foundation/core && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/foundation/context-protocol && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/foundation/declaration-protocol && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check

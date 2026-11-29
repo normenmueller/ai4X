@@ -22,7 +22,9 @@ The complete planned directory skeleton is intentionally tracked as a memory aid
 
 The reboot preserves the cognitive contracts and their YAML metadata under `src/resources/corpus/capability/`. Its indexes group contracts by the work they perform. They are source material for later curation. A versioned Corpus release identifies the capabilities admitted for product use.
 
-`src/` is organized by responsibility:
+The target layout for project entry is `src/cli/` for the Haskell client, `src/lib/` for the reusable ai4X library (including host adapters), and `src/res/` for distributed resources. Keep argument parsing, terminal output, and process exit behavior in the CLI. Use the shared Cabal workspace to build the executable from `src/cli/`. Move existing library packages and resources only in their owning slices. [CLI Story #233](https://github.com/normenmueller/ai4X/issues/233)
+
+The existing product packages and resources are organized by responsibility:
 
 - `foundation/` owns stable, cross-cutting contracts;
 - `domains/` owns ai4X product semantics;

@@ -1,4 +1,5 @@
 packages:
+  cli
   foundation/core
   foundation/context-protocol
   foundation/declaration-protocol
