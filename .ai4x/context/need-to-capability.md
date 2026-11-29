@@ -35,6 +35,8 @@ Dhall declarations
 
 Deterministic success proves only closed values and formal invariants. It never manufactures semantic fitness, human confirmation, or approval.
 
+For a product design that introduces a graph or loop, apply this boundary explicitly. Represent authored graph inputs such as states, edges and retry limits as typed Dhall declarations. Use Haskell to validate references and invariants and determine the next transition from the current state and observed event. For a bounded retry, specify the stopping condition and what happens when the limit is reached.
+
 ## Command architecture
 
 ```text
