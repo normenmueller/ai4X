@@ -71,8 +71,8 @@ The [Need-to-Capability design](doc/system-design/need-to-capability/README.md) 
 
 # Explore ai4X
 
-- [See how a team compares competing pitches](doc/use-cases/pitch-assessment.md) · [Browse the documentation](doc/README.md)
-- [Contribute to ai4X](CONTRIBUTING.md) · [How decisions are made](GOVERNANCE.md)
+- [Browse the documentation](doc/README.md)
+- [Browse the issue boards](https://github.com/users/normenmueller/projects/3) · [Contribute to ai4X](CONTRIBUTING.md)
 
 # License
 
