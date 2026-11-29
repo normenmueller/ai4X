@@ -1,4 +1,5 @@
 name: verify
+run-name: ${{ github.event_name == 'pull_request' && format('verify PR #{0}', github.event.pull_request.number) || format('verify {0}', github.ref_name) }}
 
 on:
   push:
@@ -15,8 +16,13 @@ jobs:
     name: structure
     runs-on: ubuntu-latest
     outputs:
-      haskell_required: ${{ steps.changes.outputs.haskell_required }}
-      haskell_reason: ${{ steps.changes.outputs.haskell_reason }}
+      haskell_required: ${{ steps.select.outputs.required }}
+      haskell_deferred: ${{ steps.select.outputs.deferred }}
+      checkout_tree: ${{ steps.select.outputs.tree }}
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -161,16 +167,22 @@ jobs:
             fi
           fi
 
-          {
-            printf 'haskell_required=%s\n' "$haskell_required"
-            printf 'haskell_reason=%s\n' "$haskell_reason"
-          } >> "$GITHUB_OUTPUT"
-
-          {
-            printf '### Haskell selection\n\n'
-            printf -- '- Required: `%s`\n' "$haskell_required"
-            printf -- '- Reason: %s\n' "$haskell_reason"
-          } >> "$GITHUB_STEP_SUMMARY"
+          printf 'haskell_required=%s\n' "$haskell_required" >> "$GITHUB_OUTPUT"
+          printf '%s\n' "$haskell_reason" >> "$GITHUB_STEP_SUMMARY"
+      - name: Select Linux verification
+        id: select
+        env:
+          REQUIRED: ${{ steps.changes.outputs.haskell_required }}
+          DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
+        run: |
+          deferred=false
+          if [[ "$REQUIRED" == true && "$DRAFT" == true && "$GITHUB_RUN_ATTEMPT" == 1 ]]; then
+            REQUIRED=false
+            deferred=true
+            echo 'Draft verification only. Re-run all jobs on this revision before review.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          tree=$(git rev-parse 'HEAD^{tree}')
+          printf 'required=%s\ndeferred=%s\ntree=%s\n' "$REQUIRED" "$deferred" "$tree" >> "$GITHUB_OUTPUT"
       - name: Verify integrated trunk return route
         if: github.event_name == 'pull_request' || github.ref == 'refs/heads/trunk'
         run: ./util/repository/verify-session-continuity.sh . --integration
@@ -190,7 +202,7 @@ jobs:
         run: make licensing-check
 
   haskell:
-    name: haskell
+    name: haskell (${{ needs.structure.outputs.checkout_tree }})
     needs: structure
     if: ${{ always() && needs.structure.outputs.haskell_required == 'true' }}
     runs-on: ubuntu-latest
@@ -198,6 +210,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Confirm the Linux checkout
+        env:
+          EXPECTED_TREE: ${{ needs.structure.outputs.checkout_tree }}
+        run: test "$(git rev-parse 'HEAD^{tree}')" = "$EXPECTED_TREE"
       - uses: haskell-actions/setup@cd0d9bdd65b20557f41bea4dbe43d0b5fbbfe553 # v2.11.0
         with:
           ghc-version: 9.10.3
@@ -206,7 +222,7 @@ jobs:
         run: make haskell-check
 
   verify:
-    name: verify
+    name: ${{ needs.structure.outputs.haskell_deferred == 'true' && 'draft-verify' || 'verify' }}
     needs: [structure, licensing, haskell]
     if: ${{ always() }}
     runs-on: ubuntu-latest
