@@ -169,11 +169,21 @@ jobs:
           fi
 
           printf 'haskell_required=%s\n' "$haskell_required" >> "$GITHUB_OUTPUT"
-          printf '%s\n' "$haskell_reason" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Path classification: %s\n' "$haskell_reason" >> "$GITHUB_STEP_SUMMARY"
+      - name: Find a matching PR verification
+        id: reuse
+        if: github.event_name == 'push' && steps.changes.outputs.haskell_required == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          source=$(python3 util/repository/haskell-reuse.py) || source=''
+          printf 'source=%s\n' "$source" >> "$GITHUB_OUTPUT"
       - name: Select Linux verification
         id: select
         env:
           REQUIRED: ${{ steps.changes.outputs.haskell_required }}
+          SOURCE: ${{ steps.reuse.outputs.source }}
           DRAFT: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
         run: |
           deferred=false
@@ -181,6 +191,9 @@ jobs:
             REQUIRED=false
             deferred=true
             echo 'Draft verification only. Re-run all jobs on this revision before review.' >> "$GITHUB_STEP_SUMMARY"
+          elif [[ -n "$SOURCE" ]]; then
+            REQUIRED=false
+            printf 'Reusing [the successful Linux job](%s) for the identical Git tree.\n' "$SOURCE" >> "$GITHUB_STEP_SUMMARY"
           fi
           tree=$(git rev-parse 'HEAD^{tree}')
           printf 'required=%s\ndeferred=%s\ntree=%s\n' "$REQUIRED" "$deferred" "$tree" >> "$GITHUB_OUTPUT"
