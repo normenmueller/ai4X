@@ -4,9 +4,11 @@ Draft for review.
 
 Use for a scoped implementation work item (Story). Identify the acceptance criteria, authorized effects, responsible owner and evidence required by the consuming project. Select expertise by task. Keep review independent where required.
 
+For work grouped under an Epic, clarify the shared outcome with the first deliverable Story. Refine later Stories as needed. The start of implementation on the first Story marks the start of Epic delivery. Track each Story through its own acceptance and assess the integrated outcome before closing the Epic. A release may deliver a subset of its Stories. The consuming project owns the workflow states and approval gates.
+
 | When | Action and evidence |
 | --- | --- |
-| Starting a Story | Read the owning Story and parent intent. Identify acceptance criteria, constraints, affected contracts, authority and required checks. Refine coarse criteria using [requirements](../quality/requirements.md). |
+| Starting a Story | Read the owning Story and its parent intent when it has a parent. Identify acceptance criteria, constraints, affected contracts, authority and required checks. Refine coarse criteria using [requirements](../quality/requirements.md). |
 | Boundaries or invariants change | Compare designs using [architecture](../quality/architecture.md). |
 | Requirements or design were refined | Critically [review](../quality/review.md) the changed evidence before implementation, including when only the requirements changed. |
 | Model behavior, tools, prompts or agent capability selection change | Apply [AI strategy](../quality/ai-strategy.md). |
