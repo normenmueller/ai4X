@@ -21,6 +21,6 @@ Use when a normalized function set may contain duplicate or near-duplicate funct
 
 ## Minimal Output Contract
 
-- canonical function
-- merged aliases
-- reason for merge
+- For each merge, give the canonical function, its aliases and the reason they describe the same work.
+- For distinct functions, retain both and name the difference in trigger, outcome, scope or accountable owner.
+- When evidence is insufficient, retain both candidates and identify the information needed to decide.

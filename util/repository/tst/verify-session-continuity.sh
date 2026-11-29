@@ -235,6 +235,8 @@ label_step='resolve exactly one open Issue labeled signal:cold-start'
 write_active_pointer "$trunk_entry" '.ai4x/local/worktrees/missing' "$fixture_branch"
 "$verifier" "$trunk_entry" --enter | grep -F "$label_step" >/dev/null
 touch "$trunk_entry/untracked"
+"$verifier" "$trunk_entry" --integration >/dev/null
+expect_failure topic-state-on-integrated-trunk "$verifier" "$entry_source" --integration
 expect_failure dirty-label-trunk "$verifier" "$trunk_entry" --enter
 rm "$trunk_entry/untracked"
 git -C "$trunk_entry" switch -qc feature/not-trunk

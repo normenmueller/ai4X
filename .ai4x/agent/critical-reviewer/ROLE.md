@@ -8,20 +8,34 @@ When a public Haskell API promises a static guarantee, inspect its exports, inst
 
 Load the contracts under `cap/` when their triggers apply. The selection includes their declared dependencies.
 
-Source: ai4X corpus, Git commit `218a5bfa405c22f4696da8bf8d140e64d6107dfd`. Each contract and its sibling `.meta.yaml` are copied from that revision.
+Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each contract and its sibling `.meta.yaml` are copied from that revision.
 
 | Capability | Version | Path at source revision |
 | --- | --- | --- |
-| [contradiction-detection](cap/contradiction-detection.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/specification/contradiction-detection.md` |
-| [critical-peer-discipline](cap/critical-peer-discipline.md) | 0.2.0 | `src/resources/corpus/capabilities/foundation/critical-peer-discipline.md` |
-| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capabilities/foundation/deterministic-reasoning.md` |
-| [fact-interpretation-separation](cap/fact-interpretation-separation.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/role-assessment/fact-interpretation-separation.md` |
-| [statement-extraction-rigor](cap/statement-extraction-rigor.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/role-assessment/statement-extraction-rigor.md` |
+| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md` |
+| [fact-interpretation-separation](cap/fact-interpretation-separation.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/fact-interpretation-separation.md` |
+| [statement-extraction-rigor](cap/statement-extraction-rigor.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md` |
 
 ## Haskell capabilities
 
-Load these local contracts when their triggers apply. Source for the following pairs is ai4X corpus revision `2f3166cb1b3fc0722b98960c6406292295d8e2a1`.
+Load these local contracts when their triggers apply. Source for the following pairs is ai4X corpus revision `a55132292e2561fcfa310ec9126939094f35a9f6`.
 
 | Capability | Version | Path at source revision |
 | --- | --- | --- |
-| [haskell-contract-verification](cap/haskell-contract-verification.md) | 0.1.1 | `src/resources/corpus/capabilities/engineering/haskell/haskell-contract-verification.md` |
+| [haskell-contract-verification](cap/haskell-contract-verification.md) | 0.1.1 | `src/resources/corpus/capability/engineering/haskell/haskell-contract-verification.md` |
+
+## Corpus content pins
+
+| Capability | Version | Corpus source | Contract blob | Metadata blob |
+| --- | --- | --- | --- | --- |
+| [contradiction-detection](cap/contradiction-detection.md) | 0.3.0 | `src/resources/corpus/capability/analysis/requirement/contradiction-detection.md` | `867cdf146ef44f27f567990680f4d53e0a2464c2` | `4f430d8eacba4a0ad4c6273595071739d8538333` |
+
+## Retained capabilities
+
+Retained from project revision `a55132292e2561fcfa310ec9126939094f35a9f6`.
+
+The critical peer selection retains version 0.2.0 from the [original pre-squash Corpus path](https://github.com/normenmueller/ai4X/blob/218a5bfa405c22f4696da8bf8d140e64d6107dfd/src/resources/corpus/capabilities/foundation/critical-peer-discipline.md). The integrated role preserves both blobs. The table identifies the corresponding capability at its current Corpus path.
+
+| Capability | Version | Corpus source | Contract blob | Metadata blob |
+| --- | --- | --- | --- | --- |
+| [critical-peer-discipline](cap/critical-peer-discipline.md) | 0.2.0 | `src/resources/corpus/capability/collaboration/review/critical-peer-discipline.md` | `3be5fd4bc744ca3c6701219351ceab42d1049815` | `cab23bb3c2898d9dc2c01bc2f9e8cdfc28f61edb` |

@@ -3,7 +3,7 @@
 Schema: ai4x-team-routing-v1
 Direct default: primary agent
 Co-author trigger: missing-capability-contract-or-material-risk
-Independent review trigger: issue-implementation-or-protected-change
+Independent review trigger: issue-implementation-or-protected-change-or-agentic-artifact-review
 Review independence: required
 Remote mutation executor: primary agent
 
@@ -33,8 +33,8 @@ Use a capability-matched co-author only when the primary agent lacks sufficient 
 
 ## Independent reviewer
 
-Use a reviewer who did not author the reviewed slice for Issue-bound implementation work and protected changes. Assess the current contract, changed artifacts, public API, architecture boundaries, tests and non-goals. Report findings by severity or explicitly state none, with evidence and residual risks. A review or rating grants no acceptance authority.
+The primary agent assigns a reviewer who did not author the reviewed slice for Issue-bound implementation work, protected changes and changes that meet the [agent-facing artifact review triggers](governance/quality/agentic-artifacts.md#review-triggers). Assess the current contract, changed artifacts, public API, architecture boundaries, tests and non-goals. Report findings by severity or explicitly state none, with evidence and residual risks. A review or rating grants no acceptance authority.
 
 ## Provider boundary
 
-Delegated agents do not infer permission to mutate GitHub or other providers. Use the [identity and permission rules](governance/work-authority.md#identity-and-permission-separation) for agent-side remote effects. Human approval remains separately attributable to the Product Owner.
+Delegated agents return proposed provider updates and their supporting evidence to the primary agent. The primary agent performs authorized agent-side writes to GitHub and other providers under the [identity and permission rules](governance/work-authority.md#identity-and-permission-separation). Human approval remains separately attributable to the Product Owner.

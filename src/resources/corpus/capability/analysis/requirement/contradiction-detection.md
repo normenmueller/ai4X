@@ -10,7 +10,7 @@ Use when reviewing statements, requirements, or contracts for claims that may no
 
 ## Rules (MUST)
 
-- Quote both conflicting statements precisely enough for review.
+- Compare the claims under the same conditions. If they conflict, quote both precisely enough for a reviewer to verify the contradiction.
 - Distinguish direct contradiction from tension, trade-off, or incompleteness.
 - If contradiction depends on differing scope, time, or actor, state that condition explicitly.
 - Do not resolve contradictions silently; expose them before continuing.
@@ -21,7 +21,6 @@ Use when reviewing statements, requirements, or contracts for claims that may no
 
 ## Minimal Output Contract
 
-- statement A
-- statement B
-- contradiction basis
-- clarification need
+- Contradiction found: cite both statements and identify the shared conditions under which they cannot both hold.
+- No contradiction found: identify the statements checked and explain how they can both hold within the reviewed scope.
+- Insufficient evidence: identify the missing statement or condition and the question that would settle the comparison.

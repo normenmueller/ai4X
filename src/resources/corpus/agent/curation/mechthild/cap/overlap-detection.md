@@ -21,6 +21,6 @@ Use when reviewing responsibilities, outputs, or control boundaries for possible
 
 ## Minimal Output Contract
 
-- overlapping elements
-- overlap dimension
-- material impact
+- Material overlap found: name the activities, the shared responsibility, output or control, and its effect on accountability, flow, quality or cost.
+- No material overlap found: identify the activities compared and explain the distinction or why their shared work has no material effect.
+- Insufficient evidence: identify the missing assignment, trigger or output that would distinguish duplication from separate work.

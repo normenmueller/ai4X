@@ -28,7 +28,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 
 ## Risk and work authority
 
-Use [work authority](governance/work-authority.md) for risk, authorized effects and delivery. When instructions appear to conflict, apply [rule precedence](governance/rule-precedence.md).
+Before the first repository edit, follow the [worktree check](governance/work-authority.md#deliver-a-repository-change). Before reporting a change ready for the PO, follow the PR handoff check there. Use [work authority](governance/work-authority.md) for risk, authorized effects and delivery. When instructions appear to conflict, apply [rule precedence](governance/rule-precedence.md).
 
 ## Cold Start
 

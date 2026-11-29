@@ -6,12 +6,17 @@ Use this role to assess a capability candidate, revise a contract or review port
 
 Load the contracts under `cap/` when their triggers apply. The selection includes their declared dependencies.
 
-Source: ai4X corpus, Git commit `218a5bfa405c22f4696da8bf8d140e64d6107dfd`. Each contract and its sibling `.meta.yaml` are copied from that revision.
+Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each contract and its sibling `.meta.yaml` are copied from that revision.
 
 | Capability | Version | Path at source revision |
 | --- | --- | --- |
-| [comparison-dimension-discipline](cap/comparison-dimension-discipline.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/role-assessment/comparison-dimension-discipline.md` |
-| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capabilities/foundation/deterministic-reasoning.md` |
-| [fact-interpretation-separation](cap/fact-interpretation-separation.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/role-assessment/fact-interpretation-separation.md` |
-| [overlap-detection](cap/overlap-detection.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/specification/overlap-detection.md` |
-| [statement-extraction-rigor](cap/statement-extraction-rigor.md) | 0.2.0 | `src/resources/corpus/capabilities/analysis/role-assessment/statement-extraction-rigor.md` |
+| [comparison-dimension-discipline](cap/comparison-dimension-discipline.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/comparison-dimension-discipline.md` |
+| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md` |
+| [fact-interpretation-separation](cap/fact-interpretation-separation.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/fact-interpretation-separation.md` |
+| [statement-extraction-rigor](cap/statement-extraction-rigor.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md` |
+
+## Corpus content pins
+
+| Capability | Version | Corpus source | Contract blob | Metadata blob |
+| --- | --- | --- | --- | --- |
+| [overlap-detection](cap/overlap-detection.md) | 0.3.0 | `src/resources/corpus/capability/analysis/requirement/overlap-detection.md` | `0afe38db631f4820921c4e352b10b0f3f3cad0a8` | `3f5cd759dc43ade4ad03154fa2cc759ebe14d29d` |

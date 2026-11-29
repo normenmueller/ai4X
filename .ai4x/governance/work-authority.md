@@ -36,6 +36,8 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 ## Atomic work-unit authority
 
+A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
+
 Explicit Product Owner release of one exact Ready Issue authorizes its declared work envelope through `In review`:
 
 ```text
@@ -55,6 +57,8 @@ The PO personally performs the squash merge into `trunk`. Hand the reviewed revi
 
 The PO’s standing instruction authorizes retirement of the matching local and remote topic branches after a verified merge. Confirm their tips match the merged PR head, the work is preserved in `trunk`, and no open PR, active worktree or local changes need the branch. Delete only the verified revisions and confirm the remaining refs. Preserve the branch if a check is inconclusive.
 
+Before retiring a worktree, confirm its registered path and branch, the merged PR head, and that its tracked, untracked and ignored contents contain no work that needs preserving. Confirm authority to remove that particular worktree. Leave unexpected content or a moved ref intact. For remote retirement, bind deletion to the verified expected tip. Verify preservation against the actual squash result on published `trunk`.
+
 After removing a local worktree, use `rmdir` to remove any empty grouping directories left by its branch name (for example, `chore/` or `feat/`). Stop at the first nonempty directory or the directory that holds the worktrees.
 
 ## Work envelope and exact effects
@@ -69,8 +73,17 @@ Bind the smallest closed envelope needed for the actual risk:
 
 Ordinary in-scope local edits do not require per-file approval or predeclared digests. Missing, stale, or conflicting facts required for a material external or protected effect fail closed.
 
+### Deliver a repository change
+
+1. **Prepare the worktree.** Keep the primary checkout on `trunk`. Inspect `git worktree list --porcelain`. For new work, use `git worktree add -b <branch> <sibling-path> <published-trunk-oid>`. The sibling path mirrors the branch name under the directory containing the primary checkout, for example `doc/update-guide/`. For existing work, inspect and reuse its matching worktree. Preserve unexpected changes and occupied paths.
+2. **Verify before editing.** In the topic worktree run `python3 util/repository/verify-delivery.py worktree <branch> --new`. This compares a new branch with live published `trunk`. Omit `--new` when resuming an existing branch, including one newly checked out on this machine. Resolve a failed check before editing. For a fresh-session greeting, follow [Cold Start](../operation/session-continuity.md) from published `trunk` unless a branch-specific return route was explicitly prepared.
+3. **Prepare the revision.** Make the authorized change. For a Project Memory change, record in the PR which Corpus contracts were compared and what changed or why the decision belongs to this project. Run the [proportionate repository checks](../../CONTRIBUTING.md#delivery) and obtain any required independent review. Commit with the authorized identity. Honor an expressly narrower stopping point.
+4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
+5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
+
+### Apply lifecycle decisions
+
 - GitHub Issues and the project board own planned work and lifecycle state. When work on an Issue starts, pauses, resumes, enters review or completes, or you discover a stale Status while handling the Issue, ensure the Issue is on the project board and set its Status to the stage authorized and actually reached. Read back both the Issue state and board Status before reporting the transition. If an update fails, report the mismatch. If a required PO decision is missing, request it before changing either state.
-- Use a short-lived topic branch, a focused pull request, required green checks, and squash merge.
 - Require human approval for product and governance decisions; automation supplies evidence, not authority.
 - Only the Product Owner decides the Project status transitions
   `Refinement -> Ready` and `In review -> Done`. Automation may execute the
@@ -98,7 +111,7 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 
 ## Identity and permission separation
 
-For agent-authored commits use Gertrud’s Git author identity. Before an authorized GitHub write, verify that the authenticated login is `gertrud-ai4x`. Stop if the login differs or cannot be verified. On this workstation use `gh-gertrud` with its dedicated configuration in `~/.config/gh-gertrud` and check the login with `gh-gertrud api user --jq .login`. The PO uses `normenmueller`.
+For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify that the authenticated login is `gertrud-ai4x`. Stop if the login differs or cannot be verified. On this workstation use `gh-gertrud` with its dedicated configuration in `~/.config/gh-gertrud` and check the login with `gh-gertrud api user --jq .login`. The PO uses `normenmueller`.
 
 For a Git push, including remote branch retirement, authenticate the actual Git transport as Gertrud. On this workstation use the repository’s HTTPS URL with the per-command Git options `-c credential.helper= -c 'credential.helper=!gh-gertrud auth git-credential'`. A CLI login check alone does not identify the SSH key used by `origin`. Stop if the transport identity is uncertain.
 

@@ -17,8 +17,10 @@ flowchart TD
     H --> I{"Does the change require independent review?"}
     I -->|Yes| J["An independent reviewer assesses the change"]
     J -->|Material findings| G
-    J -->|Material findings resolved and checks pass| K["Hand the checked change to nemron for review and merge"]
-    I -->|No| K
+    J -->|Material findings resolved and checks pass| P["Publish the authorized topic and open or reuse its PR against trunk"]
+    I -->|No| P
+    P --> Q["Verify the PR head and required GitHub checks"]
+    Q --> K["Hand the checked PR to nemron for review and squash merge"]
 ```
 
 [Team routing](.ai4x/TEAM.md) defines specialist and independent review triggers. [Work authority](.ai4x/governance/work-authority.md) defines what each approval covers and reserves the merge into `trunk` for the Product Owner.
@@ -31,7 +33,7 @@ flowchart TD
 
 ## Delivery
 
-- Branch from current `trunk` using `feat/*`, `fix/*`, `docs/*`, `chore/*`, or `refactor/*`.
+- Use `feat/*`, `fix/*`, `doc/*`, `chore/*`, or `refactor/*`. Follow the [worktree and PR checks](.ai4x/governance/work-authority.md#deliver-a-repository-change) before editing and at handoff.
 - Keep one coherent, reviewable change per pull request.
 - Add tests in proportion to behavior and risk.
 - For changes confined to [CI’s documentation paths](.github/workflows/verify.yml), run `make structure-check licensing-check` and `git diff --check`. For technical, mixed or uncertain changes, run `make verify`. Exercise any changed entry behavior according to the [Cold Start rule](.ai4x/governance/cold-start-verification.md).
