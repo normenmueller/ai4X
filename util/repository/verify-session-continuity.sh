@@ -251,7 +251,7 @@ verify_static_contracts() {
     fail 'direct work is not the TEAM default'
   test "$(single_field "$team_file" 'Co-author trigger')" = 'missing-capability-contract-or-material-risk' ||
     fail 'co-author routing is not capability/risk triggered'
-  test "$(single_field "$team_file" 'Independent review trigger')" = 'issue-implementation-or-protected-change' ||
+  test "$(single_field "$team_file" 'Independent review trigger')" = 'issue-implementation-or-protected-change-or-agentic-artifact-review' ||
     fail 'independent review trigger is incomplete'
   test "$(single_field "$team_file" 'Review independence')" = required ||
     fail 'review independence is not required'
@@ -277,12 +277,11 @@ verify_static_contracts() {
     fail 'technical permission is conflated with governance authority'
   test "$(single_field "$authority_file" 'Remote actor attribution')" = 'actual actor' ||
     fail 'provider actor attribution is not preserved'
-  require_sections "$authority_file" '## Independent dimensions
-## Risk paths
-## Atomic work-unit authority
-## Work envelope and exact effects
-## Identity and permission separation
-## Program boundary'
+  for heading in 'Independent dimensions' 'Risk paths' 'Atomic work-unit authority' \
+      'Work envelope and exact effects' 'Identity and permission separation' 'Program boundary'; do
+    count=$(grep -Fxc "## $heading" "$authority_file" || true)
+    test "$count" -eq 1 || fail "missing or duplicated work-authority section: $heading"
+  done
 
   checkout_count=$(grep -c 'uses: actions/checkout@' "$workflow_file" || true)
   credential_boundary_count=$(grep -c 'persist-credentials: false' "$workflow_file" || true)
@@ -297,6 +296,13 @@ verify_entry_files "$repository"
 validate_state_contract "$state_file" source
 state_branch=$validated_state_branch
 owning_issue=$validated_state_issue
+
+if test "$observed_branch" = --integration; then
+  test "$state_branch" = trunk && test "$validated_issue_field" = signal:cold-start ||
+    fail 'integration tree must retain the trunk signal:cold-start binding'
+  echo '[ai4x] session-continuity: trunk integration binding verified'
+  exit 0
+fi
 
 if test "$static_only" = yes; then
   verify_static_contracts

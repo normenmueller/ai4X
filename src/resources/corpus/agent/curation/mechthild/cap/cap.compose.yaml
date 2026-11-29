@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: e2b7c2309d550cf555b85eee20b09300b0ab4ff7
+    inventory_tree: b4b2b3311e0af02f0ad154328122828f38fb1966
     caps:
       - decision-gates
       - comparison-dimension-discipline

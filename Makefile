@@ -187,6 +187,11 @@ structure-check:
 	@./util/repository/tst/verify-foundation.sh
 	@./util/repository/verify-session-continuity.sh . --static
 	@./util/repository/tst/verify-session-continuity.sh
+	@python3 -B util/repository/tst/test-delivery.py
+	@ruby util/repository/verify-project-memory.rb
+	@ruby util/repository/tst/test-project-memory.rb
+	@ruby util/repository/verify-corpus-compositions.rb
+	@ruby util/repository/tst/test-corpus-compositions.rb
 	@./util/work-continuity/tst/verify-work-continuity.sh
 
 licensing-check:

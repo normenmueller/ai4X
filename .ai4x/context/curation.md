@@ -100,6 +100,8 @@ persistCuration :
             ProjectConfiguration<Persisted>
 ```
 
+When a required Cognitive Job is uncovered, the curator records the gap and its consequence. For example, a Draft can propose an evidence-gathering team and ask the owner to resolve a missing presentation capability. If the curator cannot construct and justify a coherent Draft for the validated intent, it returns `CurationBlocked` with the reasons. This is a cognitive judgment. The deterministic verifier checks that every required job has coverage or an explicit gap.
+
 ## Non-negotiable invariants
 
 1. Every source Candidate is exactly once `Selected` or `NotSelected`.

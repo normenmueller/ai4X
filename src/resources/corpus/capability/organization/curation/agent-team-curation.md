@@ -18,7 +18,7 @@ Use when the requester has confirmed why a change matters and what outcome is ne
 
 ## Fallback
 
-If the purpose, outcome or a material constraint changes, pause the affected selection. Reflect the revised need or constraint and its implications to the requester. Resume selection after the requester confirms the revision. When an essential job lacks a suitable capability, report the uncovered job, closest candidates and what they lack. Keep the affected proposal blocked until the gap or scope is resolved.
+If the purpose, outcome or a material constraint changes, pause the affected selection. Reflect the revised need or constraint and its implications to the requester. Resume selection after the requester confirms the revision. When a required job lacks a suitable capability, report the gap, the closest candidates and the effect on the confirmed outcome. If the curator can still justify a coherent draft, include the gap and the decision it requires. If the missing capability prevents a coherent draft, return the blocking gap and what would allow curation to resume.
 
 ## Minimal Output Contract
 

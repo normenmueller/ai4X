@@ -3,7 +3,7 @@ sources:
   - kind: import
     key: ai4x-corpus
     inv: src/resources/corpus/capability
-    ref: 6bcbfd5142a447f720097296997c6fd44bbc2b88
+    ref: a55132292e2561fcfa310ec9126939094f35a9f6
     caps:
       - bibliographic-description
       - bibliographic-collection-reconciliation
