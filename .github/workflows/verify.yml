@@ -1,5 +1,6 @@
 name: verify
-run-name: ${{ github.event_name == 'pull_request' && format('verify PR #{0}', github.event.pull_request.number) || format('verify {0}', github.ref_name) }}
+run-name: >-
+  ${{ github.event_name == 'pull_request' && format('verify PR #{0}', github.event.pull_request.number) || format('verify {0}', github.ref_name) }}
 
 on:
   push:
