@@ -5,6 +5,7 @@ require 'digest'
 require 'open3'
 require 'set'
 require 'yaml'
+require_relative 'integration-history'
 
 class CorpusCompositions
   INVENTORY = 'src/resources/corpus/capability'
@@ -17,6 +18,7 @@ class CorpusCompositions
   def initialize
     @files = git('ls-files', '-z').split("\0").to_set
     @shallow = git('rev-parse', '--is-shallow-repository').strip == 'true'
+    @trunk = IntegrationHistory.trunk
     @trees = {}
     @inventories = {}
     @hashes = {}
@@ -114,15 +116,17 @@ class CorpusCompositions
       unavailable("missing Git object #{pin}") unless exists.success?
       if field == 'ref'
         raise Invalid, 'ref must identify a commit' unless type.strip == 'commit'
-        _, _, ancestor = Open3.capture3('git', 'merge-base', '--is-ancestor', pin, 'HEAD')
-        unavailable("source commit outside available checkout history: #{pin}") unless ancestor.success?
+        raise Unavailable, 'integration trunk history unavailable' unless @trunk
+        _, _, ancestor = Open3.capture3('git', 'merge-base', '--is-ancestor', pin, @trunk)
+        unavailable("source commit outside available trunk history: #{pin}") unless ancestor.success?
         tree = git('rev-parse', '--verify', "#{pin}:#{INVENTORY}").strip
       else
         raise Invalid, 'inventory_tree must identify a tree' unless type.strip == 'tree'
         tree = pin
         unless working_inventory?(tree)
           # Only accept a historical tree that actually occupied the declared inventory path.
-          @history ||= git('rev-list', 'HEAD', '--', INVENTORY).lines.map(&:strip)
+          raise Unavailable, 'integration trunk history unavailable' unless @trunk
+          @history ||= git('rev-list', @trunk, '--', INVENTORY).lines.map(&:strip)
           found = @history.any? do |oid|
             out, _, ok = Open3.capture3('git', 'rev-parse', '--verify', "#{oid}:#{INVENTORY}")
             ok.success? && out.strip == tree
@@ -185,7 +189,7 @@ if __FILE__ == $PROGRAM_NAME
     audit = CorpusCompositions.new
     audit.run
     audit.errors.each { |error| warn "[ai4x] ERROR corpus-composition: #{error}" }
-    audit.unverified.each { |error| warn "[ai4x] UNVERIFIED corpus-composition (shallow history): #{error}" }
+    audit.unverified.each { |error| warn "[ai4x] UNVERIFIED corpus-composition: #{error}" }
     exit 1 unless audit.errors.empty?
     exit 2 unless audit.unverified.empty?
     puts '[ai4x] corpus-composition: inventory pins, selected pairs and prerequisites passed'

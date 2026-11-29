@@ -31,7 +31,7 @@ class ProjectMemoryTest < Minitest::Test
     FileUtils.mkdir_p(scratch)
     Dir.mktmpdir('project-memory.', scratch) do |dir|
       Dir.chdir(dir) do
-        git('init', '-q')
+        git('init', '-q', '-b', 'trunk')
         write(SOURCE, "# A\n")
         write(SOURCE.sub('.md', '.meta.yaml'), "id: a\nversion: 0.1.0\nrequires: []\nconflicts: []\n")
         rev = commit('Corpus source pair')
@@ -100,7 +100,7 @@ class ProjectMemoryTest < Minitest::Test
       Dir.chdir(checkout) do
         result = audit
         assert_empty result.errors
-        assert_match(/outside available checkout history/, result.unverified.join)
+        assert_match(/outside available trunk history/, result.unverified.join)
       end
       write(LOCAL, "# altered\n")
       assert_match(/source pair differs/, audit.errors.join)
@@ -170,6 +170,28 @@ class ProjectMemoryTest < Minitest::Test
       assert_match(/prerequisite cycle among d/, audit.errors.join)
       declare_graph(graph.merge('d' => %w[b]))
       assert_match(/prerequisite cycle among b, d/, audit.errors.join)
+    end
+  end
+
+  def test_topic_only_provenance_and_absent_trunk
+    fixture do
+      original = File.read(ROLE)
+      git('switch', '-qc', 'intermediate')
+      write(SOURCE, "# Topic-only contract\n")
+      write(LOCAL, File.read(SOURCE))
+      topic_commit = commit('Intermediate source')
+      write(ROLE, original.gsub(/[0-9a-f]{40}/, topic_commit))
+      assert_match(/outside available trunk history/, audit.errors.join)
+      pins = [SOURCE, SOURCE.sub('.md', '.meta.yaml')].map { |path| git('hash-object', path) }
+      declaration = "# Role\n| [a](cap/a.md) | 0.1.0 | `#{SOURCE}` | `#{pins[0]}` | `#{pins[1]}` |\n"
+      write(ROLE, declaration)
+      assert_empty audit.errors
+      write(SOURCE, "# Actual final source\n")
+      assert_match(/pinned pair unavailable/, audit.errors.join)
+      git('branch', '-D', 'trunk')
+      result = audit
+      assert_empty result.errors
+      assert_match(/integration trunk history unavailable/, result.unverified.join)
     end
   end
 end

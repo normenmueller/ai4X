@@ -126,7 +126,62 @@ class CorpusCompositionsTest < Minitest::Test
       Dir.chdir(shallow) do
         result = audit
         assert_empty result.errors
-        assert_match(/missing Git object|outside available checkout history/, result.unverified.join)
+        assert_match(/missing Git object|outside available trunk history/, result.unverified.join)
+      end
+    end
+  end
+
+  def test_rejects_history_that_will_disappear_after_a_squash
+    fixture do
+      git('switch', '-qc', 'intermediate')
+      write("#{INV}/group/c.md", "Topic-only source\n")
+      materialize
+      transient = commit('Temporary source revision on the topic')
+      manifest("ref: #{transient}")
+      assert_match(/outside available trunk history/, audit.errors.join)
+      tree = git('rev-parse', "#{transient}:#{INV}")
+      manifest("inventory_tree: #{tree}")
+      assert_empty audit.errors
+      write("#{INV}/group/c.md", "Actual final source\n")
+      commit('Integration would omit the intermediate source tree')
+      assert_match(/not established at/, audit.errors.join)
+    end
+  end
+
+  def test_detached_ci_merge_and_remote_only_trunk
+    fixture do |dir, _repo|
+      base = git('rev-parse', 'trunk')
+      git('switch', '-qc', 'topic')
+      write('sample', "topic\n")
+      commit('Topic contribution')
+      git('switch', '-q', 'trunk')
+      git('merge', '-q', '--no-ff', '-m', 'Synthetic merge', 'topic')
+      tip = git('rev-parse', 'HEAD')
+      git('switch', '-q', '--detach')
+      git('branch', '-D', 'trunk')
+      git('update-ref', 'refs/remotes/origin/trunk', base)
+      assert_equal base, IntegrationHistory.trunk
+      git('update-ref', '-d', 'refs/remotes/origin/trunk')
+
+      event = File.join(dir, 'event.json')
+      write(event, JSON.generate('pull_request' => {'base' => { 'ref' => 'trunk', 'sha' => base },
+                                                    'head' => { 'sha' => git('rev-parse', 'topic') }}))
+      env = { 'GITHUB_ACTIONS' => 'true', 'GITHUB_EVENT_NAME' => 'pull_request', 'GITHUB_REF' => 'refs/pull/42/merge',
+              'GITHUB_SHA' => tip, 'GITHUB_EVENT_PATH' => event }
+      previous = env.keys.to_h { |key| [key, ENV[key]] }
+      begin
+        ENV.update(env)
+        assert_equal base, IntegrationHistory.trunk
+        assert_empty audit.unverified
+        ENV['GITHUB_SHA'] = '0' * 40
+        assert_nil IntegrationHistory.trunk
+        result = audit
+        assert_empty result.errors
+        assert_match(/integration trunk history unavailable/, result.unverified.join)
+        ENV.update('GITHUB_EVENT_NAME' => 'push', 'GITHUB_REF' => 'refs/heads/trunk', 'GITHUB_SHA' => tip)
+        assert_equal tip, IntegrationHistory.trunk
+      ensure
+        ENV.update(previous)
       end
     end
   end

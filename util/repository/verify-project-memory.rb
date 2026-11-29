@@ -8,6 +8,7 @@ require 'set'
 require 'tsort'
 require 'uri'
 require 'yaml'
+require_relative 'integration-history'
 
 class ProjectMemory
   attr_reader :errors, :unverified
@@ -19,6 +20,7 @@ class ProjectMemory
     @errors = []
     @unverified = []
     @shallow = git('rev-parse', '--is-shallow-repository').first.strip == 'true'
+    @trunk = IntegrationHistory.trunk
     @commits = {}
     @blobs = {}
     @anchors = {}
@@ -212,8 +214,9 @@ class ProjectMemory
   end
 
   def verify_commit_pair(label, local, source, revision)
-    unless @commits.fetch(revision) { @commits[revision] = git('merge-base', '--is-ancestor', revision, 'HEAD').last.success? }
-      historical_gap("#{label}: source commit outside available checkout history: #{revision}")
+    return unverified << "#{label}: integration trunk history unavailable" unless @trunk
+    unless @commits.fetch(revision) { @commits[revision] = git('merge-base', '--is-ancestor', revision, @trunk).last.success? }
+      historical_gap("#{label}: source commit outside available trunk history: #{revision}")
       return
     end
     ids = pair(local).map { |path| blob_id(path) }
@@ -226,7 +229,8 @@ class ProjectMemory
       return
     end
     return if pair(source).all? { |p| readable?(p) } && pair(source).map { |p| blob_id(p) } == ids
-    commits, status = git('rev-list', 'HEAD', '--', *pair(source))
+    return unverified << "#{label}: integration trunk history unavailable" unless @trunk
+    commits, status = git('rev-list', @trunk, '--', *pair(source))
     return if status.success? && commits.lines.any? { |rev| pair_at?(rev.strip, source, ids) }
     historical_gap("#{label}: pinned pair unavailable at historical source #{source}")
   end
@@ -239,7 +243,7 @@ if __FILE__ == $PROGRAM_NAME
   audit = ProjectMemory.new
   audit.check
   audit.errors.uniq.each { |x| warn "[ai4x] ERROR project-memory: #{x}" }
-  audit.unverified.uniq.each { |x| warn "[ai4x] UNVERIFIED project-memory (shallow history): #{x}" }
+  audit.unverified.uniq.each { |x| warn "[ai4x] UNVERIFIED project-memory: #{x}" }
   exit 1 unless audit.errors.empty?
   exit 2 unless audit.unverified.empty?
   puts '[ai4x] project-memory: links, selection, provenance and private paths passed'
