@@ -1,4 +1,9 @@
-.PHONY: verify structure-check licensing-check haskell-check
+.PHONY: verify structure-check licensing-check haskell-check install uninstall
+
+# Pass the user's literal directory through Make, including dollar signs.
+PREFIX ?= /usr/local
+override PREFIX := $(value PREFIX)
+export PREFIX
 
 GHC_VERSION := 9.10.3
 CABAL_VERSION := 3.16.1.0
@@ -168,6 +173,9 @@ verify: structure-check licensing-check haskell-check
 	@git diff --check
 	@echo '[ai4x] verify: passed'
 
+install uninstall:
+	@sh util/install-cli.sh $@
+
 structure-check:
 	@for path in $(REQUIRED_FILES); do \
 		test -f "$$path" || { echo "[ai4x] ERROR missing file: $$path" >&2; exit 2; }; \
@@ -211,6 +219,7 @@ haskell-check:
 	@test "$$(ghc --numeric-version)" = "$(GHC_VERSION)" || { echo '[ai4x] ERROR GHC $(GHC_VERSION) is required' >&2; exit 2; }
 	@test "$$(cabal --numeric-version)" = "$(CABAL_VERSION)" || { echo '[ai4x] ERROR Cabal $(CABAL_VERSION) is required' >&2; exit 2; }
 	@mkdir -p "$(AI4X_LOCAL_TMP)"
+	@python3 -B util/repository/tst/test-cli-install.py
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src build all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src test all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src haddock all

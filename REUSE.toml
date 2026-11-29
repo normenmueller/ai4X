@@ -20,6 +20,7 @@ path = [
   "CODE_OF_CONDUCT.md",
   "CONTRIBUTING.md",
   "GOVERNANCE.md",
+  "INSTALL.md",
   "LICENSING.md",
   "README.md",
   "SECURITY.md",
