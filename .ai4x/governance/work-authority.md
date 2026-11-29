@@ -85,6 +85,12 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
+### Record a working agreement during a Story
+
+When the PO adopts an improvement to how the team works, record it in the owning Project Memory file. Check the corresponding Corpus contract and update it in the same PR if the lesson applies across projects. If the change belongs to the active Story’s acceptance criteria, include it in its draft PR. Otherwise, deliver the working agreement in a small, separate PR against `trunk`. The PO’s agreement authorizes the documentation change without a separate tracking Issue. Separate implementation work, such as changing CI, follows its own work contract.
+
+Gertrud handles the worktree, applicable review and checks. The PO squash-merges the PR. Continue independent Story work while the agreement is in review. If the Story depends on the agreement, bring the merged revision into the Story branch before relying on it and verify the updated Story revision.
+
 ### Verify Haskell changes
 
 On a technical draft PR, the first run publishes `draft-verify`. To obtain the required `verify` check, Gertrud selects the current PR revision’s completed `verify.yml` pull request run and executes `gh-gertrud run rerun <run-id>` (all jobs). Verify the run belongs to the current PR head before handoff. A push to a PR already marked ready runs the full technical check automatically.
