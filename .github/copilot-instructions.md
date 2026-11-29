@@ -7,7 +7,7 @@ Read `.ai4x/BEHAVIOR.md` first, then `.ai4x/CONTEXT.md`. Paths printed here star
 Open `.ai4x/operation/session-continuity.md` at [Enter in a fresh session](../.ai4x/operation/session-continuity.md#enter-in-a-fresh-session). Execute its local steps in order, waiting for each result:
 
 1. Read `.ai4x/TEAM.md` and the primary role profile it links.
-2. Run `git branch --show-current && git show HEAD:.ai4x/STATE.md` as one standalone tool call. On a branch mismatch, report both names and end the turn immediately.
+2. Run `git branch --show-current && git show HEAD:.ai4x/STATE.md` as one standalone tool call. If the current branch is not `trunk` and differs from the committed STATE binding, report both names and end the turn immediately.
 3. Run `./util/repository/verify-session-continuity.sh . --enter` and wait for its route. Only a successful, applicable route can authorize its specific lookup. When the route requires GitHub evidence, read `.ai4x/binding/work-continuity.md` and use its exact repository, project owner and number. Follow the procedure's stop conditions.
 
 ## Concrete task or delivery question
