@@ -5,7 +5,8 @@ set -u
 message() {
     level=$1
     text=$2
-    if [ -t 1 ] && [ -n "${TERM:-}" ] && [ "$TERM" != dumb ] && [ -z "${NO_COLOR+x}" ]; then
+    if [ -t 1 ] && [ -z "${NO_COLOR+x}" ] &&
+        colors=$(tput colors 2>/dev/null) && [ "$colors" -ge 8 ] 2>/dev/null; then
         case $level in
             info) color=34 ;;
             warn) color=33 ;;
