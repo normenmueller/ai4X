@@ -10,7 +10,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 - Prefer established, simple mechanisms over custom ceremony.
 - Apply verification in proportion to product risk; never trade away correctness for speed.
 - Keep one authority for each fact. Generated and local state are never authorities.
-- For every change to `.ai4x/`, check the relevant reusable Corpus contracts for overlap, drift or a transferable lesson. Keep project-specific decisions local and update the Corpus when the reusable contract changes.
+- For every change to tracked Project Memory under `.ai4x/`, check the relevant Corpus contracts for overlap, drift or a transferable lesson. Keep project-specific decisions local. Apply reusable changes within the authorized scope or raise them for separate consideration.
 - Use live repository and GitHub state for mutable facts; historical evidence is not current state.
 - Keep local, backup, generated, prototype, and research material out of `trunk` until an active product slice deliberately adopts it.
 - Design adopted slices from current needs and explicit invariants. Never restore legacy structures or use workarounds, speculative hooks, or patchwork as product design.
