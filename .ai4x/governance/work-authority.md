@@ -87,6 +87,8 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
   published with explicit authority, all Issue-required verification is green,
   and it is ready for Product Owner review.
 - Use the [independent reviewer criteria](../TEAM.md#independent-reviewer) for findings, evidence and residual risks.
+- When selecting the first Story of an Epic, move both to `Refinement`. Clarify the Epic outcome and its contribution to the milestone, and refine the selected Story's acceptance criteria. Pull subsequent Stories into refinement as their turn approaches.
+- When implementation of the first authorized Story begins, move both Story and Epic to `In progress`. The Epic tracks the overall work while its Stories pass through their own review and acceptance gates. A milestone may ship while the Epic continues into a later release.
 - After all Stories of an Epic are merged and `Done`, review the integrated Epic
   against its acceptance criteria and dependency boundaries before requesting
   Epic `Done`. Do not defer Story-level review until that final Epic review.
