@@ -1,0 +1,9 @@
+version: 0.1.0
+sources:
+  - kind: import
+    key: ai4x-corpus
+    inv: src/resources/corpus/capability
+    ref: 306ef093d6321461e612e4bc505577d36759586a
+    caps:
+      - portfolio-prioritization
+      - kpi-system

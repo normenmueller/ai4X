@@ -1,0 +1,26 @@
+id: accessible-web-interaction
+version: 0.1.0
+owner: nemron
+requires: []
+conflicts: []
+do_not_use_when:
+  - "The task concerns an internal service interface with no user-facing interaction."
+distinguish_from:
+  - id: interface-contract-first
+    boundary: "Interface contracts establish the expectations of callers. This capability checks how a person operates and perceives a rendered web interaction."
+sources:
+  - title: "Understanding SC 2.1.1 Keyboard"
+    organization: "W3C"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
+    kind: "domain-reference"
+    accessed_at: "2026-12-01"
+  - title: "Understanding SC 4.1.3 Status Messages"
+    organization: "W3C"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
+    kind: "domain-reference"
+    accessed_at: "2026-12-01"
+  - title: "Understanding SC 1.4.10 Reflow"
+    organization: "W3C"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"
+    kind: "domain-reference"
+    accessed_at: "2026-12-01"

@@ -1,0 +1,8 @@
+version: 0.1.0
+sources:
+  - kind: import
+    key: ai4x-corpus
+    inv: src/resources/corpus/capability
+    inventory_tree: e7cf3a3af3a696f56d2564c03b93901249ed41cc
+    caps:
+      - accessible-web-interaction
