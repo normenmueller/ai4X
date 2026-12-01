@@ -51,6 +51,12 @@ Implement, verify or tune a technical solution, or reconcile a catalogue with it
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | `typescript-boundary-validation` | [typescript-boundary-validation.md](typescript/typescript-boundary-validation.md) (draft) | Decode untrusted input into a TypeScript domain value or a typed validation failure. | Use when implementing or reviewing a TypeScript boundary that receives a value whose runtime shape is unverified. | Only the location of an IO boundary or the meaning of domain errors is being decided. | side-effect-boundary-discipline: Boundary discipline places validation at entry. This capability checks how TypeScript code establishes a domain value from runtime evidence. | `[]` | `[]` |
 
+## Web
+
+| ID | File | Purpose | Use When | Do Not Use When | Distinguish From | Requires | Conflicts |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `accessible-web-interaction` | [accessible-web-interaction.md](web/accessible-web-interaction.md) (draft) | Design and verify an operable web interaction. | A rendered control, status update or layout changes how a person completes a task. | The work is confined to a service interface. | interface-contract-first: caller expectations and failure semantics. | `[]` | `[]` |
+
 ## Bibliography
 
 | ID | File | Purpose | Use When | Do Not Use When | Distinguish From | Requires | Conflicts |

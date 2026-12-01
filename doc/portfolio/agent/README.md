@@ -11,7 +11,7 @@ Choose a role by asking “What result do I need?” Each profile has one home i
 | [Architecture](#architecture) | A design that aligns capabilities, responsibilities, systems and their dependencies across an agreed scope. |
 | [Engineering](#engineering) | A technical solution that has been implemented, verified or tuned. |
 | [Curation](#curation) | An agent or team assembled for a confirmed need. |
-| [Information management](#information-management) | A collection whose contents are described, findable and consistently catalogued. |
+| [Information management](#information-management) | A findable, consistently catalogued collection, or a judgment on which claims the available sources support. |
 | [Learning](#learning) | Understanding or a skill the learner can demonstrate independently. |
 
 Sigrid helps decide which initiatives to pursue. Adelheid aligns the business and system changes those initiatives require across segments. Graphion can implement and verify a graph solution within that design. Architecture has its own domain because its decisions also shape business services, ownership and coordination across portfolios.
@@ -48,6 +48,7 @@ A dash indicates that the profile has no documented naming mnemonic.
 
 | Name | Naming mnemonic | What someone would ask this agent to do |
 | --- | --- | --- |
+| [Accessible interaction designer](../../../src/resources/corpus/agent/engineering/accessible-interaction-designer/ROLE.md) | — | Specify and verify how a person completes a browser task with keyboard and assistive technology. |
 | [Graphion](../../../src/resources/corpus/agent/engineering/graphion/ROLE.md) | — | Model property graphs, write Cypher, choose graph algorithms, tune Neo4j queries or plan a restartable graph transfer. |
 | [Lamby](../../../src/resources/corpus/agent/learning/lamby/ROLE.md) | — | Design, implement and verify a Haskell API from a stated invariant. |
 
@@ -61,6 +62,7 @@ A dash indicates that the profile has no documented naming mnemonic.
 
 | Name | Naming mnemonic | What someone would ask this agent to do |
 | --- | --- | --- |
+| [Evidence steward](../../../src/resources/corpus/agent/information/evidence-steward/ROLE.md) | — | Determine which claim a source supports for a given audience, scope and date. |
 | [Librarian](../../../src/resources/corpus/agent/information/librarian/ROLE.md) | — | Describe a publication or reconcile a PDF collection with its BibTeX catalogue. |
 
 ### Learning
@@ -74,6 +76,7 @@ A dash indicates that the profile has no documented naming mnemonic.
 
 | Name | Naming mnemonic | What someone would ask this agent to do |
 | --- | --- | --- |
+| [Portfolio benefits analyst](../../../src/resources/corpus/agent/strategy/portfolio-benefits-analyst/ROLE.md) | — | Assess portfolio options under their governing rules and trace benefits through delivery and follow-up. |
 | [Sigrid](../../../src/resources/corpus/agent/strategy/sigrid/ROLE.md) | S · strategic | Assess strategic fit, prioritize initiatives and shape a roadmap. |
 
 ## Proposed additions
