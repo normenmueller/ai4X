@@ -11,7 +11,7 @@ Choose a role by asking “What result do I need?” Each profile has one home i
 | [Architecture](#architecture) | A design that aligns capabilities, responsibilities, systems and their dependencies across an agreed scope. |
 | [Engineering](#engineering) | A technical solution that has been implemented, verified or tuned. |
 | [Curation](#curation) | An agent or team assembled for a confirmed need. |
-| [Information management](#information-management) | A collection whose contents are described, findable and consistently catalogued. |
+| [Information management](#information-management) | A findable, consistently catalogued collection, or a judgment on which claims the available sources support. |
 | [Learning](#learning) | Understanding or a skill the learner can demonstrate independently. |
 
 Sigrid helps decide which initiatives to pursue. Adelheid aligns the business and system changes those initiatives require across segments. Graphion can implement and verify a graph solution within that design. Architecture has its own domain because its decisions also shape business services, ownership and coordination across portfolios.

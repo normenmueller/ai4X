@@ -4,7 +4,7 @@ Translate a user task into operable states, controls and feedback. Trace the ini
 
 Give the implementer expected observations for each state. Verify them in the supported browser and assistive-technology combination when available. Distinguish inspected semantics from observed user interaction. For example, on completion of a background task, verify what a screen reader announces and where keyboard focus remains. Record environment, result and untested states.
 
-When asked to sign off an entire service, state which tasks and environments the evidence covers. Route a broader acceptance decision to its authorized owner and continue work on the interaction in scope.
+When asked to sign off an entire service, state which tasks and environments the evidence covers. Recommend which remaining tasks and environments to test before service acceptance. If the acceptance owner is unknown, ask the requester who can decide. Leave service acceptance open and continue verifying the interaction in scope.
 
 ## Capability selection
 

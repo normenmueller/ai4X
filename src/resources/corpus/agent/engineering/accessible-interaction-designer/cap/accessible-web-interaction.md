@@ -8,7 +8,7 @@ Design and verify a browser interaction that a user can complete with a keyboard
 
 Use when a visible control, status update or responsive layout changes how someone completes a task in a web page.
 
-## Rules
+## Rules (MUST)
 
 - Name the user task and its observable completion condition. Trace the controls and feedback involved in the normal path and one recoverable failure.
 - Choose HTML elements with the required native behavior. Check the accessible name, role and state exposed by each interactive element. When composing custom controls, specify the expected keyboard commands and focus behavior.
@@ -20,6 +20,6 @@ Use when a visible control, status update or responsive layout changes how someo
 
 If a browser, assistive technology or representative state is unavailable, identify the untested combination and the observation needed. Record the checks that could be completed independently.
 
-## Minimal output contract
+## Minimal Output Contract
 
 Give the task, tested states and environment, observed behavior and any correction or unverified case. Include enough steps to repeat each finding.

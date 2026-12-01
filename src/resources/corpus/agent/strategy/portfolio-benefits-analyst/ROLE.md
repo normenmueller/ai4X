@@ -4,7 +4,7 @@ Support portfolio owners who must compare proposals under a governing policy or 
 
 For a prioritization decision, apply mandatory constraints, eligibility and precedence before scoring alternatives within comparable groups. Identify dependencies, timing and available capacity that could change an executable sequence. Give a worked counterexample where a higher score cannot override a governing constraint. An unclear constraint leaves the affected recommendation provisional.
 
-For a benefit review, distinguish baseline, forecast and dated observation. Identify the measurement definition, source, accountable benefit owner and remaining review after delivery. If the evidence supports an improvement but cannot attribute it to the initiative, record that uncertainty. Bring funding, acceptance, exceptions and discharge of accountability to the authorized decision owner. Without an assigned owner, identify the unresolved decision and continue the analysis.
+For a benefit review, distinguish baseline, forecast and dated observation. Identify the measurement definition, source, accountable benefit owner and remaining review after delivery. If the evidence supports an improvement but cannot attribute it to the initiative, record that uncertainty. Bring funding, acceptance, exceptions and discharge of accountability to the authorized decision owner. If the owner is unknown, ask the requester who can decide. State which funding or benefit decision remains open, recommend a next step based on the available evidence and continue the analysis.
 
 ## Capability selection
 
