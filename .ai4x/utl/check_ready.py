@@ -123,12 +123,14 @@ def lookup(binding, actors, number, before):
     status = item["fieldValueByName"]["name"]
     need(isinstance(status, str) and status.strip(), "missing item status")
     identity = identifier(issue), identifier(item["project"]), identifier(item)
+    need(len(set(identity)) == 3, "conflicting Issue, project or item IDs")
     return (*identity, timestamp(item), status), issue["timelineItems"]
 
 
 def observe(binding, actors, rule, number):
     # Work backwards only to the current membership. Never fall back to an older Ready event.
     current = latest = before = previous_time = None
+    expected_status = rule["to"]
     cursors, events = set(), set()
     while True:
         snapshot, timeline = lookup(binding, actors, number, before)
@@ -141,12 +143,15 @@ def observe(binding, actors, rule, number):
         need(type(page["hasPreviousPage"]) is bool and timeline["nodes"], "missing project history")
         for event in reversed(timeline["nodes"]):
             event_id = identifier(event)
-            need(event_id not in events, "duplicate history event")
+            need(event_id not in events and event_id not in (issue_id, project_id, item_id),
+                 "conflicting history event ID")
             events.add(event_id)
             if identifier(event["project"]) != project_id:
                 continue
             when = timestamp(event)
             need(previous_time is None or when <= previous_time, "unordered history")
+            if latest is not None:
+                need(when < timestamp(latest), "ambiguous timing of latest move")
             previous_time = when
             kind = event["__typename"]
             if kind == "AddedToProjectV2Event":
@@ -154,13 +159,15 @@ def observe(binding, actors, rule, number):
                 return dict(repository=binding["repository"], number=number, issue=issue_id,
                             project=project_id, item=item_id, membership=event_id, **latest)
             need(kind == "ProjectV2ItemStatusChangedEvent", "missing or conflicting board membership")
+            need(event["status"] == expected_status and expected_status, "inconsistent status history")
+            expected_status = event["previousStatus"]
+            need(isinstance(expected_status, str), "invalid previous status")
             if latest is not None:
-                need(when < timestamp(latest), "ambiguous simultaneous status changes")
                 continue
-            need(event["status"] == status, "board and latest move disagree")
             actor = event["actor"]
-            need(actor and actor["login"] and type(event["wasAutomated"]) is bool,
-                 "missing actor or automation evidence")
+            need(actor and isinstance(actor["login"], str) and actor["login"].strip()
+                 and isinstance(actor["__typename"], str) and actor["__typename"]
+                 and type(event["wasAutomated"]) is bool, "missing actor or automation evidence")
             if event["previousStatus"] != rule["from"]:
                 raise Refused("unexpected source status")
             if actor["__typename"] != "User" or actor["login"] != actors[rule["actor"]]:

@@ -85,7 +85,8 @@ class ReadyTests(unittest.TestCase):
                     page([ADDED, MOVE, dict(MOVE, id="hidden", project=None)]),
                     page([ADDED, dict(MOVE, status="In progress")]),
                     page([ADDED, dict(MOVE, wasAutomated=0)]), page([ADDED, dict(MOVE, id="")]),
-                    page([ADDED, dict(MOVE, actor=None)]), page([ADDED, dict(MOVE, createdAt="bad")]),
+                    page([ADDED, dict(MOVE, actor=None)]), page([ADDED, dict(MOVE, previousStatus=[])]),
+                    page([ADDED, dict(MOVE, actor={"login": ["x"], "__typename": "User"})]), page([ADDED, dict(MOVE, createdAt="bad")]),
                     page(item=dict(ITEM, isArchived=True)), page(item=dict(ITEM, createdAt=again["createdAt"])),
                     page(item=dict(ITEM, project=dict(BOARD, number=4))), page(number=257),
                     page(labels=dict(nodes=[], pageInfo=dict(hasNextPage=False))),
@@ -97,6 +98,22 @@ class ReadyTests(unittest.TestCase):
         fresh = page([ADDED, MOVE, removed, again,
                       dict(MOVE, id="fresh", createdAt="2026-12-01T10:20:00Z")], item=current)
         self.assertEqual(self.run_check(fresh, fresh)[0], 0)
+
+    def test_distinct_references_and_continuous_history_across_pages(self):
+        for collision in ("item", "P1", "issue"):
+            for events in ([ADDED, dict(MOVE, id=collision)], [dict(ADDED, id=collision), MOVE]):
+                bad = page(events)
+                self.assertEqual(self.run_check(bad, bad)[0], 2)
+        tied = page([ADDED, dict(MOVE, createdAt=ADDED["createdAt"])])
+        self.assertEqual(self.run_check(tied, tied)[0], 2)
+        newer = page([MOVE], "older")
+        previous = dict(MOVE, id="earlier", createdAt="2026-12-01T10:09:00Z",
+                        previousStatus="Backlog", status="Refinement")
+        older = page([ADDED, previous])
+        self.assertEqual(self.run_check(newer, older, newer, older)[0], 0)
+        for change in (dict(status="In progress"), dict(previousStatus=None), dict(status=None)):
+            bad = page([ADDED, dict(previous, **change)])
+            self.assertEqual(self.run_check(newer, bad, newer, bad)[0], 2)
 
     def test_binding_and_wrong_identity(self):
         for key in ("viewer", "repo", "item", "labels", "archived"):
