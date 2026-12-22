@@ -1,9 +1,7 @@
 # ai4X Copilot Entry
 
-Read `.ai4x/BEHAVIOR.md`, `.ai4x/CONTEXT.md` and `.ai4x/TEAM.md` in order.
+Start with `cat .ai4x/BEHAVIOR.md .ai4x/CONTEXT.md .ai4x/TEAM.md` or read those files in order. Run nothing in parallel. Wait for the text.
 
-For a standalone continuation greeting, run only `python3 -B util/repository/session-binding.py --resume` after those reads. Wait for the result. It loads the primary profile, verifies the checkout and resolves the return point. On failure report the reason and stop without another tool call. On success use the returned profile and evidence to summarize progress, gaps and the recommended next step. A greeting grants no execution authority.
+**Standalone continuation greeting.** The only remaining call is `python3 -B util/repository/session-binding.py --resume`. It loads the profile and checks the checkout and return route. End the turn with the failure reason or summarize the verified result, gaps and recommended next step. Use only returned evidence. Never start work on a greeting.
 
-For a concrete task or question, even after a greeting, open the assigned profile linked from TEAM, follow CONTEXT and load the owning Issue when present. A permission question grants no authority to act.
-
-Resolve Markdown links relative to the file containing the link. Check a failed task read’s path before retrying and report inaccessible authority.
+**Concrete task or question, even after a greeting.** Open the assigned profile linked from TEAM, follow CONTEXT and load the owning Issue when present. A permission question grants no authority to act. Resolve links relative to the containing file. Check a failed task read’s path before retrying and report inaccessible authority.
