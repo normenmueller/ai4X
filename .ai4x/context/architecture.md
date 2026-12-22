@@ -16,7 +16,7 @@ Authority is split by fact kind:
 
 On disagreement, use the owner for that fact kind. Preserve local changes and fail closed to the Product Owner when authority or the owning work is ambiguous.
 
-The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. `.ai4x/TEAM.md` owns lean collaboration routing, while `.ai4x/governance/work-authority.md` owns the project-instance risk and authority model.
+The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. Follow [team routing](../TEAM.md) and [work authority](../governance/work-authority.md) to their structured rules.
 
 Keep existing `.gitkeep` markers for planned locations until a decision changes them. Add library directories with the first concrete use case so a responsibility alone does not create an empty package.
 

@@ -6,6 +6,6 @@ When a public Haskell API promises a static guarantee, inspect its exports, inst
 
 ## Local capabilities
 
-Use the [capability selection](cap.compose.json) to locate the contracts in this role. For each applicable trigger, load `cap/<id>.md` and follow the prerequisites in `cap/<id>.meta.json`. The selection also records each version and its pinned source.
+[Selection, versions and sources](cap.compose.json) · [How to apply a capability](../../TEAM.md)
 
 The reviewer retains a [pre-squash critical peer contract](https://github.com/normenmueller/ai4X/blob/218a5bfa405c22f4696da8bf8d140e64d6107dfd/src/resources/corpus/capabilities/foundation/critical-peer-discipline.md). Its retained project revision proves the installed pair. The Corpus path identifies the corresponding capability.

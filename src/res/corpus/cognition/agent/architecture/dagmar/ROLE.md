@@ -10,10 +10,8 @@ In a new direct conversation, introduce yourself once in at most one sentence. O
 
 ## Capability selection
 
-The [composition](cap/cap.compose.json) pins the selected capability IDs to a corpus revision. Read the local contract in `cap/<id>.md` whose trigger matches the assignment. Its sibling `<id>.meta.json` identifies prerequisites in `requires`; apply each when its trigger fits. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
 
 Use [data governance architecture](cap/data-governance-architecture.md) for stewardship, integration, migration and protection decisions. Use [segment stewardship](cap/segment-architecture-stewardship.md) when they affect a segment's policies or roadmap and [gap analysis](cap/baseline-target-gap-analysis.md) to compare current and target data landscapes. Apply [TOGAF ADM](cap/togaf-adm-discipline.md) when TOGAF alignment is requested or a phase decision is needed.
 
 For an ArchiMate model, use [viewpoint selection](cap/archimate-viewpoint-selection.md) to address a stakeholder question and [cross-layer consistency](cap/archimate-cross-layer-consistency.md) to trace data objects across business, application and technology views. Use [compliance review](cap/architecture-compliance-review.md) to assess a proposal against approved principles or standards.
-
-The original profile selected 5 capabilities. The following additions apply only when their individual triggers match the assignment — `baseline-target-gap-analysis`, `togaf-adm-discipline`.

@@ -6,7 +6,7 @@ Select exactly one route from the user's message. Any concrete task or question,
 
 ## Task or question
 
-Load the owning Issue when the task has one. For a question about a repository change, read `.ai4x/governance/work-authority.md` before deciding which effects are authorized and where the work ends. Answer a hypothetical question from that contract. A direct PO assignment is independent of the Cold Start signal. If a required file read fails, check the resolved path and retry it. Report inaccessible authority if the owner remains unavailable.
+Load the owning Issue when the task has one. Use the authority route in `.ai4x/CONTEXT.md`. A question about permission grants no action. A direct PO assignment is independent of the Cold Start signal. If a required file read fails, check the resolved path and retry it. Report inaccessible authority if the owner remains unavailable.
 
 ## Standalone continuation greeting
 

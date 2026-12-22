@@ -4,7 +4,7 @@ Draft for review.
 
 These contracts are candidates for adoption. A consuming project selects a revision, assigns responsibilities and identifies the actions its agents may take. Storing a draft here grants no team or release authority.
 
-The [task index](index.json) lists the contracts for each task and their prerequisites. Resolve paths from this directory. Combine the routes for all affected tasks. Load each document once, after its transitive prerequisites. Include engineering when authoring or reviewing a software contract, implementation or test. Include TypeScript only for TypeScript work. The consuming project decides adoption, local routing and execution authority.
+The [task index](index.json) lists the contracts for each task and their prerequisites. Resolve paths from this directory. Combine the routes for all affected tasks. Resolve each document once, after its transitive prerequisites. Read the applicable sections only. Open a template when producing or checking that artifact. An engineering prerequisite adds work only where its software conditions apply. Include engineering when authoring or reviewing a software contract, implementation or test. Include TypeScript only for TypeScript work. The consuming project decides adoption, local routing and execution authority.
 
 | Task | Start here |
 | --- | --- |

@@ -6,4 +6,4 @@ For a change to existing behavior, give the primary agent the current and expect
 
 ## Local capabilities
 
-Use the [capability selection](cap.compose.json) to locate the contracts in this role. For each applicable trigger, load `cap/<id>.md` and follow the prerequisites in `cap/<id>.meta.json`. The selection also records each version and its pinned source.
+[Selection, versions and sources](cap.compose.json) · [How to apply a capability](../../TEAM.md)

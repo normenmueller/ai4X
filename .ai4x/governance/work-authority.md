@@ -1,8 +1,6 @@
 # ai4X Work Authority
 
-This is the canonical project-instance owner for change risk, execution authority, effect bounds, identity separation, and acceptance gates. Product semantics remain owned by their domain context; mutable lifecycle facts remain owned by GitHub.
-
-Read [work-authority.json](work-authority.json) for the role bindings, risk requirements, reserved actions and Story transitions. Apply its conditions with the scope and evidence rules below. A missing transition never grants authority.
+The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. A missing transition grants no authority. GitHub owns live decisions.
 
 ## Independent dimensions
 
@@ -19,18 +17,17 @@ For a Story, the PO’s personal [Ready transition](#atomic-work-unit-authority)
 
 ## Risk paths
 
-- **Routine:** bounded, reversible work with no product, authority, governance,
-  security, lifecycle, destructive, or protected-provider effect. A direct
-  Product Owner request may authorize it without an Issue.
-- **Significant:** product or architectural work that requires an exact Ready
-  Issue whose scope and acceptance contract bind execution.
-- **Protected:** authority, governance, security, lifecycle, destructive, release, merge, cleanup, or materially irreversible work. Each protected effect requires exact PO authority. When the underlying work does not require an Issue, the PO can grant that authority directly by specifying the permitted actor, target, effect and bounds. Every applicable Issue requirement, review, check, technical control and PO-reserved action still applies.
+Classify the change using `risk` in the policy. A direct PO request can cover Routine work without an Issue. Significant changes to the product or architecture need an exact Ready Story.
+
+Treat authority, governance, security, lifecycle, destructive, release, merge, cleanup and materially irreversible effects as Protected. When no Issue is required, the PO may authorize each effect directly by naming the actor, target, effect and bounds. All applicable Issue requirements, reviews, checks, technical controls and PO reservations still apply.
 
 When uncertain between paths, use the higher-risk path or ask one focused question if the distinction materially changes the result.
 
 ## Atomic work-unit authority
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
+
+### Start a Story
 
 Gertrud recommends readiness and leaves the Issue in `Refinement`. The personal Ready move defined in the [transition policy](work-authority.json) authorizes implementation of that Story within its agreed scope through `In review`. No second start approval is needed.
 
@@ -51,9 +48,11 @@ implementation
 
 The Ready Issue covers only the declared work through `In review`. Apply the exact effects named in a narrower PO instruction. A request to inspect or verify locally authorizes reading and reporting. Editing or committing the result requires authority for that additional effect. Correct a rejected review within the same scope. Scope expansion, releases, destructive actions and other protected effects need their own exact authority.
 
+### Merge, release and retire a branch
+
 The PO personally performs the squash merge into `trunk`. Hand the reviewed revision to the PO once the required checks pass.
 
-For v0.1, merge each accepted Story directly into `trunk`, the tested integration branch. Milestones group work for planning and can contribute to the same release. Use the Story-to-trunk workflow across milestones. A release requires a separate PO decision identifying the version and the tested commit on `trunk`. Tag that exact commit and publish the approved release under the PO’s release authorization.
+For v0.1, integrate each accepted Story directly into `trunk` across milestones. Milestones group work for planning and can contribute to the same release. A release requires a separate PO decision identifying the version and the tested commit on `trunk`. Tag that exact commit and publish the approved release under the PO’s release authorization.
 
 The PO’s standing instruction authorizes retirement of the matching local and remote topic branches after a verified merge. Confirm their tips match the merged PR head, the work is preserved in `trunk`, and no open PR, active worktree or local changes need the branch. Delete only the verified revisions and confirm the remaining refs. Preserve the branch if a check is inconclusive.
 
@@ -63,7 +62,7 @@ After removing a local worktree, use `rmdir` to remove any empty grouping direct
 
 ## Work envelope and exact effects
 
-Bind the smallest closed envelope needed for the actual risk:
+Use the smallest scope that covers the risk. Confirm these facts and read the subsections for every intended effect.
 
 - owning Issue or the direct PO instruction permitted by the applicable risk path;
 - repository and work branch;
@@ -104,10 +103,10 @@ Gertrud handles the worktree, applicable review and checks. The PO squash-merges
 
 ### Verify Haskell changes
 
-On a technical draft PR, the first run publishes `draft-verify`. To obtain the required `verify` check, Gertrud selects the current PR revision’s completed `verify.yml` pull request run and executes `gh-gertrud run rerun <run-id>` (all jobs). Verify the run belongs to the current PR head before handoff. A push to a PR already marked ready runs the full technical check automatically.
+For technical changes, match the completed `verify.yml` pull request run to the current PR head. Gertrud runs `gh-gertrud run rerun <run-id>` (all jobs) to obtain the full Linux `verify` after `draft-verify` or when full verification is missing.
 
 - **Development.** Test the affected Haskell code locally. Routine draft pushes run the remote structure and licensing checks.
-- **Handoff.** For a change that requires Haskell verification, Gertrud triggers the full Linux Haskell check while the PR is still a draft. Require a successful run for the current PR revision before marking it ready for review or moving the Story to `In review`. For an already reviewable PR without a successful full check on its current revision, Gertrud triggers and verifies that run before PO handoff or merge. A subsequent push invalidates the previous result and requires a fresh Linux run before merge. A successful draft-only check cannot satisfy this gate. Gertrud handles the trigger.
+- **Handoff.** For changes requiring Haskell verification, confirm full Linux success on the current revision before marking a draft ready, moving to `In review`, handing off or merging. A new push invalidates earlier evidence. On a reviewable PR it triggers the full check automatically.
 - **Integration.** After a squash merge to `trunk`, reuse the successful PR Haskell check only when the expected workflow ran that check and the Git tree it actually tested matches the merged tree. Link the source run in the verification summary. If the tree differs or the evidence is missing or inconclusive, run the full Linux check for changes requiring Haskell verification. Keep structure, licensing, and the required aggregate on `trunk`.
 
 Apply the existing documentation-only classification and release checks.

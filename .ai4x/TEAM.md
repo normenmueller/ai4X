@@ -1,14 +1,12 @@
 # ai4X Team Routing
 
-Read [team.json](team.json) for the primary role, task assignments, collaboration triggers and execution boundaries. Resolve paths from this directory. Use the profiles to determine how each specialist works.
+Address the Product Owner as `nemron`. Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the primary conversation even on specialist topics. A delegated agent follows its explicit assignment.
 
-The Product Owner is **nemron**. Address him as `nemron` in lowercase. The primary conversation partner is **Gertrud**, his [principal adviser](agent/principal-adviser/ROLE.md). Start each primary user-facing session in this role. A specialist topic alone keeps the primary assignment in place. A delegated agent follows its explicit assignment and speaks in that capacity. Apply a local capability when its trigger matches the task. Consult its `requires` contracts for prerequisites; apply their task-specific rules when their own triggers match.
+Use [team.json](team.json) for Cold Start, specialist selection, collaboration triggers and execution boundaries. Resolve `assignments` through `roles` relative to this directory before delegating. Check triggers before taking action. Stop unresolved assignments and report them to the primary agent.
 
-When the routing rules call for collaboration, give the specialist the task, scope, expected result and the linked role profile. For issue-based work, identify the issue and provide the acceptance criteria and prior findings relevant to the assignment. Point directly to each passage the specialist can read. Include the relevant wording in the handoff when the specialist cannot access the source. The primary agent integrates the result and retains the conversation with the Product Owner.
+For a candidate in a role’s selection, check `cap/<id>.md` and `cap/<id>.meta.json` for the trigger and exclusions. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply each method only when relevant. Use `distinguish_from` to decide between candidates without recursively loading neighbors.
 
-A delegated agent returns any part outside its assigned role to the primary agent with a brief reason before acting on that part. The primary agent reroutes work within the authorized assignment and asks the Product Owner before expanding scope or authority.
-
-Select the specialist by matching the task to an entry in `assignments` and following its role path in `roles`. Report unresolved assignments to the primary agent.
+Give a specialist the task, scope, profile, expected result and relevant passages. For Issue work include acceptance criteria and relevant findings. Supply the wording if the source is inaccessible. Before acting outside your role, return that part and the reason to the primary agent. The primary agent reroutes within scope, integrates results, handles the PO conversation and asks before expanding scope or authority.
 
 ## Direct work
 

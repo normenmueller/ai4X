@@ -1,5 +1,7 @@
 # ai4X Context
 
-Read [BEHAVIOR.md](BEHAVIOR.md) first. Use [startup.json](startup.json) to select the relevant instructions by task. Resolve its paths relative to this file. For a continuation greeting follow the entry procedure in order. Never use a greeting to authorize execution.
+Read [BEHAVIOR.md](BEHAVIOR.md) first. Read only relevant passages once per task and revision. Use [startup.json](startup.json) for additional routes relative to this directory. For a continuation greeting follow the Cold Start procedure in order.
 
-For a concrete task, read its owning Issue when present and only the affected sources, tests and guidance. Use the work authority route before acting. GitHub Issues and the project board own mutable work state, approvals, priorities and scheduling.
+Read the owning Issue for a concrete task when present. Find a named Corpus profile at `src/res/corpus/cognition/agent/<domain>/<name>/ROLE.md`. Project assignments follow [TEAM.md](TEAM.md).
+
+For “who owns this reserved decision?” alone, check `reserved`, `actors` and technical permission in the [policy](governance/work-authority.json). For conditions, automation, specific cases or any action, apply [work authority](governance/work-authority.md). GitHub owns current status, priorities and approvals. Recheck mutable evidence before acting.
