@@ -121,6 +121,11 @@ git -C "$entry_target" add .ai4x/binding/work-continuity.json
 git -C "$entry_target" commit -q --allow-empty -m 'Bind fixture to direct assignment'
 expect_failure no-direct-return "$verifier" "$entry_target" --enter
 grep -F 'missing or ambiguous direct return point' "$scratch_root/no-direct-return.out" >/dev/null
+git -C "$entry_target" commit -q --allow-empty -m 'Duplicate return point' \
+  -m 'AI4X-Return:
+AI4X-Return: Verified the example. Next check the links.'
+expect_failure duplicate-direct-return "$verifier" "$entry_target" --enter
+grep -F 'missing or ambiguous direct return point' "$scratch_root/duplicate-direct-return.out" >/dev/null
 git -C "$entry_target" commit -q --allow-empty -m 'Record the direct return point' \
   -m 'AI4X-Return: Verified the example. Next check the links.'
 for owner in team.json startup.json governance/work-authority.json; do

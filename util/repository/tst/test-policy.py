@@ -141,7 +141,14 @@ class PolicyTests(unittest.TestCase):
         policy.check_index(root, data)
         self.assertEqual(data["tasks"]["capability_authoring"], ["capability-authoring-governance.md"])
         self.assertEqual(data["tasks"]["corpus_review"], ["capability-sweep.md"])
-        self.assertEqual(data["tasks"]["typescript"], ["quality/typescript.md"])
+        for task in ("engineering", "architecture", "testing", "review", "requirements", "ai_strategy", "typescript"):
+            self.assertEqual(data["tasks"][task], ["quality/" + task.replace("_", "-") + ".md"])
+        self.assertEqual(data["tasks"]["agent_role_curation"], ["agent-role-naming.md"])
+        self.assertEqual(data["tasks"]["rule_conflict"], ["rule-precedence.md"])
+        self.assertEqual(data["tasks"]["feature_implementation"],
+                         ["quality/engineering.md", "delivery/development-workflow.md", "quality/implementation.md"])
+        self.assertEqual(data["tasks"]["conformance"],
+                         ["delivery/development-conformance.md", "delivery/development-conformance-template.md"])
         graph = {row["path"]: row["depends_on"] for row in data["library"]}
         self.assertIn("quality/engineering.md", graph["quality/typescript.md"])
         self.assertIn("capability-authoring-governance.md", graph["capability-sweep.md"])
@@ -177,6 +184,10 @@ class PolicyTests(unittest.TestCase):
         meta = policy.load(sample)
         validator.validate(meta)
         self.assertIn("prioritizing AI initiatives", meta["source_scope"])
+        for name in ("center-of-excellence-design", "operating-model-design",
+                     "adoption-readiness-assessment", "adoption-roadmapping"):
+            scoped = next((CORPUS / "cognition/capability").rglob(name + ".meta.json"))
+            self.assertIn("AI application", policy.load(scoped)["source_scope"])
         optional = deepcopy(meta)
         del optional["owner"]
         validator.validate({**optional, "migration_note": "Use the revised source."})

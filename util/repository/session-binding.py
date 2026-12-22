@@ -107,8 +107,9 @@ def verify(root, label, mode):
                         contents == decode(git(root, "show", "HEAD:" + relative)) ==
                         decode(git(root, "show", ":" + relative)), f"{label} changed entry file {owner}")
             if issue == "none":
-                lines = git(root, "log", "-1", "--format=%(trailers:key=AI4X-Return,valueonly)").decode().splitlines()
-                require(len([line for line in lines if line.strip()]) == 1,
+                trailers = git(root, "log", "-1", "--format=%(trailers:key=AI4X-Return,unfold)").decode()
+                entries = [line for line in trailers.splitlines() if line.strip()]
+                require(len(entries) == 1 and entries[0].partition(":")[2].strip(),
                         f"{label} missing or ambiguous direct return point")
     print(branch)
     print(issue)
