@@ -10,6 +10,7 @@ Start with [BEHAVIOR.md](BEHAVIOR.md). Then load only what the task needs:
 - [STATE.md](STATE.md) for the branch-bound return pointer when it applies;
 - [governance/work-authority.md](governance/work-authority.md) for risk,
   execution authority, effect bounds, identity, and gate separation;
+- [CLI preview handoff](governance/work-authority.md#hand-off-a-cli-preview-for-po-testing) for every Homebrew build prepared for PO testing.
 - [context/need-to-capability.md](context/need-to-capability.md) for the Need-to-Capability architecture in #103 and the formal boundary for product graphs and loops;
 - [context/curation.md](context/curation.md) only for the canonical Curation
   algebra and type-state flow;
