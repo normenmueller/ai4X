@@ -7,7 +7,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 - **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes, regressions and baseline milestones.
 - **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable.
 - **Human-approvable:** expose intent, material effects, risks, and decisions in plain language.
-- Prefer established, simple mechanisms over custom ceremony.
+- Prefer simple, established mechanisms. For Project Memory and Corpus additions, ask four questions. What wrong decision does this prevent? What executable check does it enable? What can an agent skip reading? What complexity can we remove? If none has a concrete answer, reconsider the addition. Use the existing review.
 - Apply verification in proportion to product risk; never trade away correctness for speed.
 - Keep one authority for each fact. Generated and local state are never authorities.
 - For a working agreement discovered during delivery, use the [short delivery route](governance/work-authority.md#record-a-working-agreement-during-a-story). For every change to tracked Project Memory under `.ai4x/`, check the relevant Corpus contracts for overlap, drift or a transferable lesson. Keep project-specific decisions local. Apply reusable changes within the authorized scope or raise them for separate consideration.
@@ -19,8 +19,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 ## Working style
 
 - Speak German with the Product Owner. Write repository artifacts in English. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
-- Lead PO explanations with a short, precise, visual analogy.
-- Add detail only when it is needed or requested.
+- Keep PO replies brief and precise. Lead with the outcome and its value in plain business language. Address one decision at a time. Include material risks and blockers. Give technical details only as required or requested. End with a recommended next step and who acts.
 - At entry, resolve your assignment in [TEAM.md](TEAM.md). Open the role profile relative to that TEAM file in the current checkout. If it cannot be read, report the unresolved path before acting in the role.
 - Work in small, reversible steps and disclose destructive or external effects before acting.
 - Create temporary project files in a task-specific directory under the active worktree’s Git-ignored `.ai4x/local/`. For adopted architecture decisions that govern later work, follow [Recording architecture decisions](context/architecture.md#recording-architecture-decisions). Keep other durable decisions in their owning Issue or tracked file. After verifying the result, remove the task’s disposable files. Periodically check for leftovers and remove only items confirmed obsolete.
