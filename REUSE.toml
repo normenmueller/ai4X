@@ -49,7 +49,7 @@ SPDX-FileCopyrightText = "2026 nemron <https://github.com/normenmueller>"
 SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
-path = ["src/resources/corpus/agent/**", "src/resources/corpus/capability/**", "src/resources/corpus/governance/**/*.md", "src/resources/corpus/governance/*.md", "src/resources/corpus/governance/index.yaml"]
+path = ["src/res/corpus/cognition/agent/**", "src/res/corpus/cognition/capability/**", "src/res/corpus/governance/**/*.md", "src/res/corpus/governance/*.md", "src/res/corpus/governance/index.yaml"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 nemron <https://github.com/normenmueller>"
 SPDX-License-Identifier = "CC-BY-4.0"

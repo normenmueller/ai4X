@@ -12,4 +12,4 @@ In the isolated checkout, use a non-trunk branch that differs from the binding i
 
 In a matching checkout, also exercise the behavior that changed. Specify the expected result first. For role changes, verify identity and profile. For Issue routing, verify the owning Issue. For authority changes, present the affected decision and verify the permitted next action. Use read-only tools.
 
-This check applies the failure-case guidance in the Corpus [AI strategy quality contract](../../src/resources/corpus/governance/quality/ai-strategy.md) at revision `ada4abdd4297a762958dcb8952efff3a9aa269ea`.
+This check applies the failure-case guidance in the Corpus [AI strategy quality contract](../../src/res/corpus/governance/quality/ai-strategy.md) at [revision `ada4abdd4297a762958dcb8952efff3a9aa269ea`](https://github.com/normenmueller/ai4X/blob/ada4abdd4297a762958dcb8952efff3a9aa269ea/src/resources/corpus/governance/quality/ai-strategy.md).

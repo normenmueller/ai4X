@@ -154,7 +154,7 @@ class ProjectMemory
       end
       retained_commit = Regexp.last_match(1) if line =~ /Retained from project revision `([a-f0-9]{40})`/
       revision = line[/`([0-9a-f]{40})`/, 1] if line.match?(/(?:revision|commit)\s+`/i)
-      source = line[/`(src\/resources\/corpus\/capabilit(?:y|ies)\/[^`]+\.md)`/, 1]
+      source = line[%r{`(src/(?:res/corpus/cognition/capability|resources/corpus/capabilit(?:y|ies))/[^`]+\.md)`}, 1]
       next unless source
       id = line[/\]\(cap\/([a-z0-9-]+)\.md\)/, 1]
       version = line[/\]\(cap\/[^)]+\)(?:\s*\|\s*|\s+)([\w.+-]+)/, 1]

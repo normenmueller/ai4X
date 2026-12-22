@@ -1,11 +1,14 @@
-"""Check the effective REUSE assignments of one code and one corpus file."""
+"""Check the effective REUSE assignments of representative code and resource files."""
 
 import json
 import subprocess
 
 EXPECTED = {
     "src/lib/core/src/AI4X/Core.hs": "Apache-2.0",
-    "src/resources/corpus/governance/quality/testing.md": "CC-BY-4.0",
+    "src/res/corpus/cognition/agent/advisory/gertrud/ROLE.md": "CC-BY-4.0",
+    "src/res/corpus/cognition/capability/README.md": "CC-BY-4.0",
+    "src/res/corpus/schema/capability-meta.schema.yaml": "Apache-2.0",
+    "src/res/corpus/governance/quality/testing.md": "CC-BY-4.0",
 }
 
 report = json.loads(subprocess.check_output(["reuse", "--no-multiprocessing", "lint", "--json"]))

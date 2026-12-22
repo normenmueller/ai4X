@@ -8,8 +8,9 @@ require 'yaml'
 require_relative 'integration-history'
 
 class CorpusCompositions
-  INVENTORY = 'src/resources/corpus/capability'
-  PROFILES = %r{\Asrc/resources/corpus/agent/[^/]+/[^/]+/}
+  INVENTORY = 'src/res/corpus/cognition/capability'
+  HISTORICAL_INVENTORY = 'src/resources/corpus/capability'
+  PROFILES = %r{\Asrc/res/corpus/cognition/agent/[^/]+/[^/]+/}
   class Invalid < StandardError; end
   class Unavailable < StandardError; end
 
@@ -21,6 +22,7 @@ class CorpusCompositions
     @trunk = IntegrationHistory.trunk
     @trees = {}
     @inventories = {}
+    @history = {}
     @hashes = {}
     @errors = []
     @unverified = []
@@ -105,13 +107,15 @@ class CorpusCompositions
 
   def inventory(source)
     raise Invalid, 'expected ai4x-corpus inventory import' unless source.is_a?(Hash) &&
-      source['kind'] == 'import' && source['key'] == 'ai4x-corpus' && source['inv'] == INVENTORY
+      source['kind'] == 'import' && source['key'] == 'ai4x-corpus' &&
+      [INVENTORY, HISTORICAL_INVENTORY].include?(source['inv'])
     fields = source.keys & %w[ref inventory_tree]
     raise Invalid, 'expected exactly one of ref and inventory_tree' unless fields.one?
     field = fields.first
     pin = source[field]
     raise Invalid, "invalid #{field} object ID" unless pin.is_a?(String) && pin.match?(/\A[0-9a-f]{40}\z/)
-    @inventories[[field, pin]] ||= begin
+    path = source['inv']
+    @inventories[[path, field, pin]] ||= begin
       type, _, exists = Open3.capture3('git', 'cat-file', '-t', pin)
       unavailable("missing Git object #{pin}") unless exists.success?
       if field == 'ref'
@@ -119,19 +123,19 @@ class CorpusCompositions
         raise Unavailable, 'integration trunk history unavailable' unless @trunk
         _, _, ancestor = Open3.capture3('git', 'merge-base', '--is-ancestor', pin, @trunk)
         unavailable("source commit outside available trunk history: #{pin}") unless ancestor.success?
-        tree = git('rev-parse', '--verify', "#{pin}:#{INVENTORY}").strip
+        tree = git('rev-parse', '--verify', "#{pin}:#{path}").strip
       else
         raise Invalid, 'inventory_tree must identify a tree' unless type.strip == 'tree'
         tree = pin
-        unless working_inventory?(tree)
+        unless path == INVENTORY && working_inventory?(tree)
           # Only accept a historical tree that actually occupied the declared inventory path.
           raise Unavailable, 'integration trunk history unavailable' unless @trunk
-          @history ||= git('rev-list', @trunk, '--', INVENTORY).lines.map(&:strip)
-          found = @history.any? do |oid|
-            out, _, ok = Open3.capture3('git', 'rev-parse', '--verify', "#{oid}:#{INVENTORY}")
+          @history[path] ||= git('rev-list', @trunk, '--', path).lines.map(&:strip)
+          found = @history[path].any? do |oid|
+            out, _, ok = Open3.capture3('git', 'rev-parse', '--verify', "#{oid}:#{path}")
             ok.success? && out.strip == tree
           end
-          unavailable("tree #{tree} not established at #{INVENTORY}") unless found
+          unavailable("tree #{tree} not established at #{path}") unless found
         end
       end
       entries = tree_entries(tree)

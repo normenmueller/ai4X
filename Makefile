@@ -122,13 +122,13 @@ REQUIRED_DIRS := \
 	src/lib/decl \
 	src/lib/gen \
 	src/cli \
-	src/resources/bundle \
-	src/resources/corpus/agent \
-	src/resources/corpus/assurance \
-	src/resources/corpus/capability \
-	src/resources/corpus/governance \
-	src/resources/corpus/schema \
-	src/resources/skeleton \
+	src/res/bundle \
+	src/res/corpus/assurance \
+	src/res/corpus/cognition/agent \
+	src/res/corpus/cognition/capability \
+	src/res/corpus/governance \
+	src/res/corpus/schema \
+	src/res/skeleton \
 	util/assurance \
 	util/documentation \
 	util/repository \
@@ -154,6 +154,9 @@ LEGACY_DIRS := \
 	src/light \
 	src/packages \
 	src/policy \
+	src/resources \
+	src/res/corpus/agent \
+	src/res/corpus/capability \
 	src/skeletons \
 	util/assurance/vendor \
 	utl

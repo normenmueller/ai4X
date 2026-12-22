@@ -19,4 +19,4 @@ Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each
 
 | Capability | Version | Corpus source | Contract blob | Metadata blob |
 | --- | --- | --- | --- | --- |
-| [overlap-detection](cap/overlap-detection.md) | 0.3.0 | `src/resources/corpus/capability/analysis/requirement/overlap-detection.md` | `0afe38db631f4820921c4e352b10b0f3f3cad0a8` | `3f5cd759dc43ade4ad03154fa2cc759ebe14d29d` |
+| [overlap-detection](cap/overlap-detection.md) | 0.3.0 | `src/res/corpus/cognition/capability/analysis/requirement/overlap-detection.md` | `0afe38db631f4820921c4e352b10b0f3f3cad0a8` | `3f5cd759dc43ade4ad03154fa2cc759ebe14d29d` |

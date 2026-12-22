@@ -1,6 +1,6 @@
 # Resolve conflicting rules
 
-Adopted for this project from the [Corpus rule](../../src/resources/corpus/governance/rule-precedence.md) at Git revision `ac663ca02ff7c07c9bbc489a6d913fb189edb1b2`.
+Adopted for this project from the [Corpus rule](../../src/res/corpus/governance/rule-precedence.md) at [Git revision `ac663ca02ff7c07c9bbc489a6d913fb189edb1b2`](https://github.com/normenmueller/ai4X/blob/ac663ca02ff7c07c9bbc489a6d913fb189edb1b2/src/resources/corpus/governance/rule-precedence.md).
 
 When two rules appear to require different actions, check that both apply to this task, revision and decision. Apply both if their requirements can be satisfied together.
 

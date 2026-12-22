@@ -28,7 +28,7 @@ Load these local contracts when their triggers apply. Source for the following p
 
 | Capability | Version | Corpus source | Contract blob | Metadata blob |
 | --- | --- | --- | --- | --- |
-| [contradiction-detection](cap/contradiction-detection.md) | 0.3.0 | `src/resources/corpus/capability/analysis/requirement/contradiction-detection.md` | `867cdf146ef44f27f567990680f4d53e0a2464c2` | `4f430d8eacba4a0ad4c6273595071739d8538333` |
+| [contradiction-detection](cap/contradiction-detection.md) | 0.3.0 | `src/res/corpus/cognition/capability/analysis/requirement/contradiction-detection.md` | `867cdf146ef44f27f567990680f4d53e0a2464c2` | `4f430d8eacba4a0ad4c6273595071739d8538333` |
 
 ## Retained capabilities
 
@@ -38,4 +38,4 @@ The critical peer selection retains version 0.2.0 from the [original pre-squash 
 
 | Capability | Version | Corpus source | Contract blob | Metadata blob |
 | --- | --- | --- | --- | --- |
-| [critical-peer-discipline](cap/critical-peer-discipline.md) | 0.2.0 | `src/resources/corpus/capability/collaboration/review/critical-peer-discipline.md` | `3be5fd4bc744ca3c6701219351ceab42d1049815` | `cab23bb3c2898d9dc2c01bc2f9e8cdfc28f61edb` |
+| [critical-peer-discipline](cap/critical-peer-discipline.md) | 0.2.0 | `src/res/corpus/cognition/capability/collaboration/review/critical-peer-discipline.md` | `3be5fd4bc744ca3c6701219351ceab42d1049815` | `cab23bb3c2898d9dc2c01bc2f9e8cdfc28f61edb` |

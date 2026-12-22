@@ -40,4 +40,4 @@ Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. The 
 
 | Capability | Version | Corpus source | Contract blob | Metadata blob |
 | --- | --- | --- | --- | --- |
-| [kpi-system](cap/kpi-system.md) | 0.3.1 | `src/resources/corpus/capability/strategy/goal/kpi-system.md` | `993e9900264e8d791a71d21959b72a2326db0d1c` | `900386810f7651dc35458fc25c171fff2c53ccdf` |
+| [kpi-system](cap/kpi-system.md) | 0.3.1 | `src/res/corpus/cognition/capability/strategy/goal/kpi-system.md` | `993e9900264e8d791a71d21959b72a2326db0d1c` | `900386810f7651dc35458fc25c171fff2c53ccdf` |

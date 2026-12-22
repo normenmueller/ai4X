@@ -5,7 +5,7 @@ require 'tmpdir'
 require_relative '../verify-project-memory'
 
 class ProjectMemoryTest < Minitest::Test
-  SOURCE = 'src/resources/corpus/capability/example/a.md'
+  SOURCE = 'src/res/corpus/cognition/capability/example/a.md'
   ROLE = '.ai4x/agent/example/ROLE.md'
   LOCAL = '.ai4x/agent/example/cap/a.md'
 
@@ -51,6 +51,25 @@ class ProjectMemoryTest < Minitest::Test
     result = ProjectMemory.new
     result.check
     result
+  end
+
+  def test_old_source_path_remains_bound_to_its_revision
+    fixture do
+      old = 'src/resources/corpus/capability/example/a.md'
+      FileUtils.mkdir_p(File.dirname(old))
+      git('mv', SOURCE, old)
+      git('mv', SOURCE.sub('.md', '.meta.yaml'), old.sub('.md', '.meta.yaml'))
+      revision = commit('Record old source')
+      git('mv', old, SOURCE)
+      git('mv', old.sub('.md', '.meta.yaml'), SOURCE.sub('.md', '.meta.yaml'))
+      commit('Move inventory')
+      write(ROLE, "# Role\n\nSource at revision `#{revision}`.\n\n| [a](cap/a.md) | 0.1.0 | `#{old}` |\n")
+      result = audit
+      assert_empty result.errors
+      assert_empty result.unverified
+      write(ROLE, File.read(ROLE).sub(old, SOURCE))
+      assert_match(/source pair differs/, audit.errors.join)
+    end
   end
 
   def test_valid_and_broken_links
