@@ -124,7 +124,8 @@ def verify(root, label, mode):
 
 def select(matches):
     require(type(matches) is list, "invalid signal response")
-    require(len(matches) == 1, f"expected exactly one open signal Issue, found {len(matches)}")
+    require(len(matches) == 1, f"expected exactly one open signal Issue, found {len(matches)}. "
+            f"Confirm which open Issue should carry the {SIGNAL} label. Leave Issues open.")
     candidate = matches[0]
     require(type(candidate) is dict and set(candidate) == {"number"} and
             type(candidate["number"]) is int and candidate["number"] > 0,
@@ -224,6 +225,7 @@ def resume(root):
         require(b"worktree " + os.fsencode(target) in registered, "unregistered referred worktree")
     result = {"role": team["primary"], "profile": text, "branch": target_branch, "read_only": True}
     if route == "none":
+        result["assignment"] = "direct PO assignment, no Issue required for this return"
         if (target / BINDING).exists():
             result["return_context"] = return_point(target)
         else:

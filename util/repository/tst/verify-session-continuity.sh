@@ -486,6 +486,7 @@ def check(directory, expected_calls, error=None, *, number=17, signals=None, mod
             assert data["issue"]["older_comments_omitted"]
             assert data["issue"]["number"] == number and data["issue"]["status"] == "In progress"
         else:
+            assert "no Issue required" in data["assignment"] and "issue" not in data
             assert "check the links" in data["return_context"]
         return data
 
@@ -509,7 +510,7 @@ for mode, error in [("closed", "closed"), ("lost", "lost the signal"),
                     ("duplicate", "unique status"), ("blank", "unique status"), ("actor", "identity")]:
     check(root, lookup, error, mode=mode)
 for matches in ([], [{"number": 17}, {"number": 18}]):
-    check(root, listed, "expected exactly one", signals=matches)
+    check(root, listed, "signal:cold-start label. Leave Issues open.", signals=matches)
 
 other = tmp / "resume-topic"
 subprocess.run(["git", "clone", "-q", str(root), other], check=True)
