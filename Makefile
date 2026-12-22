@@ -46,45 +46,45 @@ REQUIRED_FILES := \
 	src/cli/src/app/Main.hs \
 	src/cli/src/lib/AI4X/CLI.hs \
 	src/cli/tst/Main.hs \
-	src/foundation/core/LICENSE \
-	src/foundation/core/ai4x-core.cabal \
-	src/foundation/core/src/AI4X/Core.hs \
-	src/foundation/core/src/AI4X/Core/Internal/Identifier.hs \
-	src/foundation/core/src/AI4X/Core/Internal/Sha256.hs \
-	src/foundation/core/tst/Main.hs \
-	src/foundation/core/tst/AI4X/Core/IdentifierTest.hs \
-	src/foundation/core/tst/AI4X/Core/Sha256Test.hs \
-	src/foundation/context-protocol/LICENSE \
-	src/foundation/context-protocol/ai4x-context-protocol.cabal \
-	src/foundation/context-protocol/src/AI4X/ContextProtocol.hs \
-	src/foundation/context-protocol/src/AI4X/ContextProtocol/Internal/Port.hs \
-	src/foundation/context-protocol/src/AI4X/ContextProtocol/Internal/Reference.hs \
-	src/foundation/context-protocol/src/AI4X/ContextProtocol/Internal/Value.hs \
-	src/foundation/context-protocol/tst/Main.hs \
-	src/foundation/context-protocol/tst/AI4X/ContextProtocol/PortTest.hs \
-	src/foundation/context-protocol/tst/AI4X/ContextProtocol/ReferenceTest.hs \
-	src/foundation/context-protocol/tst/AI4X/ContextProtocol/ValueTest.hs \
-	src/foundation/declaration-protocol/LICENSE \
-	src/foundation/declaration-protocol/ai4x-declaration-protocol.cabal \
-	src/foundation/declaration-protocol/src/AI4X/DeclarationProtocol.hs \
-	src/foundation/declaration-protocol/src/AI4X/DeclarationProtocol/Internal/Json.hs \
-	src/foundation/declaration-protocol/src/AI4X/DeclarationProtocol/Internal/Protocol.hs \
-	src/foundation/declaration-protocol/tst/Main.hs \
-	src/foundation/declaration-protocol/tst/AI4X/DeclarationProtocol/CodecTest.hs \
-	src/foundation/declaration-protocol/tst/AI4X/DeclarationProtocol/ContractTest.hs \
-	src/foundation/declaration-protocol/tst/AI4X/DeclarationProtocol/Fixture.hs \
-	src/foundation/declaration-protocol/tst/AI4X/DeclarationProtocol/ValidationTest.hs \
-	src/foundation/generation/LICENSE \
-	src/foundation/generation/ai4x-generation.cabal \
-	src/foundation/generation/src/AI4X/Generation.hs \
-	src/foundation/generation/src/AI4X/Generation/Internal/Port.hs \
-	src/foundation/generation/src/AI4X/Generation/Internal/Reader.hs \
-	src/foundation/generation/tst/Main.hs \
-	src/foundation/generation/tst/AI4X/Generation/ContractTest.hs \
-	src/foundation/generation/tst/AI4X/Generation/FailureTest.hs \
-	src/foundation/generation/tst/AI4X/Generation/Fixture.hs \
-	src/foundation/generation/tst/AI4X/Generation/ProtocolTest.hs \
-	src/foundation/generation/tst/AI4X/Generation/SuccessTest.hs \
+	src/lib/core/LICENSE \
+	src/lib/core/ai4x-core.cabal \
+	src/lib/core/src/AI4X/Core.hs \
+	src/lib/core/src/AI4X/Core/Internal/Identifier.hs \
+	src/lib/core/src/AI4X/Core/Internal/Sha256.hs \
+	src/lib/core/tst/Main.hs \
+	src/lib/core/tst/AI4X/Core/IdentifierTest.hs \
+	src/lib/core/tst/AI4X/Core/Sha256Test.hs \
+	src/lib/ctx/LICENSE \
+	src/lib/ctx/ai4x-context-protocol.cabal \
+	src/lib/ctx/src/AI4X/ContextProtocol.hs \
+	src/lib/ctx/src/AI4X/ContextProtocol/Internal/Port.hs \
+	src/lib/ctx/src/AI4X/ContextProtocol/Internal/Reference.hs \
+	src/lib/ctx/src/AI4X/ContextProtocol/Internal/Value.hs \
+	src/lib/ctx/tst/Main.hs \
+	src/lib/ctx/tst/AI4X/ContextProtocol/PortTest.hs \
+	src/lib/ctx/tst/AI4X/ContextProtocol/ReferenceTest.hs \
+	src/lib/ctx/tst/AI4X/ContextProtocol/ValueTest.hs \
+	src/lib/decl/LICENSE \
+	src/lib/decl/ai4x-declaration-protocol.cabal \
+	src/lib/decl/src/AI4X/DeclarationProtocol.hs \
+	src/lib/decl/src/AI4X/DeclarationProtocol/Internal/Json.hs \
+	src/lib/decl/src/AI4X/DeclarationProtocol/Internal/Protocol.hs \
+	src/lib/decl/tst/Main.hs \
+	src/lib/decl/tst/AI4X/DeclarationProtocol/CodecTest.hs \
+	src/lib/decl/tst/AI4X/DeclarationProtocol/ContractTest.hs \
+	src/lib/decl/tst/AI4X/DeclarationProtocol/Fixture.hs \
+	src/lib/decl/tst/AI4X/DeclarationProtocol/ValidationTest.hs \
+	src/lib/gen/LICENSE \
+	src/lib/gen/ai4x-generation.cabal \
+	src/lib/gen/src/AI4X/Generation.hs \
+	src/lib/gen/src/AI4X/Generation/Internal/Port.hs \
+	src/lib/gen/src/AI4X/Generation/Internal/Reader.hs \
+	src/lib/gen/tst/Main.hs \
+	src/lib/gen/tst/AI4X/Generation/ContractTest.hs \
+	src/lib/gen/tst/AI4X/Generation/FailureTest.hs \
+	src/lib/gen/tst/AI4X/Generation/Fixture.hs \
+	src/lib/gen/tst/AI4X/Generation/ProtocolTest.hs \
+	src/lib/gen/tst/AI4X/Generation/SuccessTest.hs \
 	util/repository/verify-foundation.sh \
 	util/repository/verify-session-continuity.sh \
 	util/repository/tst/verify-foundation.sh \
@@ -117,25 +117,11 @@ REQUIRED_DIRS := \
 	doc/system-design/runtime-activation \
 	doc/system-design/project-architecture \
 	acc/brand \
-	src/foundation/core \
-	src/foundation/context-protocol \
-	src/foundation/declaration-protocol \
-	src/foundation/generation \
-	src/domains/corpus \
-	src/domains/intent \
-	src/domains/curation \
-	src/domains/collaboration \
-	src/domains/work-management \
-	src/domains/governance \
-	src/domains/assurance \
-	src/domains/declaration \
-	src/domains/check \
-	src/domains/project-entry \
-	src/domains/activation \
-	src/domains/bundle \
+	src/lib/core \
+	src/lib/ctx \
+	src/lib/decl \
+	src/lib/gen \
 	src/cli \
-	src/interfaces/adapters/codex \
-	src/interfaces/adapters/github \
 	src/resources/bundle \
 	src/resources/corpus/agent \
 	src/resources/corpus/assurance \
@@ -162,6 +148,9 @@ LEGACY_DIRS := \
 	src/assurance \
 	src/bundles \
 	src/corpus \
+	src/domains \
+	src/foundation \
+	src/interfaces \
 	src/light \
 	src/packages \
 	src/policy \
@@ -224,7 +213,7 @@ haskell-check:
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src test all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src haddock all
 	@cd src/cli && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
-	@cd src/foundation/core && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
-	@cd src/foundation/context-protocol && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
-	@cd src/foundation/declaration-protocol && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
-	@cd src/foundation/generation && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
+	@cd src/lib/core && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
+	@cd src/lib/ctx && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
+	@cd src/lib/decl && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
+	@cd src/lib/gen && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check

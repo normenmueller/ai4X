@@ -4,7 +4,7 @@ import json
 import subprocess
 
 EXPECTED = {
-    "src/foundation/core/src/AI4X/Core.hs": "Apache-2.0",
+    "src/lib/core/src/AI4X/Core.hs": "Apache-2.0",
     "src/resources/corpus/governance/quality/testing.md": "CC-BY-4.0",
 }
 

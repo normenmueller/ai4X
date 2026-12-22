@@ -220,7 +220,7 @@ check_package() {
   facade=$3
   library_dependencies=$4
   test_dependencies=$5
-  relative_cabal="src/foundation/$package_directory/ai4x-$package_directory.cabal"
+  relative_cabal="src/lib/$package_directory/$package_name.cabal"
   cabal_file="$repository_root/$relative_cabal"
 
   [ -f "$cabal_file" ] || fail workspace "$relative_cabal" 'package declaration is missing'
@@ -228,7 +228,7 @@ check_package() {
   actual_name=$(awk '/^name:[[:space:]]*/ { sub(/^name:[[:space:]]*/, ""); print; exit }' "$cabal_file")
   [ "$actual_name" = "$package_name" ] || fail workspace "$relative_cabal" "expected package name $package_name"
 
-  check_components_and_surfaces "$relative_cabal" "ai4x-$package_directory-test"
+  check_components_and_surfaces "$relative_cabal" "$package_name-test"
 
   exposed_modules=$(extract_cabal_field "$cabal_file" library exposed-modules | normalize_modules)
   [ "$exposed_modules" = "$facade" ] || fail surface "$relative_cabal" "expected sole exposed module $facade"
@@ -260,16 +260,16 @@ EOF
 }
 
 expected_packages='cli
-foundation/core
-foundation/context-protocol
-foundation/declaration-protocol
-foundation/generation'
+lib/core
+lib/ctx
+lib/decl
+lib/gen'
 actual_packages=$(project_packages)
 
 while IFS= read -r package_path; do
   [ -n "$package_path" ] || continue
   case "$package_path" in
-    cli | foundation/core | foundation/context-protocol | foundation/declaration-protocol | foundation/generation) ;;
+    cli | lib/core | lib/ctx | lib/decl | lib/gen) ;;
     *) fail workspace "$project_file" "unexpected package entry $package_path" ;;
   esac
 done <<EOF
@@ -287,52 +287,50 @@ while IFS= read -r cabal_file; do
   [ -n "$cabal_file" ] || continue
   relative_cabal=${cabal_file#"$repository_root"/}
   case "$relative_cabal" in
-    src/cli/ai4x-cli.cabal | src/foundation/core/ai4x-core.cabal | \
-      src/foundation/context-protocol/ai4x-context-protocol.cabal | \
-      src/foundation/declaration-protocol/ai4x-declaration-protocol.cabal | \
-      src/foundation/generation/ai4x-generation.cabal) ;;
+    src/cli/ai4x-cli.cabal | src/lib/core/ai4x-core.cabal | \
+      src/lib/ctx/ai4x-context-protocol.cabal | \
+      src/lib/decl/ai4x-declaration-protocol.cabal | \
+      src/lib/gen/ai4x-generation.cabal) ;;
     *) fail workspace "$relative_cabal" 'unexpected materialized Cabal package' ;;
   esac
 done <<EOF
 $(find "$repository_root/src" -type f -name '*.cabal' -print | LC_ALL=C sort)
 EOF
 
-for foundation_directory in "$repository_root"/src/foundation/*; do
-  [ -d "$foundation_directory" ] || continue
-  relative_directory=${foundation_directory#"$repository_root"/}
+for library_directory in "$repository_root"/src/lib/*; do
+  [ -d "$library_directory" ] || continue
+  relative_directory=${library_directory#"$repository_root"/}
   case "$relative_directory" in
-    src/foundation/core | src/foundation/context-protocol | src/foundation/declaration-protocol | src/foundation/generation) ;;
-    *) fail workspace "$relative_directory" 'unexpected materialized foundation directory' ;;
+    src/lib/core | src/lib/ctx | src/lib/decl | src/lib/gen) ;;
+    *) fail workspace "$relative_directory" 'unexpected materialized library directory' ;;
   esac
 done
 
-for future_root in src/domains src/interfaces src/resources; do
-  while IFS= read -r future_file; do
-    [ -n "$future_file" ] || continue
-    relative_future=${future_file#"$repository_root"/}
-    # The reboot preserves the historical corpus before formal release admission.
-    case "$relative_future" in
-      src/resources/corpus/agent/architecture/adelheid/* | src/resources/corpus/agent/architecture/alfhilde/* | src/resources/corpus/agent/architecture/brunhilde/* | src/resources/corpus/agent/architecture/dagmar/* | src/resources/corpus/agent/architecture/gerlinde/* | src/resources/corpus/agent/architecture/hildegard/* | src/resources/corpus/agent/architecture/tilda/* | src/resources/corpus/agent/curation/mechthild/* | src/resources/corpus/agent/engineering/accessible-interaction-designer/* | src/resources/corpus/agent/engineering/graphion/* | src/resources/corpus/agent/learning/lamby/* | src/resources/corpus/agent/learning/citty/* | src/resources/corpus/agent/advisory/gertrud/* | src/resources/corpus/agent/information/evidence-steward/* | src/resources/corpus/agent/information/librarian/* | src/resources/corpus/agent/strategy/portfolio-benefits-analyst/* | src/resources/corpus/agent/strategy/sigrid/*)
-        profile_file=${relative_future#src/resources/corpus/agent/*/*/}
-        case "$profile_file" in
-          cap/*/*) ;;
-          ROLE.md | cap/cap.compose.yaml | cap/*.md | cap/*.meta.yaml) continue ;;
-        esac
-        ;;
-      src/resources/corpus/schema/capability-meta.schema.yaml) continue ;;
-      src/resources/corpus/governance/index.yaml | src/resources/corpus/governance/*.md) continue ;;
-      src/resources/corpus/capability/*.md | src/resources/corpus/capability/*.meta.yaml) continue ;;
-    esac
-    fail workspace "$relative_future" 'later product surface was materialized'
-  done <<EOF
-$(find "$repository_root/$future_root" -type f ! -name '.gitkeep' -print | LC_ALL=C sort)
+while IFS= read -r future_file; do
+  [ -n "$future_file" ] || continue
+  relative_future=${future_file#"$repository_root"/}
+  # The reboot preserves the historical corpus before formal release admission.
+  case "$relative_future" in
+    src/resources/corpus/agent/architecture/adelheid/* | src/resources/corpus/agent/architecture/alfhilde/* | src/resources/corpus/agent/architecture/brunhilde/* | src/resources/corpus/agent/architecture/dagmar/* | src/resources/corpus/agent/architecture/gerlinde/* | src/resources/corpus/agent/architecture/hildegard/* | src/resources/corpus/agent/architecture/tilda/* | src/resources/corpus/agent/curation/mechthild/* | src/resources/corpus/agent/engineering/accessible-interaction-designer/* | src/resources/corpus/agent/engineering/graphion/* | src/resources/corpus/agent/learning/lamby/* | src/resources/corpus/agent/learning/citty/* | src/resources/corpus/agent/advisory/gertrud/* | src/resources/corpus/agent/information/evidence-steward/* | src/resources/corpus/agent/information/librarian/* | src/resources/corpus/agent/strategy/portfolio-benefits-analyst/* | src/resources/corpus/agent/strategy/sigrid/*)
+      profile_file=${relative_future#src/resources/corpus/agent/*/*/}
+      case "$profile_file" in
+        cap/*/*) ;;
+        ROLE.md | cap/cap.compose.yaml | cap/*.md | cap/*.meta.yaml) continue ;;
+      esac
+      ;;
+    src/resources/corpus/schema/capability-meta.schema.yaml) continue ;;
+    src/resources/corpus/governance/index.yaml | src/resources/corpus/governance/*.md) continue ;;
+    src/resources/corpus/capability/*.md | src/resources/corpus/capability/*.meta.yaml) continue ;;
+  esac
+  fail workspace "$relative_future" 'later product surface was materialized'
+done <<EOF
+$(find "$repository_root/src/resources" -type f ! -name '.gitkeep' -print | LC_ALL=C sort)
 EOF
-done
 
 check_package core ai4x-core AI4X.Core '' 'ai4x-core'
-check_package context-protocol ai4x-context-protocol AI4X.ContextProtocol 'ai4x-core' 'ai4x-core ai4x-context-protocol'
-check_package declaration-protocol ai4x-declaration-protocol AI4X.DeclarationProtocol 'ai4x-core' 'ai4x-core ai4x-declaration-protocol'
-check_package generation ai4x-generation AI4X.Generation 'ai4x-core ai4x-declaration-protocol' 'ai4x-core ai4x-declaration-protocol ai4x-generation'
+check_package ctx ai4x-context-protocol AI4X.ContextProtocol 'ai4x-core' 'ai4x-core ai4x-context-protocol'
+check_package decl ai4x-declaration-protocol AI4X.DeclarationProtocol 'ai4x-core' 'ai4x-core ai4x-declaration-protocol'
+check_package gen ai4x-generation AI4X.Generation 'ai4x-core ai4x-declaration-protocol' 'ai4x-core ai4x-declaration-protocol ai4x-generation'
 
 if ! git -C "$repository_root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fail tracked-input "$repository_root" 'Git index is unavailable'
@@ -371,7 +369,7 @@ while IFS= read -r package_input; do
   git -C "$repository_root" ls-files --error-unmatch -- "$relative_input" >/dev/null 2>&1 || \
     fail tracked-input "$relative_input" 'materialized package input is not tracked'
 done <<EOF
-$(find "$repository_root/src/foundation" -type f -print | LC_ALL=C sort)
+$(find "$repository_root/src/lib" -type f -print | LC_ALL=C sort)
 EOF
 
 printf '[ai4x] foundation: passed\n'
