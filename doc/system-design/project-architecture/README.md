@@ -20,11 +20,19 @@ Imagine two Stories side by side on the ai4X board. Both show **Ready**. Can Ger
 | An agent moved the Story after reading a comment saying “Ready”. | The required personal move is missing. Leave the Story untouched. |
 | Only another board’s history is available, or the relevant event is missing. | The decision is unverified. Stop and explain which evidence is missing. |
 
-The board shows where a Story is now. Its history shows how it got there. To check a decision yourself, open the Issue, find the latest status change for the same project and check that the move was manual. Compare the actor and both stages with the [project rule](../../../.ai4x/governance/work-authority.md#atomic-work-unit-authority). Check that no later action has superseded it.
+The [offline checker](../../../.ai4x/utl/check_policy.py) validates the [rule and accounts](../../../.ai4x/governance/work-authority.json). The [Ready reader](../../../.ai4x/utl/check_ready.py) checks what GitHub recorded. Immediately before a Story start, follow the [start instructions](../../../.ai4x/governance/work-authority.md#start-a-story) and pass the Issue number as digits, for example `python -B .ai4x/utl/check_ready.py 256`.
 
-Open the [transition policy](../../../.ai4x/governance/work-authority.json) and find the entry whose destination is `Ready`. Resolve its actor through `actors`. Compare that account with the latest manual move on this item. If the owner later returned the Story to Refinement, the earlier move no longer authorizes work. Even a perfectly formatted reference could point to a decision that never happened.
+For [Story #256](https://github.com/normenmueller/ai4X/issues/256), GitHub recorded the PO moving the item from Refinement to Ready at 23:50:11 UTC on 22 December 2026. Gertrud then moved it to In progress. The original decision remains in the history. Checking the Story again at that point correctly refuses a second start.
 
-The [offline checker](../../../.ai4x/utl/check_policy.py) rejects a local policy that gives this move to an agent. The history check above is a separate step in GitHub. The [Ready pilot](https://github.com/normenmueller/ai4X/issues/256) covers automating that step.
+The reader checks the open Story and board, then follows the latest status event back to the current membership. Removing and adding an Issue creates a new membership. A previous decision cannot carry over. The reader pages through history and stops if labels or board memberships exceed its single page of 100 each. A positive result requires two matching observations. GitHub reports the acting account and whether a workflow automated the move. Those fields cannot prove who operated an account. Stop if delegation is known or the evidence is unclear.
+
+| Exit | Result | Next action |
+| --- | --- | --- |
+| 0 | Matching GitHub evidence, including separate board item and event IDs, account, time, stages and automation flag | Check scope, dependencies and any contrary evidence before acting. |
+| 1 | Observed state or transition fails the rule | Leave the Story untouched. |
+| 2 | Invalid input, missing access, incomplete or conflicting evidence | Report the gap and stop. |
+
+The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B util/repository/tst/test-ready.py` in the same environment.
 
 ## How the CLI uses the library
 
