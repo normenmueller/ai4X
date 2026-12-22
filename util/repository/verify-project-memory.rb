@@ -38,7 +38,8 @@ class ProjectMemory
       errors << "#{prefix} must be ignored" unless git('check-ignore', '--no-index', '-q', '--', prefix + 'probe').last.success?
     end
     memory = @tracked.grep(%r{\A\.ai4x/}).reject { |p| p.match?(%r{\A\.ai4x/(local|generated)/}) }
-    (memory.grep(/\.md\z/) + %w[AGENTS.md .github/copilot-instructions.md]).each { |p| check_links(p) }
+    corpus = @tracked.grep(%r{\Asrc/res/corpus/.*\.md\z})
+    (memory.grep(/\.md\z/) + corpus + %w[AGENTS.md .github/copilot-instructions.md]).each { |p| check_links(p) }
     roles = memory.grep(%r{\A\.ai4x/agent/[^/]+/ROLE\.md\z})
     roles.each { |p| check_role(p, memory) if readable?(p) }
   end
@@ -86,7 +87,6 @@ class ProjectMemory
       return
     end
     prose(path) do |line, n|
-      # The host facades and Project Memory use inline Markdown links.
       line.gsub(/(`+).*?\1/, '').scan(/\]\((?:<([^>]+)>|((?:[^\s()]|\([^()]*\))+))(?:\s+["'][^"']*["'])?\)/) do |angle, plain|
         href = angle || plain
         next if href.match?(%r{\A(?:[a-z][a-z0-9+.\-]*:|//)}i)

@@ -89,6 +89,8 @@ class ProjectMemoryTest < Minitest::Test
       assert_empty audit.errors
       write('AGENTS.md', "[invalid section](#{ROLE}#absent)\n[untracked](untracked.md)\n")
       write('untracked.md', '# Exists only here')
+      write(SOURCE, "[selection](cap.compose.yaml)\n")
+      assert_match(/unresolved tracked link cap.compose.yaml/, audit.errors.join)
       assert_match(/missing anchor/, audit.errors.join)
       assert_match(/unresolved tracked link untracked.md/, audit.errors.join)
     end

@@ -1,6 +1,6 @@
 # ai4X Work Authority
 
-The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. A missing transition grants no authority. GitHub owns live decisions.
+The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. The transition list covers Stories from Refinement onward. A missing transition grants no authority. GitHub owns live decisions.
 
 ## Independent dimensions
 
@@ -123,7 +123,7 @@ Apply the existing documentation-only classification and release checks.
   Story `In progress` during implementation, local verification, and independent
   technical review. Move it to `In review` only when its focused pull request is
   published with explicit authority, all Issue-required verification is green,
-  and it is ready for Product Owner review.
+  and it is ready for Product Owner review. Acceptance evidence shows how checks cover the Story criteria. PO acceptance remains a separate decision.
 - Use the [independent reviewer criteria](../TEAM.md#independent-reviewer) for findings, evidence and residual risks.
 - When selecting the first Story of an Epic, move both to `Refinement`. Clarify the Epic outcome and its contribution to the milestone, and refine the selected Story's acceptance criteria. Pull subsequent Stories into refinement as their turn approaches.
 - Each implementation Story has its own linked PR against `trunk`. Keep it in draft during implementation and technical review, then mark it ready for review at the Story’s existing `In review` gate. The parent Epic tracks the integrated outcome across these PRs.
@@ -137,7 +137,15 @@ Apply the existing documentation-only classification and release checks.
 
 ## Identity and permission separation
 
-For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify the authenticated login against the primary agent in the policy. Stop if the login differs or cannot be verified. On this workstation use `gh-gertrud` with its dedicated configuration in `~/.config/gh-gertrud` and check the login with `gh-gertrud api user --jq .login`.
+For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify the authenticated login against the primary agent in the policy. Stop if the login differs or cannot be verified. For Issue lookup and agent work, provide an executable `gh-gertrud` on the host's `PATH` using GitHub CLI with a dedicated configuration.
+
+```sh
+#!/bin/sh
+unset GH_TOKEN GITHUB_TOKEN GH_HOST
+GH_CONFIG_DIR="$HOME/.config/gh-gertrud" exec gh "$@"
+```
+
+Sign in as the primary agent with `gh-gertrud auth login` and verify `gh-gertrud api user --jq .login` against the policy. Keep personal credentials separate.
 
 For a Git push, including remote branch retirement, authenticate the actual Git transport as Gertrud. On this workstation use the repository’s HTTPS URL with the per-command Git options `-c credential.helper= -c 'credential.helper=!gh-gertrud auth git-credential'`. A CLI login check alone does not identify the SSH key used by `origin`. Stop if the transport identity is uncertain.
 

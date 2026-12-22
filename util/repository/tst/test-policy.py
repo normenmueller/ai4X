@@ -56,8 +56,12 @@ class PolicyTests(unittest.TestCase):
         for role in self.team["roles"].values():
             path = self.root / role
             path.parent.mkdir(parents=True)
-            path.write_text("test")
+            path.write_text("# " + path.parent.name.replace("-", " "))
+        policy.check_team(self.root, self.team)
         path = self.root / self.team["roles"]["testing"]
+        path.write_text("# Requirements")
+        with self.assertRaisesRegex(ValueError, "heading"):
+            policy.check_team(self.root, self.team)
         path.write_text("")
         with self.assertRaises(ValueError):
             policy.check_team(self.root, self.team)
@@ -74,6 +78,7 @@ class PolicyTests(unittest.TestCase):
     def test_reserved_authority(self):
         policy.check_authority(self.authority)
         self.assertEqual(self.authority["actors"], {"Product Owner":"normenmueller", "primary agent":"gertrud-ai4x"})
+        self.assertEqual(self.authority["risk"]["Protected"], "explicit PO authority for each protected effect")
         for name in ("Ready", "Merge", "Done"):
             bad = deepcopy(self.authority)
             bad["reserved"][name] = "primary agent"
@@ -162,8 +167,15 @@ class PolicyTests(unittest.TestCase):
         index = self.root / "index.md"
         meta = {"x": {"do_not_use_when": [], "distinguish_from": []}}
         paths = {"x": self.root / "x.md"}
+        paths["x"].write_text("## Purpose\n\nMeaning\n\n## Trigger\n\nTrigger\n")
         index.write_text("| `x` | [x](x.md) | Meaning | Trigger | `[]` | `[]` | `[]` | `[]` |")
         policy.check_selection_indexes(self.root, {index}, meta, paths)
+        original = index.read_text()
+        for value in ("Trigger", "Meaning"):
+            index.write_text(original.replace(value, "Wrong"))
+            with self.assertRaisesRegex(ValueError, "refresh"):
+                policy.check_selection_indexes(self.root, {index}, meta, paths)
+        index.write_text(original)
         meta["x"]["requires"] = ["y"]
         with self.assertRaises(ValueError):
             policy.check_selection_indexes(self.root, {index}, meta, paths)
@@ -183,6 +195,10 @@ class PolicyTests(unittest.TestCase):
         sample = next((CORPUS / "cognition/capability").rglob("portfolio-prioritization.meta.json"))
         meta = policy.load(sample)
         validator.validate(meta)
+        policy.check_sources(meta, sample)
+        for url in ("https://[broken", "https://:443", "https://valid.local:not-a-port", "https://host:65536"):
+            with self.assertRaisesRegex(ValueError, "invalid source URL"):
+                policy.check_sources({"sources": [{"url": url}]}, sample)
         self.assertIn("prioritizing AI initiatives", meta["source_scope"])
         for name in ("center-of-excellence-design", "operating-model-design",
                      "adoption-readiness-assessment", "adoption-roadmapping"):

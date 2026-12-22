@@ -4,6 +4,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from jsonschema import Draft202012Validator, FormatChecker, SchemaError, ValidationError
 
@@ -49,7 +50,9 @@ def check_team(root, data):
             "review independence or remote actor changed")
     for role, path in roles.items():
         require(path == f"agent/{role}/ROLE.md", f"wrong profile for {role}")
-        file_at(root, path)
+        profile = file_at(root, path).read_text(encoding="utf-8")
+        require(profile.splitlines()[0].casefold() == "# " + role.replace("-", " "),
+                f"profile heading does not match {role}")
     require(sorted(data["assignments"].values()) == sorted(set(roles) - {data["primary"]}),
             "ambiguous or missing specialist")
 
@@ -146,6 +149,15 @@ def check_inventory(metadata):
                     f"conflicting prerequisites of {name}")
 
 
+def check_sources(data, path):
+    for source in data.get("sources", []):
+        try:
+            url = urlsplit(source["url"])
+            require(url.hostname and url.port != 0, "missing host or invalid port")
+        except ValueError as exc:
+            raise ValueError(f"{path}: invalid source URL {source['url']}") from exc
+
+
 def selection_cells(meta):
     def ids(field):
         return "`[" + ", ".join(meta.get(field, [])) + "]`"
@@ -169,8 +181,14 @@ def check_selection_indexes(root, tracked, metadata, paths):
             seen.add(name)
             relative = paths[name].relative_to(path.parent).as_posix()
             require(len(cells) == 8 and f"]({relative})" in cells[1], f"{path}: wrong link for {name}")
-            expected = selection_cells(metadata[name])
-            require(cells[4:] == expected, f"{path}: refresh {name} with " + " | ".join(expected))
+            contract = paths[name].read_text(encoding="utf-8")
+            expected = []
+            for heading in ("Purpose", "Trigger"):
+                section = re.search(rf"^## {heading}\n\n(.+?)(?:\n\n|\Z)", contract, re.M | re.S)
+                require(section, f"{paths[name]}: missing {heading}")
+                expected.append(" ".join(section[1].splitlines()))
+            expected.extend(selection_cells(metadata[name]))
+            require(cells[2:] == expected, f"{path}: refresh {name} with " + " | ".join(expected))
     require(seen == metadata.keys(), f"missing index entries {sorted(metadata.keys() - seen)}")
 
 
@@ -211,6 +229,9 @@ def verify(repo):
     routes = project("startup.json")
     for ref in list(team["roles"].values()) + list(routes.values()):
         require_document(memory, ref.partition("#")[0])
+    profiles = {p.relative_to(memory).as_posix() for p in tracked if p.parent.parent == memory / "agent"
+                and p.name == "ROLE.md"}
+    require(profiles == set(team["roles"].values()), "unrouted specialist profile")
     check_team(memory, team)
     check_routes(memory, routes)
     check_authority(project("governance/work-authority.json"))
@@ -236,6 +257,7 @@ def verify(repo):
             read(path, schema)
         elif path.name.endswith(".meta.json"):
             data = read(path, corpus / "schema/capability-source.schema.json")
+            check_sources(data, path)
             key = data["id"]
             require(path.name == key + ".meta.json" and path.with_name(key + ".md") in tracked,
                     f"mismatched metadata {path}")

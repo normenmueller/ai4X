@@ -13,7 +13,7 @@ Resolve candidates and transitive `requires` once per source pair and revision p
 | Shape a system or landscape and assess its architectural constraints. | [Architecture](architecture/index.md) |
 | Implement, verify or tune a technical solution, or reconcile a catalogue with its documents. | [Engineering](engineering/index.md) |
 
-Use the four rightmost columns of each index as a derived reading aid. Edit the capability metadata first. The repository check compares every row with the parsed exclusions, neighboring capabilities, prerequisites and conflicts. On a mismatch it prints the replacement cells in column order.
+Each index derives purpose and trigger from the first paragraph under each contract heading and the last four columns from its metadata. Edit the source first. The repository check prints replacement cells for a stale row.
 
 ## Status meanings
 
