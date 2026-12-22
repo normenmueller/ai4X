@@ -1,13 +1,12 @@
 #!/usr/bin/env ruby
 # Inspect the tracked project instance and its offline evidence from the repository root.
-require 'date'
 require 'digest'
 require 'open3'
 require 'pathname'
 require 'set'
 require 'tsort'
 require 'uri'
-require 'yaml'
+require_relative 'pinned-data'
 require_relative 'integration-history'
 
 class ProjectMemory
@@ -24,6 +23,8 @@ class ProjectMemory
     @commits = {}
     @blobs = {}
     @anchors = {}
+    @links = Hash.new { |hash, path| hash[path] = Set.new }
+    @legacy = {}
   end
 
   def git(*args)
@@ -91,6 +92,7 @@ class ProjectMemory
         next if href.match?(%r{\A(?:[a-z][a-z0-9+.\-]*:|//)}i)
         target, fragment = href.split('#', 2).map { |part| URI::DEFAULT_PARSER.unescape(part) }
         target = target.empty? ? path : Pathname(File.dirname(path)).join(target).cleanpath.to_s
+        @links[path] << target
         if !readable?(target)
           errors << "#{path}:#{n}: unresolved tracked link #{href}"
         elsif fragment && !fragment.empty? && !anchors(target).include?(fragment)
@@ -105,22 +107,19 @@ class ProjectMemory
     files = memory.select { |p| p.start_with?(cap_dir) }
     metadata = {}
     contracts = files.grep(/\.md\z/).map { |p| File.basename(p, '.md') }.to_set
-    files.grep(/\.meta\.yaml\z/).each do |path|
-      id = File.basename(path, '.meta.yaml')
+    files.grep(/\.meta\.json\z/).each do |path|
+      id = File.basename(path, '.meta.json')
       errors << "#{path}: missing paired contract" unless contracts.include?(id)
       next unless readable?(path)
       begin
-        raw = File.read(path)
-        raise 'expected one YAML document' unless Psych.parse_stream(raw).children.one?
-        data = YAML.safe_load(raw, permitted_classes: [Date])
-        raise 'expected a metadata mapping' unless data.is_a?(Hash)
-        keys = Psych.parse(raw).root.children.each_slice(2).map { |key, _| key.value }
-        raise 'duplicate metadata key' unless keys.uniq == keys
+        data = PinnedData.mapping(File.binread(path))
         raise "expected id #{id}" unless data['id'] == id
         raise 'expected version string' unless data['version'].is_a?(String) && !data['version'].empty?
         %w[requires conflicts].each do |rel|
           refs = data.fetch(rel, [])
-          raise "invalid #{rel}" unless refs.is_a?(Array) && refs.all? { |v| v.is_a?(String) }
+          unless refs.is_a?(Array) && refs.uniq == refs && refs.all? { |v| v.is_a?(String) && v.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/) }
+            raise "invalid #{rel}"
+          end
           refs.each do |ref|
             if rel == 'requires' && !contracts.include?(ref)
               errors << "#{path}: missing role prerequisite #{ref}"
@@ -130,7 +129,7 @@ class ProjectMemory
           end
         end
         metadata[id] = data
-      rescue Psych::Exception, RuntimeError => e
+      rescue PinnedData::Invalid, RuntimeError => e
         errors << "#{path}: #{e.message}"
       end
     end
@@ -142,53 +141,54 @@ class ProjectMemory
         errors << "#{role}: prerequisite cycle among #{group.sort.join(', ')}"
       end
     end
-    pins = {}
-    revision = nil
-    retained = false
-    retained_commit = nil
-    prose(role) do |line, n|
-      if line.start_with?('#')
-        revision = nil
-        retained_commit = nil
-        retained = line.strip == '## Retained capabilities'
-      end
-      retained_commit = Regexp.last_match(1) if line =~ /Retained from project revision `([a-f0-9]{40})`/
-      revision = line[/`([0-9a-f]{40})`/, 1] if line.match?(/(?:revision|commit)\s+`/i)
-      source = line[%r{`(src/(?:res/corpus/cognition/capability|resources/corpus/capabilit(?:y|ies))/[^`]+\.md)`}, 1]
-      next unless source
-      id = line[/\]\(cap\/([a-z0-9-]+)\.md\)/, 1]
-      version = line[/\]\(cap\/[^)]+\)(?:\s*\|\s*|\s+)([\w.+-]+)/, 1]
-      label = "#{role}:#{n}"
-      if !id || !version || File.basename(source) != "#{id}.md" || Pathname(source).cleanpath.to_s != source
-        errors << "#{label}: invalid capability provenance row"
+    manifest = File.join(File.dirname(role), 'cap.compose.json')
+    errors << "#{role}: missing capability selection link" unless @links[role].include?(manifest)
+    return errors << "#{role}: missing tracked selection #{manifest}" unless readable?(manifest)
+    selection = PinnedData.mapping(File.binread(manifest))
+    pins = selection['capabilities']
+    unless selection.keys == ['capabilities'] && pins.is_a?(Hash) && !pins.empty?
+      return errors << "#{manifest}: expected capabilities keyed by ID"
+    end
+    pins.each do |id, pin|
+      label = "#{manifest}:#{id}"
+      unless valid_pin?(id, pin)
+        errors << "#{label}: invalid capability provenance"
         next
       end
-      errors << "#{label}: duplicate provenance for #{id}" if pins.key?(id)
-      pins[id] = true
-      errors << "#{label}: version mismatch for #{id}" unless metadata.dig(id, 'version') == version
+      errors << "#{label}: version mismatch for #{id}" unless metadata.dig(id, 'version') == pin['version']
       local = cap_dir + id + '.md'
-      next unless readable?(local) && readable?(local.sub(/\.md\z/, '.meta.yaml'))
-      blobs = line.scan(/\|\s*`([0-9a-f]{40})`\s*(?=\|)/).flatten
-      if retained
-        if !retained_commit || blobs != pair(local).map { |p| blob_id(p) }
-          errors << "#{label}: invalid retained project revision or blob pair"
-        elsif !pair(source).all? { |p| readable?(p) }
-          errors << "#{label}: missing mapped Corpus pair #{source}"
-        else
-          verify_commit_pair(label, local, local, retained_commit)
-        end
-      elsif !blobs.empty?
-        verify_blob_pair(label, local, source, blobs)
-      elsif revision
-        verify_commit_pair(label, local, source, revision)
+      unless pair(local).all? { |path| readable?(path) }
+        errors << "#{label}: missing local pair"
+        next
+      end
+      source = pin['source']
+      if pin.key?('revision')
+        verify_commit_pair(label, local, source, pin['revision'])
+      elsif pin.key?('retained_revision')
+        errors << "#{label}: missing mapped Corpus pair #{source}" unless pair(source).all? { |path| readable?(path) }
+        verify_commit_pair(label, local, local, pin['retained_revision'], pin.values_at('contract_blob', 'metadata_blob'))
       else
-        errors << "#{label}: missing source pin"
+        verify_blob_pair(label, local, source, pin.values_at('contract_blob', 'metadata_blob'))
       end
     end
     contracts.each do |id|
       errors << "#{cap_dir}#{id}.md: missing paired metadata" unless metadata.key?(id)
       errors << "#{role}: missing provenance for #{id}" unless pins.key?(id)
     end
+  rescue PinnedData::Invalid => e
+    errors << "#{role}: #{e.message}"
+  end
+
+  def valid_pin?(id, pin)
+    return false unless id.match?(/\A[a-z0-9]+(?:-[a-z0-9]+)*\z/) && pin.is_a?(Hash)
+    source = pin['source']
+    return false unless source.is_a?(String) && source.match?(
+      %r{\Asrc/(?:res/corpus/cognition/capability|resources/corpus/capabilit(?:y|ies))/(?:[a-zA-Z0-9_-]+/)*#{id}\.md\z}
+    )
+    return false unless pin['version'].is_a?(String) && !pin['version'].empty?
+    keys = (pin.keys - %w[source version]).sort
+    [%w[revision], %w[contract_blob metadata_blob], %w[contract_blob metadata_blob retained_revision]].include?(keys) &&
+      keys.all? { |k| pin[k].is_a?(String) && pin[k].match?(/\A[0-9a-f]{40}\z/) }
   end
 
   def historical_gap(message)
@@ -196,7 +196,7 @@ class ProjectMemory
   end
 
   def pair(path)
-    [path, path.sub(/\.md\z/, '.meta.yaml')]
+    [path, path.sub(/\.md\z/, '.meta.json')]
   end
 
   def blob_id(path)
@@ -206,33 +206,50 @@ class ProjectMemory
     end
   end
 
-  def pair_at?(revision, source, ids)
-    pair(source).zip(ids).all? do |path, id|
-      out, status = git('rev-parse', '--verify', "#{revision}:#{path}")
-      status.success? && out.strip == id
+  def pair_at?(revision, source, local, pin = nil)
+    # A legacy source must have the original metadata object at the exact
+    # path. Only that object may be decoded and compared across formats.
+    out, status = git('rev-parse', '--verify', "#{revision}:#{source}")
+    return false unless status.success? && out.strip == blob_id(local)
+    return false if pin && pin.first != out.strip
+    path = pair(source).last
+    meta, status = git('rev-parse', '--verify', "#{revision}:#{path}")
+    if status.success?
+      return false if pin && pin.last != meta.strip
+      return meta.strip == blob_id(pair(local).last)
     end
+    meta, status = git('rev-parse', '--verify', "#{revision}:#{path.sub(/json$/, 'yaml')}")
+    return false unless status.success? && (!pin || pin.last == meta.strip)
+    data = @legacy[meta.strip] ||= begin
+      bytes, found = git('cat-file', 'blob', meta.strip)
+      return false unless found.success?
+      PinnedData.mapping(PinnedData.legacy_json(bytes))
+    end
+    data.eql?(PinnedData.mapping(File.binread(pair(local).last)))
   end
 
-  def verify_commit_pair(label, local, source, revision)
+  def verify_commit_pair(label, local, source, revision, pin = nil)
     return unverified << "#{label}: integration trunk history unavailable" unless @trunk
     unless @commits.fetch(revision) { @commits[revision] = git('merge-base', '--is-ancestor', revision, @trunk).last.success? }
       historical_gap("#{label}: source commit outside available trunk history: #{revision}")
       return
     end
-    ids = pair(local).map { |path| blob_id(path) }
-    errors << "#{label}: source pair differs at #{revision}:#{source}" unless pair_at?(revision, source, ids)
+    unless pair_at?(revision, source, local, pin)
+      errors << "#{label}: source pair differs at #{revision}:#{source}"
+    end
   end
 
   def verify_blob_pair(label, local, source, ids)
-    unless ids == pair(local).map { |path| blob_id(path) }
+    unless ids.first == blob_id(local)
       errors << "#{label}: pinned blobs differ from the local capability pair"
       return
     end
-    return if pair(source).all? { |p| readable?(p) } && pair(source).map { |p| blob_id(p) } == ids
+    return if pair(local).map { |p| blob_id(p) } == ids &&
+              pair(source).all? { |p| readable?(p) } && pair(source).map { |p| blob_id(p) } == ids
     return unverified << "#{label}: integration trunk history unavailable" unless @trunk
-    commits, status = git('rev-list', @trunk, '--', *pair(source))
-    return if status.success? && commits.lines.any? { |rev| pair_at?(rev.strip, source, ids) }
-    historical_gap("#{label}: pinned pair unavailable at historical source #{source}")
+    commits, status = git('rev-list', @trunk, '--', *pair(source), source.sub(/\.md\z/, '.meta.yaml'))
+    return if status.success? && commits.lines.any? { |rev| pair_at?(rev.strip, source, local, ids) }
+    historical_gap("#{label}: pinned pair unavailable at historical source #{source} or pinned blobs differ")
   end
 end
 

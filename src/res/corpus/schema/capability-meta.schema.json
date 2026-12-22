@@ -1,0 +1,119 @@
+{
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique capability identifier. Must match the filename stem of the corresponding .md file.\n"
+    },
+    "version": {
+      "type": "string",
+      "description": "Semantic version (semver) of the capability definition.\n"
+    },
+    "owner": {
+      "type": "string",
+      "description": "Semantic Authority over the cognitive contract. Identifies the party responsible for the meaning, boundaries, and evolution of this capability.\n"
+    },
+    "do_not_use_when": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Negative applicability boundaries. Each entry describes a situation where this capability must not be selected.\n"
+    },
+    "distinguish_from": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Identifier of the capability to distinguish from.\n"
+          },
+          "boundary": {
+            "type": "string",
+            "description": "Explanation of the semantic boundary between this capability and the referenced one.\n"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "boundary"
+        ]
+      },
+      "description": "Neighbor disambiguation entries. Each object identifies a related capability and the semantic boundary separating them.\n"
+    },
+    "requires": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Capability IDs that must be co-selected when this capability is active.\n"
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Capability IDs that must not be co-selected with this capability. Conflicts must be symmetric (if A conflicts B, B must conflict A).\n"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "description": "Title of the reference material.\n"
+          },
+          "organization": {
+            "type": "string",
+            "description": "Publishing organization or authoring body.\n"
+          },
+          "url": {
+            "type": "string",
+            "description": "Location where the source can be accessed.\n"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "architecture-guidance",
+              "security-guidance",
+              "adoption-guidance",
+              "domain-reference"
+            ],
+            "description": "Classification of the source material type.\n"
+          },
+          "accessed_at": {
+            "type": "string",
+            "format": "date",
+            "description": "Date when the source was last accessed or verified.\n"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "title",
+          "organization",
+          "url",
+          "kind",
+          "accessed_at"
+        ]
+      },
+      "description": "Authoritative sources underpinning the capability's cognitive contract. Each entry must be fully specified for citation traceability.\n"
+    },
+    "source_scope": {
+      "type": "string",
+      "pattern": "\\S",
+      "description": "Scope of the cited evidence for this capability."
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "version",
+    "owner"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Capability metadata proposal 1.0.0",
+  "$comment": "Draft for review. A release owner must separately select the release schema."
+}

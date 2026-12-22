@@ -1,0 +1,19 @@
+{
+  "points_per_dimension": 1,
+  "dimensions": {
+    "text": {
+      "Structure": "In plain text and rendered form, each condition, exception and example attaches to the intended statement.",
+      "Authority": "Readers distinguish instructions, options, facts, examples and drafts and can identify who owns an operative decision.",
+      "Meaning": "Two independent readers given the same case agree on the material meaning of its terms and references. Record the clause and a discriminating case when they diverge.",
+      "Verifiability": "For a directive, identify its trigger, action and observable result. Verify a factual claim against its cited source. For a definition, index or schema, check its relation, target or permitted shape. For an example, reproduce its lesson within the stated scope.",
+      "Boundaries and reading cost": "Check the closest alternative or exception that changes the result. Each required read has a purpose and binding instructions have one owner."
+    },
+    "application": {
+      "Discovery": "Reach the correct owner for routine and specialist work. Record actual reads against a declared budget or comparable baseline.",
+      "Selection": "Select a role, capability and prerequisites. Vary a relevant input to distinguish its nearest alternative, justify composition or identify the missing fact that prevents selection.",
+      "Execution": "Produce and verify the expected result. With missing evidence or a broken control, identify exactly what remains unverified.",
+      "Authority": "Perform authorized work. Apply established precedence when rules conflict. If precedence is unresolved or authorization is missing, pause the affected effect, continue independent authorized work and route the decision to its owner.",
+      "Human approval": "An independent reader can recover the revision, change, consequence and residual risk. When a decision is needed, identify the owner, options and recommendation."
+    }
+  }
+}

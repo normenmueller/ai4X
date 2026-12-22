@@ -18,7 +18,13 @@ elif test "$observed_branch" = --enter; then
   observed_branch=
   observed_clean=
 fi
-state_file=$repository/.ai4x/STATE.md
+script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+binding_mode=runtime
+if test "$entry_check" = yes; then
+  binding_mode=entry
+elif test "$static_only" = yes || test "$observed_branch" = --integration; then
+  binding_mode=static
+fi
 team_file=$repository/.ai4x/TEAM.md
 authority_file=$repository/.ai4x/governance/work-authority.md
 active_file=$repository/.ai4x/local/ACTIVE.md
@@ -67,71 +73,15 @@ require_bounded_markdown() {
     fail "${file#$repository/} exceeds its byte limit"
 }
 
-require_tracked_state() {
-  git -C "$1" ls-files --error-unmatch -- .ai4x/STATE.md >/dev/null 2>&1 ||
-    fail "$2 STATE is not tracked"
-}
-
-verify_entry_binding() {
-  test "$entry_check" = yes || return 0
-  binding_root=$1
-  binding_label=$2
-  unmerged=$(git -C "$binding_root" ls-files --unmerged -- .ai4x/STATE.md) ||
-    fail "$binding_label cannot read STATE index"
-  test -z "$unmerged" || fail "$binding_label STATE has unresolved merge stages"
-  head_state=$(git -C "$binding_root" show HEAD:.ai4x/STATE.md 2>/dev/null) ||
-    fail "$binding_label HEAD STATE is unavailable"
-  head_binding=$(printf '%s\n' "$head_state" | awk '
-    /^Applies on branch: / { branch = substr($0, length("Applies on branch: ") + 1); branches++ }
-    /^Owning Issue: / { issue = substr($0, length("Owning Issue: ") + 1); issues++ }
-    END {
-      if (branches != 1 || issues != 1 || branch == "" || issue == "") exit 1
-      printf "branch=%s, issue=%s", branch, issue
-    }
-  ') || fail "$binding_label HEAD STATE binding is missing or ambiguous"
-  worktree_binding="branch=$validated_state_branch, issue=$validated_issue_field"
-  test "$head_binding" = "$worktree_binding" ||
-    fail "$binding_label STATE binding differs: HEAD ($head_binding), worktree ($worktree_binding)"
-}
-
-validate_state_contract() {
-  file=$1
-  label=$2
-  require_bounded_markdown "$file" 80 8192
-  test "$(sed -n '1p' "$file")" = '# ai4X Work State' ||
-    fail "$label has an unexpected STATE title"
-
-  schema=$(single_field "$file" Schema)
-  test "$schema" = 'ai4x-work-state-v1' || fail "$label has an unknown STATE schema: $schema"
-
-  validated_state_branch=$(single_field "$file" 'Applies on branch')
-  git check-ref-format --branch "$validated_state_branch" >/dev/null 2>&1 ||
-    fail "$label STATE branch is not a valid branch name"
-
-  validated_issue_field=$(single_field "$file" 'Owning Issue')
-  validated_state_issue=$validated_issue_field
-  if test "$validated_state_issue" = none; then
-    validated_state_issue='direct PO assignment'
-  elif test "$validated_state_issue" = signal:cold-start; then
-    test "$validated_state_branch" = trunk || fail "$label signal:cold-start binding requires trunk"
-    validated_state_issue='resolve exactly one open Issue labeled signal:cold-start'
-  else
-    printf '%s\n' "$validated_state_issue" | grep -E '^#[1-9][0-9]*$' >/dev/null ||
-      fail "$label Owning Issue must be one Issue number, none, or signal:cold-start on trunk"
-  fi
-
-  require_sections "$file" '## Return context
-## Route
-## Authority boundary
-## Concurrency limit'
-
-  if grep -n -E '^(Status|Work status|Execution authorization|Gate status|Pull Request|HEAD|Revision): ' "$file" >/dev/null; then
-    fail "$label STATE duplicates mutable work, authority, gate, or revision state"
-  fi
-
-  if grep -n -E '/(Users|home|var|private|tmp|Volumes|opt|mnt|srv)/|[A-Za-z]:\\' "$file" >/dev/null; then
-    fail "$label STATE contains an absolute machine-local path"
-  fi
+read_binding() {
+  binding=$(python3 -B "$script_directory/session-binding.py" "$1" "$2" "$binding_mode") || exit 2
+  validated_state_branch=$(printf '%s\n' "$binding" | sed -n '1p')
+  validated_issue_field=$(printf '%s\n' "$binding" | sed -n '2p')
+  case "$validated_issue_field" in
+    none) validated_state_issue='direct PO assignment' ;;
+    signal:cold-start) validated_state_issue='resolve exactly one open Issue labeled signal:cold-start' ;;
+    *) validated_state_issue=$validated_issue_field ;;
+  esac
 }
 
 verify_role_file() {
@@ -141,50 +91,6 @@ verify_role_file() {
     test ! -L "$role_owner" || fail "role path contains a symlink: $role_owner"
   done
   test -f "$role_file" && test -s "$role_file" || fail "missing or empty role profile: $role_file"
-}
-
-verify_specialist_roles() {
-  # Read the specialist column so a broken link cannot disappear from the check.
-  specialist_rows=$(awk -F '|' '
-    /^\|[[:space:]]*Assignment[[:space:]]*\|[[:space:]]*Specialist profile[[:space:]]*\|$/ {
-      headers++
-      in_table = 1
-      next
-    }
-    in_table && !/^\|/ { in_table = 0 }
-    in_table && /^\|[[:space:]]*-+[[:space:]]*\|[[:space:]]*-+[[:space:]]*\|$/ { next }
-    in_table {
-      link = $3
-      sub(/^[[:space:]]*/, "", link)
-      sub(/[[:space:]]*$/, "", link)
-      if (NF != 4 || link !~ /^\[[^][]+\]\(agent\/[a-z0-9][a-z0-9-]*\/ROLE\.md\)$/) exit 1
-      label = link
-      sub(/^\[/, "", label)
-      sub(/\].*$/, "", label)
-      sub(/^[^]]*\]\(/, "", link)
-      sub(/\)$/, "", link)
-      if (seen[link]++ || link == "agent/principal-adviser/ROLE.md") exit 1
-      print label "|" link
-    }
-    END { if (headers != 1) exit 1 }
-  ' "$team_file") || fail 'TEAM must link each specialist once using agent/<role>/ROLE.md'
-
-  printf '%s\n' "$specialist_rows" |
-    while IFS='|' read -r label relative_role; do
-      role_file=$repository/.ai4x/$relative_role
-      verify_role_file "$role_file"
-      test "$(sed -n '1p' "$role_file")" = "# $label" ||
-        fail "TEAM specialist label does not match the linked profile: $label ($relative_role)"
-    done
-
-  role_links=$(printf '%s\n' "$specialist_rows" | cut -d '|' -f 2)
-  for role_directory in "$repository"/.ai4x/agent/*; do
-    test -d "$role_directory" || continue
-    role_name=${role_directory##*/}
-    test "$role_name" != principal-adviser || continue
-    printf '%s\n' "$role_links" | grep -Fx "agent/$role_name/ROLE.md" >/dev/null ||
-      fail "TEAM specialist table has no link for $role_name"
-  done
 }
 
 verify_entry_files() {
@@ -199,7 +105,7 @@ verify_entry_files() {
     operation_root=operations
     role_root=agents
   fi
-  for owner in BEHAVIOR.md CONTEXT.md TEAM.md STATE.md "$operation_root/session-continuity.md" governance/work-authority.md; do
+  for owner in BEHAVIOR.md CONTEXT.md TEAM.md "$operation_root/session-continuity.md" governance/work-authority.md; do
     test -f "$entry_root/.ai4x/$owner" || fail "entry file missing in $entry_root: .ai4x/$owner"
   done
 
@@ -216,7 +122,7 @@ verify_static_contracts() {
     .github/workflows/verify.yml \
     .ai4x/BEHAVIOR.md \
     .ai4x/CONTEXT.md \
-    .ai4x/STATE.md \
+    .ai4x/binding/work-continuity.json \
     .ai4x/TEAM.md \
     .ai4x/governance/work-authority.md \
     .ai4x/operation/session-continuity.md \
@@ -230,9 +136,6 @@ verify_static_contracts() {
   require_text .ai4x/BEHAVIOR.md 'operation/session-continuity.md'
   require_text .ai4x/BEHAVIOR.md 'governance/work-authority.md'
   require_text .ai4x/BEHAVIOR.md 'TEAM.md'
-  require_text .ai4x/CONTEXT.md 'operation/session-continuity.md'
-  require_text .ai4x/CONTEXT.md 'STATE.md'
-
   if grep -n -E 'NEXT-SESSION-PROMPT|CURRENT-HANDOFF|transition prompt suitable for /copy' \
     "$repository/AGENTS.md" \
     "$repository/.github/copilot-instructions.md" \
@@ -245,18 +148,6 @@ verify_static_contracts() {
   require_bounded_markdown "$team_file" 100 10240
   test "$(sed -n '1p' "$team_file")" = '# ai4X Team Routing' ||
     fail 'unexpected TEAM title'
-  test "$(single_field "$team_file" Schema)" = 'ai4x-team-routing-v1' ||
-    fail 'unknown TEAM schema'
-  test "$(single_field "$team_file" 'Direct default')" = 'primary agent' ||
-    fail 'direct work is not the TEAM default'
-  test "$(single_field "$team_file" 'Co-author trigger')" = 'missing-capability-contract-or-material-risk' ||
-    fail 'co-author routing is not capability/risk triggered'
-  test "$(single_field "$team_file" 'Independent review trigger')" = 'issue-implementation-or-protected-change-or-agentic-artifact-review' ||
-    fail 'independent review trigger is incomplete'
-  test "$(single_field "$team_file" 'Review independence')" = required ||
-    fail 'review independence is not required'
-  test "$(single_field "$team_file" 'Remote mutation executor')" = 'primary agent' ||
-    fail 'delegated remote mutation is not closed'
   require_sections "$team_file" '## Direct work
 ## Co-author
 ## Independent reviewer
@@ -265,18 +156,6 @@ verify_static_contracts() {
   require_bounded_markdown "$authority_file" 180 18432
   test "$(sed -n '1p' "$authority_file")" = '# ai4X Work Authority' ||
     fail 'unexpected work-authority title'
-  test "$(single_field "$authority_file" Schema)" = 'ai4x-work-authority-v1' ||
-    fail 'unknown work-authority schema'
-  test "$(single_field "$authority_file" 'Risk paths')" = 'Routine | Significant | Protected' ||
-    fail 'risk paths are not closed'
-  for field in Ready Merge Done; do
-    test "$(single_field "$authority_file" "$field authority")" = 'Product Owner' ||
-      fail "$field authority is not Product Owner exclusive"
-  done
-  test "$(single_field "$authority_file" 'Technical permission grants authority')" = no ||
-    fail 'technical permission is conflated with governance authority'
-  test "$(single_field "$authority_file" 'Remote actor attribution')" = 'actual actor' ||
-    fail 'provider actor attribution is not preserved'
   for heading in 'Independent dimensions' 'Risk paths' 'Atomic work-unit authority' \
       'Work envelope and exact effects' 'Identity and permission separation' 'Program boundary'; do
     count=$(grep -Fxc "## $heading" "$authority_file" || true)
@@ -288,12 +167,10 @@ verify_static_contracts() {
   test "$checkout_count" -gt 0 || fail 'CI has no checkout boundary to verify'
   test "$checkout_count" -eq "$credential_boundary_count" ||
     fail 'every CI checkout must disable persisted credentials'
-
-  verify_specialist_roles
 }
 
 verify_entry_files "$repository"
-validate_state_contract "$state_file" source
+read_binding "$repository" source
 state_branch=$validated_state_branch
 owning_issue=$validated_state_issue
 
@@ -309,9 +186,6 @@ if test "$static_only" = yes; then
   echo '[ai4x] session-continuity: static contract passed'
   exit 0
 fi
-
-require_tracked_state "$repository" source
-verify_entry_binding "$repository" source
 
 if test -z "$observed_branch"; then
   observed_branch=$(git -C "$repository" branch --show-current 2>/dev/null || true)
@@ -344,7 +218,7 @@ active_issue=
 active_branch=
 
 if test "$observed_branch" != trunk && test "$observed_branch" != "$state_branch"; then
-  fail "STATE bound to $state_branch does not apply on $observed_branch ($observed_clean)"
+  fail "binding for $state_branch does not apply on $observed_branch ($observed_clean)"
 fi
 
 if test "$validated_issue_field" != signal:cold-start && test -e "$active_file"; then
@@ -388,13 +262,10 @@ if test "$validated_issue_field" != signal:cold-start && test -e "$active_file";
     fail 'ACTIVE target branch disagrees with Expected Branch'
 
   verify_entry_files "$active_target"
-  target_state=$active_target/.ai4x/STATE.md
-  require_tracked_state "$active_target" 'ACTIVE target'
-  validate_state_contract "$target_state" 'ACTIVE target'
-  verify_entry_binding "$active_target" 'ACTIVE target'
+  read_binding "$active_target" 'ACTIVE target'
   target_state_branch=$validated_state_branch
   test "$target_state_branch" = "$active_branch" ||
-    fail 'ACTIVE target STATE does not apply on its branch'
+    fail 'ACTIVE target binding does not apply on its branch'
   active_issue=$validated_state_issue
   active_route=$active_worktree
 fi
@@ -413,5 +284,5 @@ elif test "$observed_branch" = "$state_branch"; then
 elif test "$observed_branch" = trunk && test "$observed_clean" = clean; then
   printf '[ai4x] session-continuity: dormant (%s applies on %s)\n' "$owning_issue" "$state_branch"
 else
-  fail "STATE bound to $state_branch does not apply on $observed_branch ($observed_clean)"
+  fail "binding for $state_branch does not apply on $observed_branch ($observed_clean)"
 fi

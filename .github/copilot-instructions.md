@@ -10,10 +10,10 @@ Load the owning Issue when the task has one. For a question about a repository c
 
 ## Standalone continuation greeting
 
-Open `.ai4x/operation/session-continuity.md` at [Enter in a fresh session](../.ai4x/operation/session-continuity.md#enter-in-a-fresh-session). Complete each local step before starting the next:
+Open `.ai4x/operation/session-continuity.md` at [Enter in a fresh session](../.ai4x/operation/session-continuity.md#enter-in-a-fresh-session). Complete each local step before starting the next.
 
 1. Read `.ai4x/TEAM.md`. Resolve the primary profile relative to that file and read its contents. If the profile text is unavailable, report its unresolved path and stop here.
-2. After receiving the role profile, run `git branch --show-current && git show HEAD:.ai4x/STATE.md` as one standalone tool call. If the current branch is not `trunk` and differs from the committed STATE binding, report both names and end the turn immediately.
-3. Run `./util/repository/verify-session-continuity.sh . --enter` and wait for its route. Only a successful, applicable route can authorize its specific lookup. When it requires GitHub evidence, read `.ai4x/binding/work-continuity.md` and use its exact repository, project owner and number. Follow the procedure's stop conditions.
+2. After receiving the role profile, run `git branch --show-current && git show HEAD:.ai4x/binding/work-continuity.json` as one standalone tool call. Stop on missing or ambiguous values. If the current branch is not `trunk` and differs from the committed binding’s `branch`, report both names and end the turn immediately.
+3. Run `./util/repository/verify-session-continuity.sh . --enter` and wait for its route. Only a successful, applicable route can authorize its specific lookup. When it requires GitHub evidence, read `.ai4x/binding/work-continuity.json` and use its exact repository, project owner and number. Follow the procedure's stop conditions.
 
 Canonical behavior, routing and delivery authority are owned by the linked Project Memory files.

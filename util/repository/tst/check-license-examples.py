@@ -4,10 +4,13 @@ import json
 import subprocess
 
 EXPECTED = {
+    ".ai4x/team.json": "CC-BY-4.0",
+    ".ai4x/utl/check_policy.py": "Apache-2.0",
+    "src/res/corpus/governance/index.json": "CC-BY-4.0",
     "src/lib/core/src/AI4X/Core.hs": "Apache-2.0",
     "src/res/corpus/cognition/agent/advisory/gertrud/ROLE.md": "CC-BY-4.0",
     "src/res/corpus/cognition/capability/README.md": "CC-BY-4.0",
-    "src/res/corpus/schema/capability-meta.schema.yaml": "Apache-2.0",
+    "src/res/corpus/schema/capability-meta.schema.json": "Apache-2.0",
     "src/res/corpus/governance/quality/testing.md": "CC-BY-4.0",
 }
 

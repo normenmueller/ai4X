@@ -3,6 +3,8 @@
 > Historical workstation-reset drill (#181). These steps describe the earlier
 > exercise. For current sessions use the Cold Start procedure in the checkout at `.ai4x/operation/session-continuity.md`.
 
+For current repository checks, follow the [contributor setup](../../CONTRIBUTING.md#before-changing-code) after cloning.
+
 ## Start from GitHub
 
 ```sh
@@ -16,7 +18,7 @@ session-continuity procedure. Start a fresh agent session here with
 No copied prompt, previous chat, local ACTIVE pointer, iCloud directory, or
 backup archive is required.
 
-STATE is dormant on clean `trunk` when bound elsewhere. Resolve its candidate
+Use the [binding](../../.ai4x/binding/work-continuity.json) for the read-only entry route. Resolve its candidate
 against the live Issue, project item, remote branch, Pull Request, and checks.
 Read the owning Issue's return context and report the next safe step, including
 any genuinely missing Product Owner decision. The live project is

@@ -1,6 +1,6 @@
 # Architecture Context
 
-`.ai4x/` is the canonical, host-independent Project Memory. `src/` owns product implementation, `doc/` human-readable documentation and durable evidence, and `util/` repository tooling. Agent entry files for individual hosts and any shared skill facades carry discovery metadata and route to the owning instructions in `.ai4x/`. Keep role definitions, capability composition and work authority in Project Memory.
+`.ai4x/` is the canonical, host-independent Project Memory. `src/` owns product implementation, `doc/` human-readable documentation and durable evidence, and `util/` repository tooling. Agent entry files for individual hosts and any shared skill facades carry discovery metadata and route to the owning instructions in `.ai4x/`. Keep role definitions, capability composition and work authority in Project Memory. Use `.ai4x/utl/` for checks specific to the project’s local contracts.
 
 Authority is split by fact kind:
 
@@ -16,7 +16,7 @@ Authority is split by fact kind:
 
 On disagreement, use the owner for that fact kind. Preserve local changes and fail closed to the Product Owner when authority or the owning work is ambiguous.
 
-`.ai4x/STATE.md` is tracked branch-bound return context, not mutable work state. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. `.ai4x/TEAM.md` owns lean collaboration routing, while `.ai4x/governance/work-authority.md` owns the project-instance risk and authority model.
+The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. `.ai4x/TEAM.md` owns lean collaboration routing, while `.ai4x/governance/work-authority.md` owns the project-instance risk and authority model.
 
 Keep existing `.gitkeep` markers for planned locations until a decision changes them. Add library directories with the first concrete use case so a responsibility alone does not create an empty package.
 

@@ -1,0 +1,21 @@
+{
+  "version": "0.1.0",
+  "sources": [
+    {
+      "kind": "import",
+      "key": "ai4x-corpus",
+      "inv": "src/resources/corpus/capability",
+      "ref": "a55132292e2561fcfa310ec9126939094f35a9f6",
+      "caps": [
+        "segment-architecture-stewardship",
+        "business-service-architecture",
+        "archimate-viewpoint-selection",
+        "archimate-cross-layer-consistency",
+        "transition-architecture-planning",
+        "capability-map-governance",
+        "baseline-target-gap-analysis",
+        "togaf-adm-discipline"
+      ]
+    }
+  ]
+}

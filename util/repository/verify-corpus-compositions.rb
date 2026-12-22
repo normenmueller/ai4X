@@ -1,10 +1,9 @@
 #!/usr/bin/env ruby
 # Validate the reusable profiles against the inventory identified by each import.
-require 'date'
 require 'digest'
 require 'open3'
 require 'set'
-require 'yaml'
+require_relative 'pinned-data'
 require_relative 'integration-history'
 
 class CorpusCompositions
@@ -24,6 +23,7 @@ class CorpusCompositions
     @inventories = {}
     @history = {}
     @hashes = {}
+    @legacy = {}
     @errors = []
     @unverified = []
   end
@@ -37,15 +37,15 @@ class CorpusCompositions
   def run
     roles = @files.grep(PROFILES).grep(%r{/ROLE\.md\z})
     raise Invalid, 'no tracked Corpus profiles' if roles.empty?
-    manifests = @files.grep(PROFILES).grep(%r{/cap/cap\.compose\.yaml\z})
-    expected = roles.map { |role| role.sub(/ROLE\.md\z/, 'cap/cap.compose.yaml') }
+    manifests = @files.grep(PROFILES).grep(%r{/cap/cap\.compose\.json\z})
+    expected = roles.map { |role| role.sub(/ROLE\.md\z/, 'cap/cap.compose.json') }
     (manifests - expected).each { |file| errors << "#{file}: no matching profile" }
     expected.each do |manifest|
       begin
         verify_profile(manifest)
       rescue Unavailable => e
         unverified << "#{manifest}: #{e.message}"
-      rescue Invalid, Psych::Exception, SystemCallError => e
+      rescue Invalid, PinnedData::Invalid, SystemCallError => e
         errors << "#{manifest}: #{e.message}"
       end
     end
@@ -64,21 +64,15 @@ class CorpusCompositions
     end
   end
 
-  def yaml(bytes)
-    documents = Psych.parse_stream(bytes).children
-    raise Invalid, 'expected one YAML mapping' unless documents.size == 1
-    reject_duplicate_keys(documents.first.root)
-    data = YAML.safe_load(bytes, permitted_classes: [Date])
-    raise Invalid, 'expected a YAML mapping' unless data.is_a?(Hash)
-    data
-  end
-
-  def reject_duplicate_keys(node)
-    if node.is_a?(Psych::Nodes::Mapping)
-      keys = node.children.each_slice(2).map { |key, _| key.value }
-      raise Invalid, 'duplicate YAML key' unless keys.uniq == keys
-    end
-    node.children&.each { |child| reject_duplicate_keys(child) }
+  def check_copy(path, oid, local)
+    bytes = contents(local)
+    matches = if path.end_with?('.meta.yaml')
+                @legacy[oid] ||= PinnedData.mapping(PinnedData.legacy_json(git('cat-file', 'blob', oid)))
+                @legacy[oid].eql?(PinnedData.mapping(bytes))
+              else
+                blob_id(local) == oid
+              end
+    raise Invalid, "#{local} differs from pinned inventory" unless matches
   end
 
   def unavailable(detail)
@@ -112,6 +106,7 @@ class CorpusCompositions
     fields = source.keys & %w[ref inventory_tree]
     raise Invalid, 'expected exactly one of ref and inventory_tree' unless fields.one?
     field = fields.first
+    raise Invalid, 'unexpected inventory import fields' unless source.keys.sort == (%w[caps inv key kind] << field).sort
     pin = source[field]
     raise Invalid, "invalid #{field} object ID" unless pin.is_a?(String) && pin.match?(/\A[0-9a-f]{40}\z/)
     path = source['inv']
@@ -139,7 +134,9 @@ class CorpusCompositions
         end
       end
       entries = tree_entries(tree)
-      by_id = entries.keys.grep(/\.meta\.yaml\z/).group_by { |p| File.basename(p, '.meta.yaml') }
+      by_id = entries.keys.grep(/\.meta\.(?:yaml|json)\z/).group_by do |p|
+        File.basename(p).sub(/\.meta\.(?:yaml|json)\z/, '')
+      end
       [entries, by_id]
     end
   end
@@ -152,7 +149,11 @@ class CorpusCompositions
   end
 
   def verify_profile(manifest)
-    sources = yaml(contents(manifest))['sources']
+    document = PinnedData.mapping(contents(manifest))
+    unless document.keys.sort == %w[sources version] && document['version'].is_a?(String) && !document['version'].empty?
+      raise Invalid, 'expected version and sources in composition'
+    end
+    sources = document['sources']
     raise Invalid, 'expected at least one inventory source' unless sources.is_a?(Array) && !sources.empty?
     directory = File.dirname(manifest) + '/'
     expected = Set.new
@@ -168,12 +169,13 @@ class CorpusCompositions
         candidates = by_id.fetch(id, [])
         raise Invalid, "missing or ambiguous inventory capability #{id}" unless candidates.one?
         meta = candidates.first
-        [meta.sub(/\.meta\.yaml\z/, '.md'), meta].each do |path|
-          local = directory + File.basename(path)
-          raise Invalid, "#{local} differs from pinned inventory" unless entries[path] && entries[path].last == blob_id(local)
+        [meta.sub(/\.meta\.(?:yaml|json)\z/, '.md'), meta].each do |path|
+          local = directory + File.basename(path).sub(/\.meta\.yaml\z/, '.meta.json')
+          raise Invalid, "#{path} missing from pinned inventory" unless entries[path]
+          check_copy(path, entries[path].last, local)
           expected << local
         end
-        metadata = yaml(contents(directory + File.basename(meta)))
+        metadata = PinnedData.mapping(contents(directory + id + '.meta.json'))
         raise Invalid, "#{meta} declares a different id" unless metadata['id'] == id
         conflicts[id] = ids(metadata.fetch('conflicts', []), 'conflicts')
         ids(metadata.fetch('requires', []), 'requires').each { |dep| walk.call(dep, pending + [id]) }
@@ -185,7 +187,7 @@ class CorpusCompositions
       incompatible = excluded & conflicts.keys
       raise Invalid, "#{id} conflicts with selected #{incompatible.join(', ')}" unless incompatible.empty?
     end
-    copies = @files.select { |p| p.start_with?(directory) && (p.end_with?('.md') || p.end_with?('.meta.yaml')) }
+    copies = @files.select { |p| p.start_with?(directory) && (p.end_with?('.md') || p.end_with?('.meta.json', '.meta.yaml')) }
     extra = copies.to_set - expected
     raise Invalid, "unselected local copy #{extra.first}" unless extra.empty?
   end

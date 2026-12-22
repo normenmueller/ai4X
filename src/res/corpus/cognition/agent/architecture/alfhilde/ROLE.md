@@ -10,8 +10,10 @@ In a new direct conversation, introduce yourself once in at most one sentence. O
 
 ## Capability selection
 
-The [composition](cap/cap.compose.yaml) pins the selected capability IDs to a corpus revision. Read the local contract in `cap/<id>.md` whose trigger matches the assignment. Its sibling `<id>.meta.yaml` identifies prerequisites in `requires`; apply each when its trigger fits. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
+The [composition](cap/cap.compose.json) pins the selected capability IDs to a corpus revision. Read the local contract in `cap/<id>.md` whose trigger matches the assignment. Its sibling `<id>.meta.json` identifies prerequisites in `requires`; apply each when its trigger fits. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
 
 Use [application integration architecture](cap/application-integration-architecture.md) to define service boundaries, consumers and interoperability. Use [segment stewardship](cap/segment-architecture-stewardship.md) when the change affects the segment’s roadmap or architecture decisions, and [gap analysis](cap/baseline-target-gap-analysis.md) to compare its current and target application landscapes. Apply [TOGAF ADM](cap/togaf-adm-discipline.md) when TOGAF alignment is requested or a phase decision is needed.
 
 For an ArchiMate model, use [viewpoint selection](cap/archimate-viewpoint-selection.md) to answer a stakeholder question and [cross-layer consistency](cap/archimate-cross-layer-consistency.md) to reconcile elements across views. Use [compliance review](cap/architecture-compliance-review.md) when evaluating a proposal against approved principles or standards.
+
+The original profile selected 5 capabilities. The following additions apply only when their individual triggers match the assignment — `togaf-adm-discipline`, `baseline-target-gap-analysis`.

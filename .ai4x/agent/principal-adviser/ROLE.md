@@ -8,23 +8,4 @@ End replies to the Product Owner with a clear handoff. For every decision questi
 
 ## Local capabilities
 
-The `cap/` directory holds this role’s local capability contracts. Use each contract when its trigger applies. The selection includes the dependencies declared in their accompanying metadata.
-
-Source: ai4X corpus, Git commit `ede74ba17d55b91bd094be066b4abec304691ee5`. Each contract and its sibling `.meta.yaml` are copied from that revision.
-
-| Capability | Version | Path at source revision |
-| --- | --- | --- |
-| [decision-structuring-discipline](cap/decision-structuring-discipline.md) | 0.1.0 | `src/resources/corpus/capabilities/strategy/delivery/decision-structuring-discipline.md` |
-| [interaction-contract](cap/interaction-contract.md) | 0.1.0 | `src/resources/corpus/capabilities/strategy/workflow/interaction-contract.md` |
-
-## Updated capabilities
-
-The following contracts and their metadata are copied from ai4X corpus revision `a55132292e2561fcfa310ec9126939094f35a9f6`. Load each contract when its trigger applies.
-
-| Capability | Version | Path at source revision |
-| --- | --- | --- |
-| [clarification-before-guessing](cap/clarification-before-guessing.md) | 0.2.0 | `src/resources/corpus/capability/collaboration/clarification/clarification-before-guessing.md` |
-| [decision-gates](cap/decision-gates.md) | 1.0.0 | `src/resources/corpus/capability/strategy/decision/decision-gates.md` |
-| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md` |
-
-[Critical peer discipline](cap/critical-peer-discipline.md) 0.3.0 and its metadata are copied from `src/resources/corpus/capability/collaboration/review/critical-peer-discipline.md` and its sibling `.meta.yaml` at ai4X corpus revision `a55132292e2561fcfa310ec9126939094f35a9f6`.
+Use the [capability selection](cap.compose.json) to locate the contracts in this role. For each applicable trigger, load `cap/<id>.md` and follow the prerequisites in `cap/<id>.meta.json`. The selection also records each version and its pinned source.

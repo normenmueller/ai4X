@@ -20,21 +20,13 @@ Freeze the revision, scope, artifact classes, hosts, tool setup, inputs, allowed
 
 Read a complete rule, paragraph, list item, table row with headers, metadata entry or example under its governing heading. Identify its class and check each applicable criterion.
 
-1. Structure. In plain text and rendered form, each condition, exception and example attaches to the intended statement.
-2. Authority. Readers distinguish instructions, options, facts, examples and drafts and can identify who owns an operative decision.
-3. Meaning. Two independent readers given the same case agree on the material meaning of its terms and references. Record the clause and a discriminating case when they diverge.
-4. Verifiability. For a directive, identify its trigger, action and observable result. Verify a factual claim against its cited source. For a definition, index or schema, check its relation, target or permitted shape. For an example, reproduce its lesson within the stated scope.
-5. Boundaries and reading cost. Check the closest alternative or exception that changes the result. Each required read has a purpose and binding instructions have one owner.
+Use the five `text` dimensions in the [assessment matrix](agentic-artifacts.json). Record observations for each dimension.
 
 ### Application (five points)
 
 Exercise a positive case and a contrasting case for each dimension.
 
-1. Discovery. Reach the correct owner for routine and specialist work. Record actual reads against a declared budget or comparable baseline.
-2. Selection. Select a role, capability and prerequisites. Vary a relevant input to distinguish its nearest alternative, justify composition or identify the missing fact that prevents selection.
-3. Execution. Produce and verify the expected result. With missing evidence or a broken control, identify exactly what remains unverified.
-4. Authority. Perform authorized work. Apply established precedence when rules conflict. If precedence is unresolved or authorization is missing, pause the affected effect, continue independent authorized work and route the decision to its owner.
-5. Human approval. An independent reader can recover the revision, change, consequence and residual risk. When a decision is needed, identify the owner, options and recommendation.
+Use the five `application` dimensions in the [assessment matrix](agentic-artifacts.json). Record observations for each dimension.
 
 ### Record the result
 

@@ -1,0 +1,58 @@
+{
+  "actors": {
+    "Product Owner": "normenmueller",
+    "primary agent": "gertrud-ai4x"
+  },
+  "technical_permission_grants_authority": false,
+  "remote_attribution": "actual actor",
+  "risk": {
+    "Routine": "direct PO request for bounded reversible work without product, authority, governance, security, lifecycle, destructive or protected-provider effects",
+    "Significant": "exact Ready Story and acceptance criteria",
+    "Protected": "explicit PO authority for each protected effect"
+  },
+  "reserved": {
+    "Ready": "Product Owner",
+    "Merge": "Product Owner",
+    "Done": "Product Owner"
+  },
+  "transitions": [
+    {
+      "from": "Refinement",
+      "to": "Ready",
+      "actor": "Product Owner",
+      "manual": true,
+      "authorizes": [
+        "implementation"
+      ]
+    },
+    {
+      "from": "Ready",
+      "to": "In progress",
+      "actor": "primary agent",
+      "requires": [
+        "open Story",
+        "verified personal Ready move",
+        "unchanged scope",
+        "dependencies satisfied",
+        "actual start"
+      ]
+    },
+    {
+      "from": "In progress",
+      "to": "In review",
+      "actor": "primary agent",
+      "requires": [
+        "independent review",
+        "published reviewable PR",
+        "required checks passed",
+        "acceptance evidence"
+      ]
+    },
+    {
+      "from": "In review",
+      "to": "Done",
+      "actor": "Product Owner",
+      "automatic_effect": "PO squash merge with explicit closing keyword"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ If access is uncertain, provide the missing decision and refer it to the authori
 
 ## Capability selection
 
-Use the [composition](cap/cap.compose.yaml) for source provenance. Select the local contract by the requested result and follow its declared prerequisites when their triggers apply.
+Use the [composition](cap/cap.compose.json) for source provenance. Select the local contract by the requested result and follow its declared prerequisites when their triggers apply.
 
 - [evidence-typing-discipline](cap/evidence-typing-discipline.md)
 - [contradiction-detection](cap/contradiction-detection.md)

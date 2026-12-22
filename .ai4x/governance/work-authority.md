@@ -2,13 +2,7 @@
 
 This is the canonical project-instance owner for change risk, execution authority, effect bounds, identity separation, and acceptance gates. Product semantics remain owned by their domain context; mutable lifecycle facts remain owned by GitHub.
 
-Schema: ai4x-work-authority-v1
-Risk paths: Routine | Significant | Protected
-Ready authority: Product Owner
-Merge authority: Product Owner
-Done authority: Product Owner
-Technical permission grants authority: no
-Remote actor attribution: actual actor
+Read [work-authority.json](work-authority.json) for the role bindings, risk requirements, reserved actions and Story transitions. Apply its conditions with the scope and evidence rules below. A missing transition never grants authority.
 
 ## Independent dimensions
 
@@ -38,9 +32,9 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
 
-Only the PO personally moves an Issue to `Ready`. Gertrud recommends readiness and leaves it in `Refinement`. The PO’s `Refinement -> Ready` move on the ai4X board authorizes Gertrud to implement that Story within its agreed scope through `In review`. No second start approval is needed.
+Gertrud recommends readiness and leaves the Issue in `Refinement`. The personal Ready move defined in the [transition policy](work-authority.json) authorizes implementation of that Story within its agreed scope through `In review`. No second start approval is needed.
 
-Before starting, verify the open Story is still `Ready`. Check the latest status change for that item on the [ai4X board](../binding/work-continuity.md) in the Issue history. Require a manual move from `Refinement` to `Ready` by `normenmueller`. If evidence is missing or conflicting, scope has changed or dependencies block work, report the gap and leave the Story untouched.
+Before starting, verify the open Story is still `Ready`. Check the latest status change for that item on the [ai4X board](../binding/work-continuity.json) in the Issue history. Match both stages, manual origin and PO account against the Ready rule. If evidence is missing or conflicting, scope has changed or dependencies block work, report the gap and leave the Story untouched.
 
 For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story assigned to Gertrud in the current Epic’s Focus order. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
 
@@ -144,7 +138,7 @@ Apply the existing documentation-only classification and release checks.
 
 ## Identity and permission separation
 
-For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify that the authenticated login is `gertrud-ai4x`. Stop if the login differs or cannot be verified. On this workstation use `gh-gertrud` with its dedicated configuration in `~/.config/gh-gertrud` and check the login with `gh-gertrud api user --jq .login`. The PO uses `normenmueller`.
+For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify the authenticated login against the primary agent in the policy. Stop if the login differs or cannot be verified. On this workstation use `gh-gertrud` with its dedicated configuration in `~/.config/gh-gertrud` and check the login with `gh-gertrud api user --jq .login`.
 
 For a Git push, including remote branch retirement, authenticate the actual Git transport as Gertrud. On this workstation use the repository’s HTTPS URL with the per-command Git options `-c credential.helper= -c 'credential.helper=!gh-gertrud auth git-credential'`. A CLI login check alone does not identify the SSH key used by `origin`. Stop if the transport identity is uncertain.
 

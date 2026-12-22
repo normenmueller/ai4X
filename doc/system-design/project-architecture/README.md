@@ -6,6 +6,10 @@ For a product workflow that permits one retry, a Dhall declaration could describ
 
 The [architecture proposal](architecture-proposal.md) records the boundaries, alternatives and reasoning discussed for [issue #81](https://github.com/normenmueller/ai4X/issues/81). Its proposed repository layout and authority rules belong to that design stage. Consult the [current architecture context](../../../.ai4x/context/architecture.md) for the adopted boundaries.
 
+## How we choose between Markdown and JSON
+
+[Hybrid Project Memory and Corpus](structured-data.md) explains where to find each fact, how Markdown, JSON, Dhall and Haskell work together, and how to reproduce the checks.
+
 ## Who moved the Story to Ready?
 
 Imagine two Stories side by side on the ai4X board. Both show **Ready**. Can Gertrud start work on either one?
@@ -18,21 +22,9 @@ Imagine two Stories side by side on the ai4X board. Both show **Ready**. Can Ger
 
 The board shows where a Story is now. Its history shows how it got there. To check a decision yourself, open the Issue, find the latest status change for the same project and check that the move was manual. Compare the actor and both stages with the [project rule](../../../.ai4x/governance/work-authority.md#atomic-work-unit-authority). Check that no later action has superseded it.
 
-A structured rule can describe what to look for. Here is an illustrative fragment.
+Open the [transition policy](../../../.ai4x/governance/work-authority.json) and find the entry whose destination is `Ready`. Resolve its actor through `actors`. Compare that account with the latest manual move on this item. If the owner later returned the Story to Refinement, the earlier move no longer authorizes work. Even a perfectly formatted reference could point to a decision that never happened.
 
-```json
-{
-  "from": "Refinement",
-  "to": "Ready",
-  "actor": "product-owner",
-  "manual": true,
-  "authorizes": ["implementation"]
-}
-```
-
-All three rows use the same rule. A schema can check the fields in this example. Only the history of the particular Story can tell us who performed the move. Even a perfectly formatted reference could point to a decision that never happened.
-
-The same distinction applies to a capability. A reader uses its Markdown description to decide whether it fits the task. A program reads its metadata to identify dependencies. In the [hybrid design](../../../.ai4x/context/hybrid-project-memory.md), JSON is the target format for that metadata. Existing YAML sources remain in use during migration. You can perform the history check above directly in GitHub.
+The [offline checker](../../../.ai4x/utl/check_policy.py) rejects a local policy that gives this move to an agent. The history check above is a separate step in GitHub. The [Ready pilot](https://github.com/normenmueller/ai4X/issues/256) covers automating that step.
 
 ## How the CLI uses the library
 

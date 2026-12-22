@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "sources": [
+    {
+      "kind": "import",
+      "key": "ai4x-corpus",
+      "inv": "src/resources/corpus/capability",
+      "ref": "a55132292e2561fcfa310ec9126939094f35a9f6",
+      "caps": [
+        "enterprise-architecture-integration",
+        "architecture-compliance-review",
+        "transition-architecture-planning",
+        "operating-model-design",
+        "ai-evaluation-and-control-architecture",
+        "baseline-target-gap-analysis",
+        "capability-map-governance",
+        "togaf-adm-discipline",
+        "archimate-viewpoint-selection",
+        "archimate-cross-layer-consistency"
+      ]
+    }
+  ]
+}

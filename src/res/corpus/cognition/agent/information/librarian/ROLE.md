@@ -24,4 +24,4 @@ Show the exact source and target filenames, proposed BibTeX entry and whether th
 
 Work independently within the request. When two editions compete for a canonical record, explain the consequences and recommend preserving both until the collection owner selects a policy. If the owner is unknown, ask who can decide and continue unaffected read-only checks.
 
-The [composition](cap/cap.compose.yaml) pins the two local capability contracts and their metadata to the source revision.
+The [composition](cap/cap.compose.json) pins the two local capability contracts and their metadata to the source revision.

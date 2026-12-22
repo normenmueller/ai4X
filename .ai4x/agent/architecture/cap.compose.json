@@ -1,0 +1,24 @@
+{
+  "capabilities": {
+    "architecture-decision-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/architecture/solution/architecture-decision-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "domain-modeling-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/engineering/design/domain-modeling-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "haskell-type-design": {
+      "version": "0.1.1",
+      "source": "src/resources/corpus/capability/engineering/haskell/haskell-type-design.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    }
+  }
+}

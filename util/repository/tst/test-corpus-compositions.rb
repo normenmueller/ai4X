@@ -8,7 +8,7 @@ class CorpusCompositionsTest < Minitest::Test
   INV = 'src/res/corpus/cognition/capability'
   PREVIOUS = 'src/resources/corpus/capability'
   CAP = 'src/res/corpus/cognition/agent/example/agent/cap'
-  MANIFEST = "#{CAP}/cap.compose.yaml"
+  MANIFEST = "#{CAP}/cap.compose.json"
 
   def git(*args)
     out, err, status = Open3.capture3('git', *args)
@@ -28,7 +28,8 @@ class CorpusCompositionsTest < Minitest::Test
   end
 
   def manifest(pin, path = INV)
-    write(MANIFEST, "version: 0.1.0\nsources:\n  - kind: import\n    key: ai4x-corpus\n    inv: #{path}\n    #{pin}\n    caps: [a]\n")
+    source = { 'kind' => 'import', 'key' => 'ai4x-corpus', 'inv' => path, 'caps' => %w[a] }
+    write(MANIFEST, JSON.generate('version' => '0.1.0', 'sources' => [source.merge(pin)]))
   end
 
   def materialize(path = INV)
@@ -47,11 +48,11 @@ class CorpusCompositionsTest < Minitest::Test
         git('config', 'user.email', 'fixture@example.invalid')
         { 'a' => %w[b], 'b' => %w[c], 'c' => [] }.each do |id, deps|
           write("#{path}/group/#{id}.md", "# #{id}\n")
-          write("#{path}/group/#{id}.meta.yaml", "id: #{id}\nversion: 0.1.0\nrequires: [#{deps.join(', ')}]\n")
+          write("#{path}/group/#{id}.meta.json", JSON.generate(id: id, version: '0.1.0', requires: deps))
         end
         rev = commit('Publish source inventory')
         write(File.join(File.dirname(CAP), 'ROLE.md'), '# Fixture')
-        manifest("ref: #{rev}", path)
+        manifest({ 'ref' => rev }, path)
         materialize(path)
         commit('Adopt the original selection')
         yield dir, repo
@@ -75,7 +76,7 @@ class CorpusCompositionsTest < Minitest::Test
       profiles = Dir.glob("#{agents}/*/*/ROLE.md")
       refute_empty profiles
       profiles.each do |role|
-        assert File.file?(File.join(File.dirname(role), 'cap/cap.compose.yaml')), role
+        assert File.file?(File.join(File.dirname(role), 'cap/cap.compose.json')), role
       end
     end
   end
@@ -87,7 +88,7 @@ class CorpusCompositionsTest < Minitest::Test
       materialize
       git('add', INV)
       tree = git('write-tree', "--prefix=#{INV}/")
-      manifest("inventory_tree: #{tree}")
+      manifest({ 'inventory_tree' => tree })
       assert_empty audit.errors
       topic = commit('Prepare corrected source and adoption together')
       git('switch', '-q', 'trunk')
@@ -118,35 +119,36 @@ class CorpusCompositionsTest < Minitest::Test
       write("#{INV}/group/c.md", "New inventory content\n")
       current = commit('Move and evolve the inventory')
 
-      ["ref: #{revision}", "inventory_tree: #{tree}"].each do |pin|
+      [{ 'ref' => revision }, { 'inventory_tree' => tree }].each do |pin|
         manifest(pin, PREVIOUS)
         result = audit
         assert_empty result.errors
         assert_empty result.unverified
         # A valid import must not satisfy a second import with the wrong path from cache.
-        entry = File.read(MANIFEST).split("sources:\n").last
-        File.open(MANIFEST, 'a') { |f| f.write(entry.sub(PREVIOUS, INV)) }
+        document = JSON.parse(File.read(MANIFEST))
+        document['sources'] << document['sources'].first.merge('inv' => INV)
+        write(MANIFEST, JSON.generate(document))
         refute_empty audit.errors
       end
 
       materialize
       current_tree = git('rev-parse', "#{current}:#{INV}")
-      manifest("inventory_tree: #{current_tree}", PREVIOUS)
+      manifest({ 'inventory_tree' => current_tree }, PREVIOUS)
       assert_match(/not established at/, audit.errors.join)
-      manifest("ref: #{current}", PREVIOUS)
+      manifest({ 'ref' => current }, PREVIOUS)
       refute_empty audit.errors
-      manifest("ref: #{current}", 'unrelated/path')
+      manifest({ 'ref' => current }, 'unrelated/path')
       assert_match(/expected ai4x-corpus inventory import/, audit.errors.join)
     end
   end
 
   def test_transitive_conflict_in_materialized_profile
     fixture do
-      path = "#{INV}/group/a.meta.yaml"
-      write(path, File.read(path) + "conflicts: [c]\n")
+      path = "#{INV}/group/a.meta.json"
+      write(path, JSON.generate(JSON.parse(File.read(path)).merge('conflicts' => %w[c])))
       materialize
       source = commit('Conflicting transitive selection')
-      manifest("ref: #{source}")
+      manifest({ 'ref' => source })
       assert_match(/a conflicts with selected c/, audit.errors.join)
     end
   end
@@ -159,24 +161,55 @@ class CorpusCompositionsTest < Minitest::Test
       write("#{CAP}/c.md", "Corrupt copied bytes\n")
       assert_match(/differs from pinned inventory/, audit.errors.join)
       git('restore', "#{CAP}/c.md")
-      File.unlink("#{CAP}/c.meta.yaml")
+      File.unlink("#{CAP}/c.meta.json")
       assert_match(/missing tracked file/, audit.errors.join)
-      git('restore', "#{CAP}/c.meta.yaml")
+      git('restore', "#{CAP}/c.meta.json")
       write("#{CAP}/old.md", "stale\n")
       git('add', "#{CAP}/old.md")
       assert_match(/unselected local copy/, audit.errors.join)
     end
   end
 
+  def test_legacy_inventory_keeps_its_pin_and_detects_edited_json
+    fixture(PREVIOUS) do
+      %w[a b c].each do |id|
+        json = "#{PREVIOUS}/group/#{id}.meta.json"
+        write(json.sub(/json$/, 'yaml'), JSON.parse(File.read(json)).to_yaml)
+        File.unlink(json)
+      end
+      rev = commit('Publish a YAML inventory')
+      tree = git('rev-parse', "#{rev}:#{PREVIOUS}")
+      [{ 'ref' => rev }, { 'inventory_tree' => tree }].each do |pin|
+        manifest(pin, PREVIOUS)
+        assert_empty audit.errors
+        assert_empty audit.unverified
+      end
+      local = "#{CAP}/c.meta.json"
+      write(local, File.read(local).sub('0.1.0', '0.1.1'))
+      assert_match(/differs from pinned inventory/, audit.errors.join)
+    end
+  end
+
+  def test_rejects_duplicate_keys_and_invalid_historical_mappings
+    fixture do
+      assert_raises(PinnedData::Invalid) { PinnedData.legacy_json("fixture:\n  true: a\n  yes: b\n") }
+      text = File.read(MANIFEST)
+      write(MANIFEST, text.sub('"caps":', '"caps":[],"caps":'))
+      assert_match(/duplicate JSON key/, audit.errors.join)
+      assert_raises(PinnedData::Invalid) { PinnedData.legacy_json("a: {b: 1, b: 2}\n") }
+      assert_raises(PinnedData::Invalid) { PinnedData.legacy_json("a: 1\n---\nb: 2\n") }
+    end
+  end
+
   def test_invalid_pin_type_source_and_shallow_proof
     fixture do |dir, repo|
       rev = git('rev-parse', 'HEAD')
-      manifest("inventory_tree: #{rev}")
+      manifest({ 'inventory_tree' => rev })
       assert_match(/must identify a tree/, audit.errors.join)
       wrong = git('rev-parse', "HEAD:#{CAP}")
-      manifest("inventory_tree: #{wrong}")
+      manifest({ 'inventory_tree' => wrong })
       assert_match(/not established at/, audit.errors.join)
-      manifest("ref: #{rev}\n    inventory_tree: #{wrong}")
+      manifest('ref' => rev, 'inventory_tree' => wrong)
       assert_match(/exactly one/, audit.errors.join)
       git('restore', MANIFEST)
       shallow = File.join(dir, 'shallow')
@@ -195,10 +228,10 @@ class CorpusCompositionsTest < Minitest::Test
       write("#{INV}/group/c.md", "Topic-only source\n")
       materialize
       transient = commit('Temporary source revision on the topic')
-      manifest("ref: #{transient}")
+      manifest({ 'ref' => transient })
       assert_match(/outside available trunk history/, audit.errors.join)
       tree = git('rev-parse', "#{transient}:#{INV}")
-      manifest("inventory_tree: #{tree}")
+      manifest({ 'inventory_tree' => tree })
       assert_empty audit.errors
       write("#{INV}/group/c.md", "Actual final source\n")
       commit('Integration would omit the intermediate source tree')

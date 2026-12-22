@@ -1,6 +1,6 @@
 # Capability inventory
 
-Start with the result the requester needs. Open the matching index, then check the candidate’s trigger, expected output and sibling `.meta.yaml` before selection.
+Start with the result the requester needs. Open the matching index, then check the candidate’s trigger, expected output and sibling `.meta.json` before selection.
 
 | Result sought | Source index |
 | --- | --- |

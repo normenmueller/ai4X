@@ -26,6 +26,17 @@ class ProjectMemoryTest < Minitest::Test
     git('rev-parse', 'HEAD')
   end
 
+  MANIFEST = '.ai4x/agent/example/cap.compose.json'
+
+  def select_capability(pin)
+    write(MANIFEST, JSON.generate('capabilities' => { 'a' => { 'source' => SOURCE, 'version' => '0.1.0' }.merge(pin) }))
+  end
+
+  def pins(source)
+    { 'contract_blob' => git('hash-object', source),
+      'metadata_blob' => git('hash-object', source.sub('.md', '.meta.json')) }
+  end
+
   def fixture
     scratch = File.expand_path('../../../.ai4x/local/verification', __dir__)
     FileUtils.mkdir_p(scratch)
@@ -33,14 +44,15 @@ class ProjectMemoryTest < Minitest::Test
       Dir.chdir(dir) do
         git('init', '-q', '-b', 'trunk')
         write(SOURCE, "# A\n")
-        write(SOURCE.sub('.md', '.meta.yaml'), "id: a\nversion: 0.1.0\nrequires: []\nconflicts: []\n")
+        write(SOURCE.sub('.md', '.meta.json'), JSON.generate(id: 'a', version: '0.1.0', requires: [], conflicts: []))
         rev = commit('Corpus source pair')
         write('.ai4x/.gitignore', "/local/\n/generated/\n")
         write('AGENTS.md', "[role](#{ROLE}#role)\n")
         write('.github/copilot-instructions.md', "[role](../#{ROLE}#role)\n")
         write(LOCAL, File.read(SOURCE))
-        write(LOCAL.sub('.md', '.meta.yaml'), File.read(SOURCE.sub('.md', '.meta.yaml')))
-        write(ROLE, "# Role\n\nSource at revision `#{rev}`.\n\n| [a](cap/a.md) | 0.1.0 | `#{SOURCE}` |\n")
+        write(LOCAL.sub('.md', '.meta.json'), File.read(SOURCE.sub('.md', '.meta.json')))
+        write(ROLE, "# Role\n\n[Capabilities](cap.compose.json)\n")
+        select_capability('revision' => rev)
         commit('Project adoption')
         yield
       end
@@ -58,16 +70,16 @@ class ProjectMemoryTest < Minitest::Test
       old = 'src/resources/corpus/capability/example/a.md'
       FileUtils.mkdir_p(File.dirname(old))
       git('mv', SOURCE, old)
-      git('mv', SOURCE.sub('.md', '.meta.yaml'), old.sub('.md', '.meta.yaml'))
+      git('mv', SOURCE.sub('.md', '.meta.json'), old.sub('.md', '.meta.json'))
       revision = commit('Record old source')
       git('mv', old, SOURCE)
-      git('mv', old.sub('.md', '.meta.yaml'), SOURCE.sub('.md', '.meta.yaml'))
+      git('mv', old.sub('.md', '.meta.json'), SOURCE.sub('.md', '.meta.json'))
       commit('Move inventory')
-      write(ROLE, "# Role\n\nSource at revision `#{revision}`.\n\n| [a](cap/a.md) | 0.1.0 | `#{old}` |\n")
+      select_capability('source' => old, 'revision' => revision)
       result = audit
       assert_empty result.errors
       assert_empty result.unverified
-      write(ROLE, File.read(ROLE).sub(old, SOURCE))
+      select_capability('revision' => revision)
       assert_match(/source pair differs/, audit.errors.join)
     end
   end
@@ -84,23 +96,22 @@ class ProjectMemoryTest < Minitest::Test
 
   def test_metadata_and_private_boundaries
     fixture do
-      path = LOCAL.sub('.md', '.meta.yaml')
-      original = File.read(path)
-      write(path, original.sub(/^id: .*\n/, ''))
+      path = LOCAL.sub('.md', '.meta.json')
+      original = JSON.parse(File.read(path))
+      write(path, JSON.generate(original.reject { |k, _| k == 'id' }))
       assert_match(/expected id a/, audit.errors.join)
-      write(path, original.sub(/^version: .*\n/, ''))
+      write(path, JSON.generate(original.reject { |k, _| k == 'version' }))
       assert_match(/expected version string/, audit.errors.join)
-      write(path, original.sub('conflicts: []', 'conflicts: invalid'))
+      write(path, JSON.generate(original.merge('conflicts' => 'invalid')))
       assert_match(/invalid conflicts/, audit.errors.join)
-      write(path, original)
-      write(path, File.read(path).sub('requires: []', 'requires: [missing]'))
+      write(path, JSON.generate(original.merge('requires' => %w[missing])))
       assert_match(/missing role prerequisite missing/, audit.errors.join)
-      write(path, File.read(path).sub('conflicts: []', 'conflicts: [a]'))
+      write(path, JSON.generate(original.merge('conflicts' => %w[a])))
       assert_match(/selected conflicting capability a/, audit.errors.join)
-      write(path, File.read(path).sub('version: 0.1.0', 'version: 0.2.0'))
+      write(path, JSON.generate(original.merge('version' => '0.2.0')))
       assert_match(/version mismatch/, audit.errors.join)
-      write(path, File.read(path) + "id: a\n")
-      assert_match(/duplicate metadata key/, audit.errors.join)
+      write(path, '{"id":"a","id":"a"}')
+      assert_match(/duplicate JSON key/, audit.errors.join)
       File.unlink(path)
       assert_match(/missing paired metadata/, audit.errors.join)
       write('.ai4x/local/secret', 'ignored')
@@ -108,6 +119,20 @@ class ProjectMemoryTest < Minitest::Test
       assert_match(/local\/ contains tracked material/, audit.errors.join)
       write('.ai4x/.gitignore', "/local/\n")
       assert_match(/generated\/ must be ignored/, audit.errors.join)
+    end
+  end
+
+  def test_roles_link_to_each_selection_and_preserve_json_bytes
+    fixture do
+      write(ROLE, "# Role\n")
+      assert_match(/missing capability selection link/, audit.errors.join)
+      git('restore', ROLE)
+      metadata = LOCAL.sub('.md', '.meta.json')
+      write(metadata, File.read(metadata) + "\n")
+      assert_match(/source pair differs/, audit.errors.join)
+      git('restore', metadata)
+      File.unlink(MANIFEST)
+      assert_match(/missing tracked selection/, audit.errors.join)
     end
   end
 
@@ -128,8 +153,7 @@ class ProjectMemoryTest < Minitest::Test
 
   def test_blob_adoption_survives_upstream_change
     fixture do
-      pins = [SOURCE, SOURCE.sub('.md', '.meta.yaml')].map { |path| git('hash-object', path) }
-      write(ROLE, "# Role\n\n| [a](cap/a.md) | 0.1.0 | `#{SOURCE}` | `#{pins[0]}` | `#{pins[1]}` |\n")
+      select_capability(pins(SOURCE))
       assert_empty audit.errors
       commit('Adopt blob pair')
       write(SOURCE, "# New upstream version\n")
@@ -137,12 +161,12 @@ class ProjectMemoryTest < Minitest::Test
       assert_empty audit.errors
       wrong_source = SOURCE.sub('/example/', '/unrelated/')
       write(wrong_source, "# Unrelated content\n")
-      write(wrong_source.sub('.md', '.meta.yaml'), File.read(SOURCE.sub('.md', '.meta.yaml')))
+      write(wrong_source.sub('.md', '.meta.json'), File.read(SOURCE.sub('.md', '.meta.json')))
       commit('Different source at a second path')
-      declaration = File.read(ROLE)
-      write(ROLE, declaration.sub(SOURCE, wrong_source))
+      declaration = File.read(MANIFEST)
+      write(MANIFEST, declaration.sub(SOURCE, wrong_source))
       assert_match(/pinned pair unavailable at historical source/, audit.errors.join)
-      write(ROLE, declaration)
+      write(MANIFEST, declaration)
       write(LOCAL, 'corrupt')
       assert_match(/pinned blobs differ/, audit.errors.join)
     end
@@ -152,32 +176,65 @@ class ProjectMemoryTest < Minitest::Test
     fixture do
       revision = git('rev-parse', 'HEAD')
       earlier = git('rev-parse', 'HEAD^')
-      pins = [LOCAL, LOCAL.sub('.md', '.meta.yaml')].map { |path| git('hash-object', path) }
       write(SOURCE, "# Later corpus contract\n")
-      text = "# Role\n\n## Retained capabilities\n\nRetained from project revision `#{revision}`.\n\n| [a](cap/a.md) | 0.1.0 | `#{SOURCE}` | `#{pins[0]}` | `#{pins[1]}` |\n"
-      write(ROLE, text)
+      select_capability(pins(LOCAL).merge('retained_revision' => revision))
+      text = File.read(MANIFEST)
       assert_empty audit.errors
-      write(ROLE, text.sub(revision, earlier))
+      write(MANIFEST, text.sub(pins(LOCAL).fetch('metadata_blob'), '0' * 40))
       assert_match(/source pair differs/, audit.errors.join)
-      write(ROLE, text)
+      write(MANIFEST, text.sub(revision, earlier))
+      assert_match(/source pair differs/, audit.errors.join)
+      write(MANIFEST, text)
       File.unlink(SOURCE)
       assert_match(/missing mapped Corpus pair/, audit.errors.join)
     end
   end
 
   def declare_graph(edges)
-    rows = []
+    rows = {}
     edges.each do |id, requires|
       src = SOURCE.sub('/a.md', "/#{id}.md")
       cap = LOCAL.sub('/a.md', "/#{id}.md")
       [src, cap].each do |path|
         write(path, "# #{id}\n")
-        write(path.sub('.md', '.meta.yaml'), "id: #{id}\nversion: 0.1.0\nrequires: [#{requires.join(', ')}]\nconflicts: []\n")
+        write(path.sub('.md', '.meta.json'), JSON.generate(id: id, version: '0.1.0', requires: requires, conflicts: []))
       end
-      rows << "| [#{id}](cap/#{id}.md) | 0.1.0 | `#{src}` |"
+      rows[id] = { 'version' => '0.1.0', 'source' => src }
     end
     rev = commit('Update Corpus graph')
-    write(ROLE, "# Role\nSource at revision `#{rev}`.\n" + rows.join("\n") + "\n")
+    rows.each_value { |row| row['revision'] = rev }
+    write(MANIFEST, JSON.generate('capabilities' => rows))
+  end
+
+  def test_legacy_blob_and_commit_pins_survive_metadata_conversion
+    fixture do
+      old = SOURCE.sub('.md', '.meta.yaml')
+      write(old, "id: a\nversion: 0.1.0\nrequires: []\nconflicts: []\n")
+      File.unlink(SOURCE.sub('.md', '.meta.json'))
+      revision = commit('Historical source with YAML metadata')
+      select_capability('revision' => revision)
+      assert_empty audit.errors
+      blob_pin = { 'contract_blob' => git('hash-object', SOURCE), 'metadata_blob' => git('hash-object', old) }
+      select_capability(blob_pin)
+      assert_empty audit.errors
+      local = LOCAL.sub('.md', '.meta.json')
+      write(local, JSON.generate(JSON.parse(File.read(local)).merge('changed' => true)))
+      assert_match(/pinned blobs differ/, audit.errors.join)
+    end
+  end
+
+  def test_selection_rejects_unknown_pins_duplicate_ids_and_unsafe_paths
+    fixture do
+      original = File.read(MANIFEST)
+      write(MANIFEST, original.sub('"a":', '"a":{},"a":'))
+      assert_match(/duplicate JSON key/, audit.errors.join)
+      write(MANIFEST, original.sub(SOURCE, 'src/res/corpus/cognition/capability/../a.md'))
+      assert_match(/invalid capability provenance/, audit.errors.join)
+      select_capability('revision' => 'HEAD')
+      assert_match(/invalid capability provenance/, audit.errors.join)
+      select_capability(pins(SOURCE).merge('revision' => git('rev-parse', 'HEAD')))
+      assert_match(/invalid capability provenance/, audit.errors.join)
+    end
   end
 
   def test_diamond_and_prerequisite_cycles
@@ -194,16 +251,14 @@ class ProjectMemoryTest < Minitest::Test
 
   def test_topic_only_provenance_and_absent_trunk
     fixture do
-      original = File.read(ROLE)
+      original = File.read(MANIFEST)
       git('switch', '-qc', 'intermediate')
       write(SOURCE, "# Topic-only contract\n")
       write(LOCAL, File.read(SOURCE))
       topic_commit = commit('Intermediate source')
-      write(ROLE, original.gsub(/[0-9a-f]{40}/, topic_commit))
+      write(MANIFEST, original.gsub(/[0-9a-f]{40}/, topic_commit))
       assert_match(/outside available trunk history/, audit.errors.join)
-      pins = [SOURCE, SOURCE.sub('.md', '.meta.yaml')].map { |path| git('hash-object', path) }
-      declaration = "# Role\n| [a](cap/a.md) | 0.1.0 | `#{SOURCE}` | `#{pins[0]}` | `#{pins[1]}` |\n"
-      write(ROLE, declaration)
+      select_capability(pins(SOURCE))
       assert_empty audit.errors
       write(SOURCE, "# Actual final source\n")
       assert_match(/pinned pair unavailable/, audit.errors.join)

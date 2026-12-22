@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "ai4x-work-continuity-v1"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+$"
+    },
+    "project_owner": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9-]+$"
+    },
+    "project_number": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "branch": {
+      "type": "string",
+      "minLength": 1,
+      "description": "A branch accepted by git check-ref-format --branch, without name expansion."
+    },
+    "issue": {
+      "type": "string",
+      "pattern": "^(none|signal:cold-start|#[1-9][0-9]*)$"
+    }
+  },
+  "required": [
+    "schema",
+    "repository",
+    "project_owner",
+    "project_number",
+    "branch",
+    "issue"
+  ],
+  "additionalProperties": false,
+  "if": {
+    "properties": {
+      "issue": {
+        "const": "signal:cold-start"
+      }
+    }
+  },
+  "then": {
+    "properties": {
+      "branch": {
+        "const": "trunk"
+      }
+    }
+  }
+}

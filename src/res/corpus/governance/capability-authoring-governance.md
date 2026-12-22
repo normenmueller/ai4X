@@ -52,16 +52,20 @@ It does not define curatable runtime behavior bundles; those belong in the capab
 Capability text and metadata serve different consumers and must not duplicate information.
 
 - Capability text (`.md`) is the canonical source for the cognitive contract: Purpose, Trigger, Rules, Fallback, Minimal Output Contract. It serves semantic disambiguation by LLM-based agents.
-- Capability metadata (`.meta.yaml`) is the canonical source for machine-checkable signals: source identity, relationships, disambiguation constraints, and provenance. It serves deterministic pre-filtering by tooling.
+- Capability metadata (`.meta.json`) is the canonical source for machine-checkable signals: source identity, relationships, disambiguation constraints, and provenance. It serves deterministic pre-filtering by tooling.
 - No field may exist in both text and metadata. If information appears in both, one must be designated canonical and the other removed.
 - A generated selection index may combine text and metadata into a unified surface for agent consumption, but the generation is a derived artifact, not a source of truth.
+
+## Information that must survive parsing
+
+Put applicability conditions and recovery guidance in the capability text. Explain role-specific selection in the profile. Record a restriction on the scope of citations in `source_scope` beside `sources`. Keep prerequisites and exclusions in structured fields. Never rely on a comment to communicate a condition, exception, evidence boundary or permission. Verify that a reader using the parsed record and its linked instructions can recover the same meaning without comments.
 
 ## Metadata Contract
 
 Use the following pair for a capability source:
 
 - `<capability>.md`
-- `<capability>.meta.yaml`
+- `<capability>.meta.json`
 
 When assessing a source, check the descriptive fields below. For a release candidate, validate against the schema selected for that release. An unselected schema is an open release decision. Preserve source pairs during assessment and record missing evidence separately.
 
@@ -70,6 +74,7 @@ When assessing a source, check the descriptive fields below. For a release candi
 - `do_not_use_when`
 - `distinguish_from`
 - `sources`
+- `source_scope` when references support only a particular use of the capability
 
 Lifecycle evidence covers status, domain scope, approver and approval time. The adopted release schema determines where these facts live, for example in a manifest with revision-bound evidence or in metadata fields named `status`, `scope`, `approved_by` and `approved_at`. An absent field on an unreleased source does not establish a defect or an approval. Never infer or fabricate an approval.
 
@@ -144,7 +149,7 @@ Use the [capability sweep](capability-sweep.md) for portfolio-wide review.
 - **Patch**: Metadata-only changes, wording clarification without semantic shift, typo fixes.
 
 When a version bump is required:
-- Update `version` in `.meta.yaml`.
+- Update `version` in `.meta.json`.
 - Refresh approver and approval-time evidence for minor and major changes in the location specified by the adopted release schema.
 - Major changes require product-owner approval before commit.
 

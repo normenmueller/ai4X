@@ -1,0 +1,34 @@
+{
+  "capabilities": {
+    "decision-structuring-discipline": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/strategy/delivery/decision-structuring-discipline.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "interaction-contract": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/strategy/workflow/interaction-contract.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "clarification-before-guessing": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/collaboration/clarification/clarification-before-guessing.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "decision-gates": {
+      "version": "1.0.0",
+      "source": "src/resources/corpus/capability/strategy/decision/decision-gates.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "critical-peer-discipline": {
+      "version": "0.3.0",
+      "source": "src/resources/corpus/capability/collaboration/review/critical-peer-discipline.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    }
+  }
+}

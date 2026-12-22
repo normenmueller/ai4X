@@ -1,0 +1,35 @@
+{
+  "primary": "principal-adviser",
+  "roles": {
+    "principal-adviser": "agent/principal-adviser/ROLE.md",
+    "ai-strategy": "agent/ai-strategy/ROLE.md",
+    "architecture": "agent/architecture/ROLE.md",
+    "capability-governance": "agent/capability-governance/ROLE.md",
+    "critical-reviewer": "agent/critical-reviewer/ROLE.md",
+    "implementation": "agent/implementation/ROLE.md",
+    "requirements": "agent/requirements/ROLE.md",
+    "testing": "agent/testing/ROLE.md"
+  },
+  "assignments": {
+    "AI suitability, model and tool limits, fallback": "ai-strategy",
+    "Domain boundaries, architecture decisions": "architecture",
+    "Capability admission proposals, portfolio health and lifecycle": "capability-governance",
+    "Independent challenge of a proposal or revision": "critical-reviewer",
+    "Implementation against accepted criteria": "implementation",
+    "Epic and Story refinement, testable requirements": "requirements",
+    "Behavior-first verification, regression coverage": "testing"
+  },
+  "default": "primary agent",
+  "coauthor": [
+    "missing capability",
+    "required by contract",
+    "material risk"
+  ],
+  "independent_review": [
+    "issue implementation",
+    "protected change",
+    "agent-facing review trigger"
+  ],
+  "review_independence": true,
+  "remote_mutation_executor": "primary agent"
+}

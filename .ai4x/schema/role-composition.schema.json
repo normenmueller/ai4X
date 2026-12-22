@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project role capability selection and source evidence",
+  "type": "object",
+  "required": [
+    "capabilities"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "capabilities": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/selection"
+      }
+    }
+  },
+  "$defs": {
+    "oid": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "source"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string",
+          "pattern": "^src/(res/corpus/cognition/capability|resources/corpus/capabilit(y|ies))/([a-zA-Z0-9_-]+/)*[a-z0-9-]+\\.md$"
+        },
+        "revision": {
+          "$ref": "#/$defs/oid"
+        },
+        "contract_blob": {
+          "$ref": "#/$defs/oid"
+        },
+        "metadata_blob": {
+          "$ref": "#/$defs/oid"
+        },
+        "retained_revision": {
+          "$ref": "#/$defs/oid"
+        }
+      },
+      "if": {
+        "required": [
+          "revision"
+        ]
+      },
+      "then": {
+        "maxProperties": 3
+      },
+      "else": {
+        "required": [
+          "contract_blob",
+          "metadata_blob"
+        ]
+      }
+    }
+  }
+}

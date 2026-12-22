@@ -18,4 +18,4 @@ The decision owner retains final authority. Act on the chosen option only within
 | Testing whether two claims can hold under the same conditions | [Contradiction detection](cap/contradiction-detection.md) |
 | Challenging a proposal and recommending a better-supported course | [Critical peer discipline](cap/critical-peer-discipline.md) |
 
-The [composition](cap/cap.compose.yaml) pins the local contracts and metadata to their corpus revision. Load a contract when its trigger applies and consult its declared prerequisites. If a required file is unavailable, identify the missing path, keep the affected conclusion provisional and use the pinned source for restoration.
+The [composition](cap/cap.compose.json) pins the local contracts and metadata to their corpus revision. Load a contract when its trigger applies and consult its declared prerequisites. If a required file is unavailable, identify the missing path, keep the affected conclusion provisional and use the pinned source for restoration.

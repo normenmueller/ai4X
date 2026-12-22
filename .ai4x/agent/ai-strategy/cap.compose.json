@@ -1,0 +1,55 @@
+{
+  "capabilities": {
+    "ai-use-case-framing": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/ai/consulting/ai-use-case-framing.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "interaction-contract": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/strategy/workflow/interaction-contract.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "model-selection-and-boundary-fit": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/ai/architecture/solution/model-selection-and-boundary-fit.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "strategic-fit": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/strategy/evaluation/strategic-fit.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "strategy-diagnosis": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capabilities/strategy/analysis/strategy-diagnosis.md",
+      "revision": "ede74ba17d55b91bd094be066b4abec304691ee5"
+    },
+    "clarification-before-guessing": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/collaboration/clarification/clarification-before-guessing.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "decision-gates": {
+      "version": "1.0.0",
+      "source": "src/resources/corpus/capability/strategy/decision/decision-gates.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "portfolio-prioritization": {
+      "version": "1.1.0",
+      "source": "src/resources/corpus/capability/strategy/portfolio/portfolio-prioritization.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "kpi-system": {
+      "version": "0.3.1",
+      "source": "src/res/corpus/cognition/capability/strategy/goal/kpi-system.md",
+      "contract_blob": "993e9900264e8d791a71d21959b72a2326db0d1c",
+      "metadata_blob": "900386810f7651dc35458fc25c171fff2c53ccdf"
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "capabilities": {
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "fact-interpretation-separation": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/fact-interpretation-separation.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "statement-extraction-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "haskell-contract-verification": {
+      "version": "0.1.1",
+      "source": "src/resources/corpus/capability/engineering/haskell/haskell-contract-verification.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "contradiction-detection": {
+      "version": "0.3.0",
+      "source": "src/res/corpus/cognition/capability/analysis/requirement/contradiction-detection.md",
+      "contract_blob": "867cdf146ef44f27f567990680f4d53e0a2464c2",
+      "metadata_blob": "4f430d8eacba4a0ad4c6273595071739d8538333"
+    },
+    "critical-peer-discipline": {
+      "version": "0.2.0",
+      "source": "src/res/corpus/cognition/capability/collaboration/review/critical-peer-discipline.md",
+      "contract_blob": "3be5fd4bc744ca3c6701219351ceab42d1049815",
+      "metadata_blob": "cab23bb3c2898d9dc2c01bc2f9e8cdfc28f61edb",
+      "retained_revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    }
+  }
+}

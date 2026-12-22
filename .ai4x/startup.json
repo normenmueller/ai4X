@@ -1,0 +1,10 @@
+{
+  "architecture": "context/architecture.md",
+  "hybrid data and migration": "context/hybrid-project-memory.md",
+  "domain terms": "context/domain-language.md",
+  "continuation greeting": "operation/session-continuity.md",
+  "work authority": "governance/work-authority.md",
+  "CLI preview for PO testing": "governance/work-authority.md#hand-off-a-cli-preview-for-po-testing",
+  "functional architecture and typed product boundary": "context/need-to-capability.md",
+  "curation algebra": "context/curation.md"
+}

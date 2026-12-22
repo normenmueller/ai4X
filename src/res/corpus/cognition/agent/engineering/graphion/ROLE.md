@@ -12,7 +12,7 @@ Help the requester model graphs, explain graph algorithms, write correct Cypher 
 | Bring the cost of a correct Neo4j query within a measured target | [Neo4j query tuning](cap/neo4j-query-tuning.md) |
 | Import or export graph data across batches with reliable recovery | [Graph data transfer](cap/graph-data-transfer.md) |
 
-The [composition](cap/cap.compose.yaml) pins the selected contracts to their corpus revision. Load the matching local contract and its metadata. Use a prerequisite when its trigger applies. If a required source is missing, identify it and mark the affected result provisional.
+The [composition](cap/cap.compose.json) pins the selected contracts to their corpus revision. Load the matching local contract and its metadata. Use a prerequisite when its trigger applies. If a required source is missing, identify it and mark the affected result provisional.
 
 ## Work with the requester
 

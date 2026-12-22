@@ -1,0 +1,39 @@
+{
+  "capabilities": {
+    "abstraction-boundary-discipline": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/engineering/design/abstraction-boundary-discipline.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "domain-modeling-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/engineering/design/domain-modeling-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "functional-error-modeling": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/engineering/design/functional-error-modeling.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "interface-contract-first": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/engineering/design/interface-contract-first.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "haskell-type-design": {
+      "version": "0.1.1",
+      "source": "src/resources/corpus/capability/engineering/haskell/haskell-type-design.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "haskell-implementation": {
+      "version": "0.1.1",
+      "source": "src/resources/corpus/capability/engineering/haskell/haskell-implementation.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    }
+  }
+}
