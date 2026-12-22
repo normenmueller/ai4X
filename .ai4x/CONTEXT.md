@@ -3,6 +3,7 @@
 Start with [BEHAVIOR.md](BEHAVIOR.md). Then load only what the task needs:
 
 - [context/architecture.md](context/architecture.md) for structure, authority boundaries, recording architecture decisions, [Haskell client and library boundaries](context/architecture.md#haskell-client-and-library-boundaries), host facades and repository tooling;
+- [Hybrid Project Memory and Corpus](context/architecture.md#hybrid-project-memory-and-corpus) for format selection, JSON migration and evidence checks.
 - [context/domain-language.md](context/domain-language.md) for core terminology;
 - [operation/session-continuity.md](operation/session-continuity.md) when a
   fresh session begins with only a continuation greeting, including discovery
