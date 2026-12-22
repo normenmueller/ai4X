@@ -219,6 +219,7 @@ git_common_directory() {
 }
 
 active_route=
+active_target=
 active_issue=
 active_branch=
 
@@ -276,6 +277,18 @@ if test "$validated_issue_field" != signal:cold-start && test -e "$active_file";
     fail 'ACTIVE target binding does not apply on its branch'
   active_issue=$validated_state_issue
   active_route=$active_worktree
+fi
+
+# Machine interface for --resume. Never parse the human-readable reports.
+if test "$entry_check" = yes && test "${3:-}" = --route; then
+  if test -z "$active_route" && test "$observed_branch" != "$state_branch"; then
+    fail "dormant binding for $state_branch on $observed_branch"
+  fi
+  if test "$observed_branch" = trunk; then
+    test "$observed_clean" = clean || fail 'dirty trunk cannot be used for re-entry'
+  fi
+  printf '%s\0%s\0%s' "${active_target:-$repository}" "$validated_state_branch" "$validated_issue_field"
+  exit 0
 fi
 
 if test -n "$active_route"; then

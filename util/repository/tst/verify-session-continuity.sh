@@ -418,6 +418,143 @@ write_active_pointer "$absolute_target_state" '.ai4x/local/worktrees/188' \
   "$fixture_branch"
 expect_failure absolute-target-state "$verifier" "$absolute_target_state" trunk clean
 
+# Record actual provider calls outside the checkout. No test can reach GitHub.
+mkdir "$scratch_root/bin"
+cat > "$scratch_root/bin/gh-gertrud" <<'MOCK'
+#!/bin/sh
+set -eu
+test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${GH_HOST:-}"
+printf '%s %s\n' "$1" "$2" >> "$CALLS"
+case "$1 $2" in
+  'issue list')
+    test "$*" = "issue list --repo normenmueller/ai4X --state open --label signal:cold-start --limit 2 --json number"
+    printf '%s\n' "$SIGNALS"
+    test "$MODE" != failed ;;
+  'api graphql')
+    case "$4" in *mutation*) exit 2 ;; query=*query*) ;; *) exit 2 ;; esac
+    test "$6" = owner=normenmueller
+    test "$8" = repo=ai4X
+    test "${10}" = "number=$EXPECTED"
+    printf '%s\n' "$RESPONSE" ;;
+  *) exit 2 ;;
+esac
+MOCK
+chmod +x "$scratch_root/bin/gh-gertrud"
+
+# Exercise the real entry command against clean, dirty and referred worktrees.
+python3 -B - "$repository" "$scratch_root" "$fixture_branch" <<'PY'
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+repo, tmp = map(Path, sys.argv[1:3])
+branch = sys.argv[3]
+root = tmp / "trunk-entry"
+calls = tmp / "calls"
+reader = repo / "util/repository/session-binding.py"
+env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
+           GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
+
+
+def check(directory, expected_calls, error=None, *, number=17, signals=None, mode="normal"):
+    calls.write_text("")
+    board = {"number": 4 if mode == "wrong board" else 3, "owner": {"login": "normenmueller"}}
+    if mode == "wrong owner":
+        board["owner"]["login"] = "other"
+    item = {"project": board, "status": {"name": " " if mode == "blank" else "In progress"}}
+    issue = {"number": number, "state": "CLOSED" if mode == "closed" else "OPEN",
+             "title": "Sample", "url": "https://example.invalid", "body": "Checkpoint",
+             "comments": {"nodes": [], "pageInfo": {"hasPreviousPage": True}}, "labels": {"nodes": [] if mode == "lost" else [{"name": "signal:cold-start"}]},
+             "projectItems": {"nodes": [item]}}
+    if mode == "duplicate":
+        issue["projectItems"]["nodes"].append(item)
+    response = {"data": {"viewer": {"login": "other" if mode == "actor" else "gertrud-ai4x"},
+                         "repository": {"nameWithOwner": "normenmueller/ai4X", "issue": issue}}}
+    run = subprocess.run([sys.executable, "-B", reader, "--resume"], cwd=directory, text=True,
+                         capture_output=True, env=dict(env, MODE=mode, RESPONSE=json.dumps(response),
+                         EXPECTED=str(number), SIGNALS=json.dumps(signals if signals is not None else [{"number": number}])))
+    assert calls.read_text().splitlines() == expected_calls, (calls.read_text(), run.stderr)
+    if error:
+        assert run.returncode and error in run.stderr and not run.stdout, (error, run.stderr, run.stdout)
+    else:
+        assert run.returncode == 0, run.stderr
+        data = json.loads(run.stdout)
+        assert data["read_only"] and data["profile"].startswith("# Principal adviser")
+        if expected_calls:
+            assert data["issue"]["older_comments_omitted"]
+            assert data["issue"]["number"] == number and data["issue"]["status"] == "In progress"
+        else:
+            assert "check the links" in data["return_context"]
+        return data
+
+
+trace = tmp / "git.trace"
+env["GIT_TRACE2_EVENT"] = str(trace)
+check(root, [], "feature/not-trunk differs from committed branch trunk")
+commands = [line["argv"][3:] for line in map(json.loads, trace.read_text().splitlines()) if line["event"] == "start"]
+assert commands == [["branch", "--show-current"], ["show", "HEAD:.ai4x/binding/work-continuity.json"]], commands
+del env["GIT_TRACE2_EVENT"]
+subprocess.run(["git", "switch", "-q", "trunk"], cwd=root, check=True)
+(root / "dirty").touch()
+check(root, [], "dirty trunk")
+(root / "dirty").unlink()
+listed = ["issue list"]
+lookup = listed + ["api graphql"]
+check(root, lookup)
+check(root, listed, "lookup failed", mode="failed")
+for mode, error in [("closed", "closed"), ("lost", "lost the signal"),
+                    ("wrong board", "unique status"), ("wrong owner", "unique status"),
+                    ("duplicate", "unique status"), ("blank", "unique status"), ("actor", "identity")]:
+    check(root, lookup, error, mode=mode)
+for matches in ([], [{"number": 17}, {"number": 18}]):
+    check(root, listed, "expected exactly one", signals=matches)
+
+other = tmp / "resume-topic"
+subprocess.run(["git", "clone", "-q", str(root), other], check=True)
+
+
+def commit(route, *extra, directory=other, topic=branch):
+    binding = directory / ".ai4x/binding/work-continuity.json"
+    data = json.loads(binding.read_bytes())
+    data.update(branch=topic, issue=route)
+    binding.write_text(json.dumps(data))
+    subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@fixture.invalid",
+                    "commit", "-qam", "test", "--allow-empty", *extra], cwd=directory, check=True)
+
+
+commit("#188")
+check(other, [], "dormant")
+subprocess.run(["git", "switch", "-qc", branch], cwd=other, check=True)
+check(other, ["api graphql"], number=188, mode="lost")
+commit("none")
+check(other, [], "missing or ambiguous")
+commit("none", "-m", "AI4X-Return: Verified the sample. Next check the links.")
+check(other, [])
+referred = other / ".ai4x/local/referred"
+subprocess.run(["git", "worktree", "add", "-q", "-b", "topic/referred", str(referred)], cwd=other, check=True)
+commit("none", "-m", "AI4X-Return: Verified the sample. Next check the links.",
+       directory=referred, topic="topic/referred")
+(other / ".ai4x/local/ACTIVE.md").write_text(
+    "# ai4X Active Worktree Pointer\nSchema: ai4x-active-worktree-pointer-v1\n"
+    "Worktree: .ai4x/local/referred\nExpected Branch: topic/referred\n")
+assert check(other, [])["branch"] == "topic/referred"
+legacy = tmp / "safe-active"
+target = legacy / ".ai4x/local/worktrees/188"
+subprocess.run(["git", "restore", ".ai4x/agents/principal-adviser/ROLE.md"], cwd=target, check=True)
+state = target / ".ai4x/STATE.md"
+state.write_text(state.read_text().replace("Owning Issue: #188", "Owning Issue: none"))
+subprocess.run(["git", "commit", "-qam", "Empty historical context"], cwd=target, check=True)
+check(legacy, [], "missing historical return context")
+state.write_text(state.read_text().replace("## Return context", "## Return context\nNext check the links."))
+subprocess.run(["git", "commit", "-qam", "Historical return"], cwd=target, check=True)
+assert check(legacy, [])["return_context"] == "Next check the links."
+
+(other / ".ai4x/agent/principal-adviser/ROLE.md").unlink()
+check(other, [], "unavailable profile")
+PY
+
 # Lookups are synthetic and never access a provider.
 python3 -B - "$repository" <<'PY'
 import json
