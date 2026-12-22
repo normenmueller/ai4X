@@ -65,6 +65,21 @@ class CorpusCompositionsTest < Minitest::Test
     result
   end
 
+  def test_curator_can_discover_the_inventory_and_profiles_in_the_checkout
+    Dir.chdir(File.expand_path('../../..', __dir__)) do
+      agents = 'src/res/corpus/cognition/agent'
+      instructions = File.read("#{agents}/curation/mechthild/ROLE.md")
+      assert_includes instructions, "`#{INV}/README.md`"
+      assert File.file?("#{INV}/README.md")
+      assert_includes instructions, "`#{agents}/<domain>/<name>/ROLE.md`"
+      profiles = Dir.glob("#{agents}/*/*/ROLE.md")
+      refute_empty profiles
+      profiles.each do |role|
+        assert File.file?(File.join(File.dirname(role), 'cap/cap.compose.yaml')), role
+      end
+    end
+  end
+
   def test_squash_and_subsequent_upstream_change_in_a_fresh_clone
     fixture do |dir, repo|
       git('switch', '-qc', 'change')
