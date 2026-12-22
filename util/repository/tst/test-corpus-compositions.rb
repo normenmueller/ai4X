@@ -5,8 +5,9 @@ require 'tmpdir'
 require_relative '../verify-corpus-compositions'
 
 class CorpusCompositionsTest < Minitest::Test
-  INV = CorpusCompositions::INVENTORY
-  CAP = 'src/resources/corpus/agent/example/agent/cap'
+  INV = 'src/res/corpus/cognition/capability'
+  PREVIOUS = 'src/resources/corpus/capability'
+  CAP = 'src/res/corpus/cognition/agent/example/agent/cap'
   MANIFEST = "#{CAP}/cap.compose.yaml"
 
   def git(*args)
@@ -26,15 +27,15 @@ class CorpusCompositionsTest < Minitest::Test
     git('rev-parse', 'HEAD')
   end
 
-  def manifest(pin)
-    write(MANIFEST, "version: 0.1.0\nsources:\n  - kind: import\n    key: ai4x-corpus\n    inv: #{INV}\n    #{pin}\n    caps: [a]\n")
+  def manifest(pin, path = INV)
+    write(MANIFEST, "version: 0.1.0\nsources:\n  - kind: import\n    key: ai4x-corpus\n    inv: #{path}\n    #{pin}\n    caps: [a]\n")
   end
 
-  def materialize
-    Dir.glob("#{INV}/*/*").each { |p| FileUtils.cp(p, CAP) }
+  def materialize(path = INV)
+    Dir.glob("#{path}/*/*").each { |p| FileUtils.cp(p, CAP) }
   end
 
-  def fixture
+  def fixture(path = INV)
     scratch = File.expand_path('../../../.ai4x/local/verification', __dir__)
     FileUtils.mkdir_p(scratch)
     Dir.mktmpdir('compositions.', scratch) do |dir|
@@ -45,13 +46,13 @@ class CorpusCompositionsTest < Minitest::Test
         git('config', 'user.name', 'Fixture')
         git('config', 'user.email', 'fixture@example.invalid')
         { 'a' => %w[b], 'b' => %w[c], 'c' => [] }.each do |id, deps|
-          write("#{INV}/group/#{id}.md", "# #{id}\n")
-          write("#{INV}/group/#{id}.meta.yaml", "id: #{id}\nversion: 0.1.0\nrequires: [#{deps.join(', ')}]\n")
+          write("#{path}/group/#{id}.md", "# #{id}\n")
+          write("#{path}/group/#{id}.meta.yaml", "id: #{id}\nversion: 0.1.0\nrequires: [#{deps.join(', ')}]\n")
         end
         rev = commit('Publish source inventory')
         write(File.join(File.dirname(CAP), 'ROLE.md'), '# Fixture')
-        manifest("ref: #{rev}")
-        materialize
+        manifest("ref: #{rev}", path)
+        materialize(path)
         commit('Adopt the original selection')
         yield dir, repo
       end
@@ -90,6 +91,37 @@ class CorpusCompositionsTest < Minitest::Test
         assert_empty result.errors
         assert_empty result.unverified
       end
+    end
+  end
+
+  def test_imports_require_the_inventory_path_at_the_pinned_revision
+    fixture(PREVIOUS) do
+      revision = git('rev-parse', 'HEAD')
+      tree = git('rev-parse', "#{revision}:#{PREVIOUS}")
+      FileUtils.mkdir_p(File.dirname(INV))
+      git('mv', PREVIOUS, INV)
+      write("#{INV}/group/c.md", "New inventory content\n")
+      current = commit('Move and evolve the inventory')
+
+      ["ref: #{revision}", "inventory_tree: #{tree}"].each do |pin|
+        manifest(pin, PREVIOUS)
+        result = audit
+        assert_empty result.errors
+        assert_empty result.unverified
+        # A valid import must not satisfy a second import with the wrong path from cache.
+        entry = File.read(MANIFEST).split("sources:\n").last
+        File.open(MANIFEST, 'a') { |f| f.write(entry.sub(PREVIOUS, INV)) }
+        refute_empty audit.errors
+      end
+
+      materialize
+      current_tree = git('rev-parse', "#{current}:#{INV}")
+      manifest("inventory_tree: #{current_tree}", PREVIOUS)
+      assert_match(/not established at/, audit.errors.join)
+      manifest("ref: #{current}", PREVIOUS)
+      refute_empty audit.errors
+      manifest("ref: #{current}", 'unrelated/path')
+      assert_match(/expected ai4x-corpus inventory import/, audit.errors.join)
     end
   end
 

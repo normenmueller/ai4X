@@ -311,20 +311,20 @@ while IFS= read -r future_file; do
   relative_future=${future_file#"$repository_root"/}
   # The reboot preserves the historical corpus before formal release admission.
   case "$relative_future" in
-    src/resources/corpus/agent/architecture/adelheid/* | src/resources/corpus/agent/architecture/alfhilde/* | src/resources/corpus/agent/architecture/brunhilde/* | src/resources/corpus/agent/architecture/dagmar/* | src/resources/corpus/agent/architecture/gerlinde/* | src/resources/corpus/agent/architecture/hildegard/* | src/resources/corpus/agent/architecture/tilda/* | src/resources/corpus/agent/curation/mechthild/* | src/resources/corpus/agent/engineering/accessible-interaction-designer/* | src/resources/corpus/agent/engineering/graphion/* | src/resources/corpus/agent/learning/lamby/* | src/resources/corpus/agent/learning/citty/* | src/resources/corpus/agent/advisory/gertrud/* | src/resources/corpus/agent/information/evidence-steward/* | src/resources/corpus/agent/information/librarian/* | src/resources/corpus/agent/strategy/portfolio-benefits-analyst/* | src/resources/corpus/agent/strategy/sigrid/*)
-      profile_file=${relative_future#src/resources/corpus/agent/*/*/}
+    src/res/corpus/cognition/agent/architecture/adelheid/* | src/res/corpus/cognition/agent/architecture/alfhilde/* | src/res/corpus/cognition/agent/architecture/brunhilde/* | src/res/corpus/cognition/agent/architecture/dagmar/* | src/res/corpus/cognition/agent/architecture/gerlinde/* | src/res/corpus/cognition/agent/architecture/hildegard/* | src/res/corpus/cognition/agent/architecture/tilda/* | src/res/corpus/cognition/agent/curation/mechthild/* | src/res/corpus/cognition/agent/engineering/accessible-interaction-designer/* | src/res/corpus/cognition/agent/engineering/graphion/* | src/res/corpus/cognition/agent/learning/lamby/* | src/res/corpus/cognition/agent/learning/citty/* | src/res/corpus/cognition/agent/advisory/gertrud/* | src/res/corpus/cognition/agent/information/evidence-steward/* | src/res/corpus/cognition/agent/information/librarian/* | src/res/corpus/cognition/agent/strategy/portfolio-benefits-analyst/* | src/res/corpus/cognition/agent/strategy/sigrid/*)
+      profile_file=${relative_future#src/res/corpus/cognition/agent/*/*/}
       case "$profile_file" in
         cap/*/*) ;;
         ROLE.md | cap/cap.compose.yaml | cap/*.md | cap/*.meta.yaml) continue ;;
       esac
       ;;
-    src/resources/corpus/schema/capability-meta.schema.yaml) continue ;;
-    src/resources/corpus/governance/index.yaml | src/resources/corpus/governance/*.md) continue ;;
-    src/resources/corpus/capability/*.md | src/resources/corpus/capability/*.meta.yaml) continue ;;
+    src/res/corpus/schema/capability-meta.schema.yaml) continue ;;
+    src/res/corpus/governance/index.yaml | src/res/corpus/governance/*.md) continue ;;
+    src/res/corpus/cognition/capability/*.md | src/res/corpus/cognition/capability/*.meta.yaml) continue ;;
   esac
   fail workspace "$relative_future" 'later product surface was materialized'
 done <<EOF
-$(find "$repository_root/src/resources" -type f ! -name '.gitkeep' -print | LC_ALL=C sort)
+$(find "$repository_root/src/res" -type f ! -name '.gitkeep' -print | LC_ALL=C sort)
 EOF
 
 check_package core ai4x-core AI4X.Core '' 'ai4x-core'
@@ -335,6 +335,10 @@ check_package gen ai4x-generation AI4X.Generation 'ai4x-core ai4x-declaration-pr
 if ! git -C "$repository_root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   fail tracked-input "$repository_root" 'Git index is unavailable'
 fi
+
+# Inspect the index so ignored build directories do not affect the source layout.
+source_roots=$(git -C "$repository_root" ls-files -- 'src/*/*' | cut -d/ -f2 | LC_ALL=C sort -u)
+[ "$source_roots" = "$(printf 'cli\nlib\nres')" ] || fail workspace src 'expected only cli, lib and res as tracked directories'
 
 required_files=$(awk '
   /^REQUIRED_FILES :=/ {

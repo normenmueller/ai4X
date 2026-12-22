@@ -29,24 +29,24 @@ mkdir -p "$base_root/src/lib/decl"
 mkdir -p "$base_root/src/lib/gen"
 mkdir -p "$base_root/src/cli"
 cp "$repository_root/src/cli/ai4x-cli.cabal" "$base_root/src/cli/"
-corpus_root="$base_root/src/resources/corpus/capability/analysis/evidence"
+corpus_root="$base_root/src/res/corpus/cognition/capability/analysis/evidence"
 mkdir -p "$corpus_root"
 printf '# Sample capability\n' >"$corpus_root/sample.md"
 printf 'version: 0.1.0\n' >"$corpus_root/sample.meta.yaml"
 
-profile_root="$base_root/src/resources/corpus/agent/curation/mechthild"
+profile_root="$base_root/src/res/corpus/cognition/agent/curation/mechthild"
 mkdir -p "$profile_root/cap"
 printf '# Sample role\n' >"$profile_root/ROLE.md"
 printf 'sources: []\n' >"$profile_root/cap/cap.compose.yaml"
 cp "$corpus_root/sample.md" "$corpus_root/sample.meta.yaml" "$profile_root/cap/"
 
-schema_root="$base_root/src/resources/corpus/schema"
+schema_root="$base_root/src/res/corpus/schema"
 mkdir -p "$schema_root"
 printf 'fields: {}\n' >"$schema_root/capability-meta.schema.yaml"
 
-governance_root="$base_root/src/resources/corpus/governance/quality"
+governance_root="$base_root/src/res/corpus/governance/quality"
 mkdir -p "$governance_root"
-printf 'status: draft\n' >"$base_root/src/resources/corpus/governance/index.yaml"
+printf 'status: draft\n' >"$base_root/src/res/corpus/governance/index.yaml"
 printf '# Sample review contract\n' >"$governance_root/review.md"
 
 cp "$repository_root/src/cabal.project" "$base_root/src/cabal.project"
@@ -280,23 +280,35 @@ mkdir -p "$case_root/src/lib/unexpected"
 printf 'module Unexpected where\n' >"$case_root/src/lib/unexpected/Product.hs"
 expect_failure "$case_root" workspace src/lib/unexpected
 
+case_root=$(copy_case unexpected-source-root)
+mkdir -p "$case_root/src/extra"
+touch "$case_root/src/extra/.gitkeep"
+git -C "$case_root" add src/extra
+expect_failure "$case_root" workspace src
+
+case_root=$(copy_case misplaced-agent)
+unexpected_path=src/res/corpus/agent/example/agent/ROLE.md
+mkdir -p "$case_root/$(dirname "$unexpected_path")"
+printf '# Misplaced profile\n' >"$case_root/$unexpected_path"
+expect_failure "$case_root" workspace "$unexpected_path"
+
 case_root=$(copy_case unreleased-corpus)
-mkdir -p "$case_root/src/resources/corpus/release"
-printf '{}\n' >"$case_root/src/resources/corpus/release/0.1.0.dhall"
-expect_failure "$case_root" workspace src/resources/corpus/release/0.1.0.dhall
+mkdir -p "$case_root/src/res/corpus/release"
+printf '{}\n' >"$case_root/src/res/corpus/release/0.1.0.dhall"
+expect_failure "$case_root" workspace src/res/corpus/release/0.1.0.dhall
 
 case_root=$(copy_case unexpected-schema-file)
-unexpected_path=src/resources/corpus/schema/other.schema.yaml
+unexpected_path=src/res/corpus/schema/other.schema.yaml
 printf 'fields: {}\n' >"$case_root/$unexpected_path"
 expect_failure "$case_root" workspace "$unexpected_path"
 
 case_root=$(copy_case unexpected-governance-file)
-unexpected_path=src/resources/corpus/governance/quality/review.dhall
+unexpected_path=src/res/corpus/governance/quality/review.dhall
 printf '{}\n' >"$case_root/$unexpected_path"
 expect_failure "$case_root" workspace "$unexpected_path"
 
 case_root=$(copy_case unexpected-capability-file)
-unexpected_path=src/resources/corpus/capability/analysis/evidence/sample.dhall
+unexpected_path=src/res/corpus/cognition/capability/analysis/evidence/sample.dhall
 printf '{}\n' >"$case_root/$unexpected_path"
 expect_failure "$case_root" workspace "$unexpected_path"
 
