@@ -43,6 +43,10 @@ The Need-to-Capability ownership flow is tracked in [need-to-capability.md](need
 - `generated/agent-context/`, `generated/assignment/`, `generated/assurance/`, `generated/declaration/`, and `generated/host/`;
 - `local/declaration-cache/`, `local/locks/`, `local/session-scratch/`, and `local/staging/`.
 
+## Hybrid Project Memory and Corpus
+
+Apply the [format and validation decision](hybrid-project-memory.md) when changing structured Project Memory or Corpus data. Give each fact one authoritative source so people and tools can check the same decision. Use the linked migration checks to verify that readers preserve meaning and provenance. The [Ready example](../../doc/system-design/project-architecture/README.md#who-moved-the-story-to-ready) shows how a reviewer can distinguish a rule from evidence.
+
 ## Recording architecture decisions
 
 When the PO adopts an architecture decision that governs future work, record it in the owning tracked Project Memory section. State when the rule applies, what the agent must do, why it matters and how the PO can verify the outcome. Link the section from the applicable task entry. Cite the decision Issue when one exists. Keep proposals, work status and run results in their respective owners. For a recurring human question, add a short example under `doc/` and link to the rule.
