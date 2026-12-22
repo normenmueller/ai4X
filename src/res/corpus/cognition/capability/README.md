@@ -11,6 +11,8 @@ Start with the result the requester needs. Open the matching index, then check t
 | Shape a system or landscape and assess its architectural constraints. | [Architecture](architecture/index.md) |
 | Implement, verify or tune a technical solution, or reconcile a catalogue with its documents. | [Engineering](engineering/index.md) |
 
+Use the four rightmost columns of each index as a derived reading aid. Edit the capability metadata first. The repository check compares every row with the parsed exclusions, neighboring capabilities, prerequisites and conflicts. On a mismatch it prints the replacement cells in column order.
+
 ## Status meanings
 
 A catalog entry identifies a source pair. Approval of a release requires a decision for its exact revision.

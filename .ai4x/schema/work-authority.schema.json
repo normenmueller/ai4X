@@ -103,8 +103,9 @@
                 "pattern": "\\S"
               },
               "to": {
-                "type": "string",
-                "pattern": "\\S"
+                "enum": [
+                  "Ready"
+                ]
               },
               "actor": {
                 "type": "string",
@@ -139,8 +140,10 @@
                 "pattern": "\\S"
               },
               "to": {
-                "type": "string",
-                "pattern": "\\S"
+                "enum": [
+                  "In progress",
+                  "In review"
+                ]
               },
               "actor": {
                 "type": "string",
@@ -172,8 +175,9 @@
                 "pattern": "\\S"
               },
               "to": {
-                "type": "string",
-                "pattern": "\\S"
+                "enum": [
+                  "Done"
+                ]
               },
               "actor": {
                 "type": "string",

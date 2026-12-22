@@ -58,6 +58,9 @@ def check_authority(policy):
     require(not policy["technical_permission_grants_authority"] and
             policy["remote_attribution"] == "actual actor", "permission is not authorization")
     require(set(policy["reserved"].values()) == {"Product Owner"}, "reserved authority changed")
+    accounts = policy["actors"]
+    require(len({login.casefold() for login in accounts.values()}) == len(accounts),
+            "owner and agent must be distinct")
     moves = policy["transitions"]
     by_target = {move["to"]: move for move in moves}
     require(len(by_target) == len(moves) and set(by_target) ==
@@ -70,6 +73,14 @@ def check_authority(policy):
         stage = target
     require(by_target["Ready"].get("manual") is True and
             by_target["Ready"].get("authorizes") == ["implementation"], "personal Ready move required")
+    for target, conditions in (
+        ("In progress", {"open Story", "verified personal Ready move", "unchanged scope",
+                         "dependencies satisfied", "actual start"}),
+        ("In review", {"independent review", "published reviewable PR",
+                       "required checks passed", "acceptance evidence"}),
+    ):
+        require(set(by_target[target].get("requires", [])) == conditions,
+                f"missing or unexpected conditions for {target}")
     require(by_target["Done"].get("automatic_effect") == "PO squash merge with explicit closing keyword",
             "invalid automatic closure")
 
@@ -118,7 +129,9 @@ def check_inventory(metadata):
         for other in item.get("conflicts", []):
             require(other != name and other in metadata and name in metadata[other].get("conflicts", []),
                     f"invalid or asymmetric conflict {name} / {other}")
-        for neighbor in item.get("distinguish_from", []):
+        neighbors = item.get("distinguish_from", [])
+        require(len(neighbors) == len({row["id"] for row in neighbors}), f"duplicate neighbor of {name}")
+        for neighbor in neighbors:
             require(neighbor["id"] in metadata and neighbor["id"] != name,
                     f"unknown or self-referencing neighbor of {name}")
         seen = set()
@@ -131,6 +144,34 @@ def check_inventory(metadata):
         for member in seen:
             require(seen.isdisjoint(metadata[member].get("conflicts", [])),
                     f"conflicting prerequisites of {name}")
+
+
+def selection_cells(meta):
+    def ids(field):
+        return "`[" + ", ".join(meta.get(field, [])) + "]`"
+
+    boundaries = [row["id"] + ": " + row["boundary"] for row in meta["distinguish_from"]]
+    return ["<br>".join(meta["do_not_use_when"]) or "`[]`", "<br>".join(boundaries) or "`[]`",
+            ids("requires"), ids("conflicts")]
+
+
+def check_selection_indexes(root, tracked, metadata, paths):
+    seen = set()
+    for path in sorted(tracked):
+        if path.name != "index.md" or root not in path.parents:
+            continue
+        for line in file_at(root, path.relative_to(root)).read_text(encoding="utf-8").splitlines():
+            if not line.startswith("| `"):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            name = cells[0].strip("`")
+            require(name in metadata and name not in seen, f"{path}: unknown or repeated {name}")
+            seen.add(name)
+            relative = paths[name].relative_to(path.parent).as_posix()
+            require(len(cells) == 8 and f"]({relative})" in cells[1], f"{path}: wrong link for {name}")
+            expected = selection_cells(metadata[name])
+            require(cells[4:] == expected, f"{path}: refresh {name} with " + " | ".join(expected))
+    require(seen == metadata.keys(), f"missing index entries {sorted(metadata.keys() - seen)}")
 
 
 def verify(repo):
@@ -162,34 +203,54 @@ def verify(repo):
     def project(name):
         return read(memory / name, memory / "schema" / (Path(name).stem + ".schema.json"))
 
-    check_team(memory, project("team.json"))
-    check_routes(memory, project("startup.json"))
+    def require_document(root, name):
+        path = file_at(root, name)
+        require(path in tracked and path.suffix == ".md", f"untracked or non-Markdown target {path}")
+
+    team = project("team.json")
+    routes = project("startup.json")
+    for ref in list(team["roles"].values()) + list(routes.values()):
+        require_document(memory, ref.partition("#")[0])
+    check_team(memory, team)
+    check_routes(memory, routes)
     check_authority(project("governance/work-authority.json"))
     project("governance/quality/agentic-artifacts.json")
     project("governance/cold-start-verification.json")
     project("binding/work-continuity.json")
-    check_index(corpus / "governance", read(corpus / "governance/index.json",
-                                         corpus / "schema/governance-index.schema.json"))
+    index = read(corpus / "governance/index.json", corpus / "schema/governance-index.schema.json")
+    for row in index["library"]:
+        require_document(corpus / "governance", row["path"])
+    check_index(corpus / "governance", index)
+
+    # Preserve the historical proposal without imposing it on source pairs.
+    draft = corpus / "schema/capability-meta.schema.json"
+    require(draft in pending, "missing metadata proposal")
+    pending.remove(draft)
+    Draft202012Validator.check_schema(load(file_at(repo, draft.relative_to(repo))))
     metadata = {}
+    paths = {}
     for path in sorted(pending.copy()):
         if path.name == "cap.compose.json":
             schema = (memory / "schema/role-composition.schema.json" if memory in path.parents
                       else corpus / "schema/composition.schema.json")
             read(path, schema)
         elif path.name.endswith(".meta.json"):
-            data = read(path, corpus / "schema/capability-meta.schema.json")
+            data = read(path, corpus / "schema/capability-source.schema.json")
             key = data["id"]
             require(path.name == key + ".meta.json" and path.with_name(key + ".md") in tracked,
                     f"mismatched metadata {path}")
+            require_document(path.parent, key + ".md")
             if corpus / "cognition/capability" in path.parents:
                 require(key not in metadata, f"duplicate capability {key}")
                 metadata[key] = data
+                paths[key] = path.with_name(key + ".md")
     require(not pending, f"unexpected or unverified inputs {sorted(pending)}")
     for path in tracked:
         if corpus / "cognition/capability" in path.parents and path.suffix == ".md" and path.name not in {"README.md", "index.md"}:
             require(path.with_suffix(".meta.json") in tracked, f"missing metadata for {path}")
     check_inventory(metadata)
-    print(f"[ai4x] JSON contracts: {len(validators)} schemas, {len(metadata)} inventory capabilities")
+    check_selection_indexes(corpus / "cognition/capability", tracked, metadata, paths)
+    print(f"[ai4x] JSON contracts: {len(validators)} active schemas, 1 draft, {len(metadata)} inventory capabilities")
 
 
 if __name__ == "__main__":

@@ -318,7 +318,7 @@ while IFS= read -r future_file; do
         ROLE.md | cap/cap.compose.json | cap/*.md | cap/*.meta.json) continue ;;
       esac
       ;;
-    src/res/corpus/schema/capability-meta.schema.json | src/res/corpus/schema/composition.schema.json | src/res/corpus/schema/governance-index.schema.json) continue ;;
+    src/res/corpus/schema/capability-meta.schema.json | src/res/corpus/schema/capability-source.schema.json | src/res/corpus/schema/composition.schema.json | src/res/corpus/schema/governance-index.schema.json) continue ;;
     src/res/corpus/governance/index.json | src/res/corpus/governance/*.md) continue ;;
     src/res/corpus/cognition/capability/*.md | src/res/corpus/cognition/capability/*.meta.json) continue ;;
   esac

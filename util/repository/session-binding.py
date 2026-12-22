@@ -96,8 +96,24 @@ def verify(root, label, mode):
         require(original == data, f"{label} binding differs: HEAD (branch={original['branch']}, issue={original['issue']}), "
                 f"worktree (branch={branch}, issue={issue})")
         require(read_binding(git(root, "show", ":" + path), legacy) == data, f"{label} staged binding differs")
+        if not legacy:
+            for owner in ("team.json", "startup.json", "governance/work-authority.json"):
+                relative = ".ai4x/" + owner
+                target = root / relative
+                require(target.resolve() == target and target.is_file() and git(root, "ls-files", "--", relative),
+                        f"{label} missing tracked entry file {owner}")
+                contents = decode(target.read_bytes())
+                require(isinstance(contents, dict) and contents and
+                        contents == decode(git(root, "show", "HEAD:" + relative)) ==
+                        decode(git(root, "show", ":" + relative)), f"{label} changed entry file {owner}")
+            if issue == "none":
+                lines = git(root, "log", "-1", "--format=%(trailers:key=AI4X-Return,valueonly)").decode().splitlines()
+                require(len([line for line in lines if line.strip()]) == 1,
+                        f"{label} missing or ambiguous direct return point")
     print(branch)
     print(issue)
+    if not legacy:
+        print(data["repository"], data["project_owner"], data["project_number"])
 
 
 def select(matches):

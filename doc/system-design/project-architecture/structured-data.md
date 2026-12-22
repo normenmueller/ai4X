@@ -27,11 +27,11 @@ A field earns its place when a named reader uses it. For example, a comparison w
 
 ## Migration coverage
 
-The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85baa1ab6150326084ec) contains 71 Project Memory and 307 Corpus Markdown files. The following groups account for each of them. Counts include revision-bound copies. The migration replaces 48 and 286 YAML inputs respectively. The resulting trees contain 69 Markdown and 69 JSON files in Project Memory, 307 Markdown and 288 JSON files in the Corpus, including ten schemas across both trees.
+The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85baa1ab6150326084ec) contains 71 Project Memory and 307 Corpus Markdown files. The following groups account for each of them. Counts include revision-bound copies. The migration replaces 48 and 286 YAML inputs respectively. The resulting trees contain 69 Markdown and 69 JSON files in Project Memory, 307 Markdown and 289 JSON files in the Corpus, including ten active schemas and one proposal across both trees.
 
 | Project Memory group under `.ai4x/` | Decision and authoritative source | Who uses it and why |
 | --- | --- | --- |
-| `STATE.md`, `binding/work-continuity.md` | Consolidate the stable lookup in `binding/work-continuity.json`. Move the explanation to `operation/session-continuity.md`. | The session reader resolves one committed binding and checks the branch before remote access. |
+| `STATE.md`, `binding/work-continuity.md` | Consolidate the stable lookup in `binding/work-continuity.json`. Move the explanation to `operation/session-continuity.md`. | The session reader checks the branch and repository before remote access. A direct assignment without an Issue uses the verified topic commit message as its historical return point. |
 | Eight `agent/*/ROLE.md` files | Split selection, version and provenance into sibling `cap.compose.json` files. | The project verifier checks source pairs without parsing Markdown tables. |
 | `TEAM.md`, `CONTEXT.md` | Split assignments and routes into `team.json` and `startup.json`. | Agents resolve profiles and context directly. The policy checker verifies targets and headings. |
 | `governance/work-authority.md` | Split actors, risks, reserved actions and moves into the sibling JSON policy. | The checker can reject agent ownership of a reserved move. A human assesses scope and evidence. |
@@ -42,9 +42,9 @@ The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85
 | Corpus group under `src/res/corpus/` | Decision and authoritative source | Who uses it and why |
 | --- | --- | --- |
 | 17 profiles and 180 local capability descriptions under `cognition/agent/` | Retain role guidance, conditional methods and pinned text. Convert the 17 composition manifests and local metadata to JSON. | The composition verifier resolves both commit and inventory tree pins and checks the full prerequisite set. |
-| 87 contracts and seven navigation files under `cognition/capability/` | Keep triggers, comparisons and discovery questions in Markdown. Convert paired inventory metadata to JSON. | Agents can distinguish adjacent tasks. The inventory checker verifies identities, relationships and citations even outside selected profiles. |
+| 87 contracts and seven navigation files under `cognition/capability/` | Keep triggers, comparisons and discovery questions in Markdown. Convert paired inventory metadata to JSON. | Agents can distinguish adjacent tasks. The inventory checker verifies identities, relationships and citation fields even outside selected profiles. It compares all four derived selection columns of the six indexes with each capability’s metadata. |
 | 16 files under `governance/` | Retain contract text and reading guidance. Convert task selections and ordering edges in `index.json`. | Readers follow prerequisites first. The checker detects missing targets and cycles. |
-| `assurance/` and `schema/` | No Markdown to split in either directory. Keep the placeholder. Convert the metadata schema and add manifest and index schemas. | Schema checks validate represented data. The [authoring guidance](../../../src/res/corpus/governance/capability-authoring-governance.md) distinguishes proposed requirements from adopted ones. |
+| `assurance/` and `schema/` | No Markdown to split in either directory. Keep the placeholder. Preserve the metadata proposal and add source, manifest and index schemas. | Schema checks validate represented data. The [authoring guidance](../../../src/res/corpus/governance/capability-authoring-governance.md) distinguishes proposed requirements from adopted ones. |
 
 ## Reproduce the checks
 

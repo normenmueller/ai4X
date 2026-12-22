@@ -50,6 +50,9 @@ make_fixture() {
   change "$target/.ai4x/binding/work-continuity.json" issue '#188'
   git -C "$target" init -q
   git -C "$target" add .ai4x/binding/work-continuity.json
+  for owner in team.json startup.json governance/work-authority.json; do
+    cp "$repository/.ai4x/$owner" "$target/.ai4x/$owner"
+  done
   cp "$repository/.ai4x/TEAM.md" "$target/.ai4x/TEAM.md"
   for role_file in "$repository"/.ai4x/agent/*/ROLE.md; do
     role_directory=${role_file%/ROLE.md}
@@ -116,6 +119,15 @@ entry_state=$entry_target/.ai4x/binding/work-continuity.json
 change "$entry_state" issue 'none'
 git -C "$entry_target" add .ai4x/binding/work-continuity.json
 git -C "$entry_target" commit -q --allow-empty -m 'Bind fixture to direct assignment'
+expect_failure no-direct-return "$verifier" "$entry_target" --enter
+grep -F 'missing or ambiguous direct return point' "$scratch_root/no-direct-return.out" >/dev/null
+git -C "$entry_target" commit -q --allow-empty -m 'Record the direct return point' \
+  -m 'AI4X-Return: Verified the example. Next check the links.'
+for owner in team.json startup.json governance/work-authority.json; do
+  mv "$entry_target/.ai4x/$owner" "$scratch_root/missing-owner"
+  expect_failure missing-owner-entry "$verifier" "$entry_source" --enter
+  mv "$scratch_root/missing-owner" "$entry_target/.ai4x/$owner"
+done
 
 change "$entry_state" issue '#188'
 for change in unstaged staged; do
@@ -303,6 +315,16 @@ grep -F "binding for $fixture_branch does not apply on feature/other-source" \
 git -C "$safe_active" switch -q trunk
 rm "$safe_active/.ai4x/local/worktrees/188/.ai4x/agent/principal-adviser/ROLE.md"
 expect_failure missing-target-role "$verifier" "$safe_active" trunk clean
+
+provider_source=$scratch_root/provider-source
+make_git_fixture "$provider_source"
+provider_target=$provider_source/.ai4x/local/worktrees/alternate
+git -C "$provider_source" worktree add -q -b "$fixture_branch" "$provider_target"
+write_active_pointer "$provider_source" '.ai4x/local/worktrees/alternate' "$fixture_branch"
+change "$provider_target/.ai4x/binding/work-continuity.json" project_owner other
+git -C "$provider_target" commit -qam 'Use a different project owner'
+expect_failure conflicting-provider "$verifier" "$provider_source" --enter
+grep -F 'repository or project differs' "$scratch_root/conflicting-provider.out" >/dev/null
 
 # The target branch can still own the committed pre-migration entry layout.
 old_target=$safe_active/.ai4x/local/worktrees/188

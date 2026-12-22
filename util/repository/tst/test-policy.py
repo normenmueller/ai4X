@@ -90,6 +90,46 @@ class PolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 policy.check_authority(bad)
 
+    def test_transition_shapes_and_prerequisites(self):
+        schema = policy.load(MEMORY / "schema/work-authority.schema.json")
+        validator = Draft202012Validator(schema)
+        for move in self.authority["transitions"]:
+            if "requires" not in move:
+                continue
+            for condition in move["requires"]:
+                bad = deepcopy(self.authority)
+                rule = next(m for m in bad["transitions"] if m["to"] == move["to"])
+                rule["requires"].remove(condition)
+                with self.assertRaises(ValueError):
+                    policy.check_authority(bad)
+            del rule["requires"]
+            rule.update(manual=False, authorizes=["merge"])
+            with self.assertRaises(ValidationError):
+                validator.validate(bad)
+            with self.assertRaises(ValueError):
+                policy.check_authority(bad)
+        self.authority["actors"]["Product Owner"] = self.authority["actors"]["primary agent"]
+        with self.assertRaises(ValueError):
+            policy.check_authority(self.authority)
+
+    def test_task_owners(self):
+        # Expected outcomes from the approved pre-migration routing table.
+        self.assertEqual(self.team["assignments"], {'AI suitability, model and tool limits, fallback': 'ai-strategy',
+            'Domain boundaries, architecture decisions': 'architecture',
+            'Capability admission proposals, portfolio health and lifecycle': 'capability-governance',
+            'Independent challenge of a proposal or revision': 'critical-reviewer',
+            'Implementation against accepted criteria': 'implementation',
+            'Epic and Story refinement, testable requirements': 'requirements',
+            'Behavior-first verification, regression coverage': 'testing'})
+        self.assertEqual(policy.load(MEMORY / "startup.json"), {'architecture': 'context/architecture.md',
+            'hybrid data and migration': 'context/hybrid-project-memory.md',
+            'domain terms': 'context/domain-language.md',
+            'continuation greeting': 'operation/session-continuity.md',
+            'work authority': 'governance/work-authority.md',
+            'CLI preview for PO testing': 'governance/work-authority.md#hand-off-a-cli-preview-for-po-testing',
+            'functional architecture and typed product boundary': 'context/need-to-capability.md',
+            'curation algebra': 'context/curation.md'})
+
     def test_startup(self):
         for target in ["../README.md", "unknown.md", "TEAM.md#absent"]:
             with self.assertRaises(ValueError):
@@ -99,11 +139,27 @@ class PolicyTests(unittest.TestCase):
         root = CORPUS / "governance"
         data = policy.load(root / "index.json")
         policy.check_index(root, data)
+        self.assertEqual(data["tasks"]["capability_authoring"], ["capability-authoring-governance.md"])
+        self.assertEqual(data["tasks"]["corpus_review"], ["capability-sweep.md"])
+        self.assertEqual(data["tasks"]["typescript"], ["quality/typescript.md"])
+        graph = {row["path"]: row["depends_on"] for row in data["library"]}
+        self.assertIn("quality/engineering.md", graph["quality/typescript.md"])
+        self.assertIn("capability-authoring-governance.md", graph["capability-sweep.md"])
         for ref in ["missing.md", data["library"][0]["path"]]:
             bad = deepcopy(data)
             bad["library"][0]["depends_on"] = [ref]
             with self.assertRaises(ValueError):
                 policy.check_index(root, bad)
+
+    def test_index_drift(self):
+        index = self.root / "index.md"
+        meta = {"x": {"do_not_use_when": [], "distinguish_from": []}}
+        paths = {"x": self.root / "x.md"}
+        index.write_text("| `x` | [x](x.md) | Meaning | Trigger | `[]` | `[]` | `[]` | `[]` |")
+        policy.check_selection_indexes(self.root, {index}, meta, paths)
+        meta["x"]["requires"] = ["y"]
+        with self.assertRaises(ValueError):
+            policy.check_selection_indexes(self.root, {index}, meta, paths)
 
     def test_inventory(self):
         data = {"a":{"requires":["b"]}, "b":{}, "c":{"conflicts":["d"]}, "d":{"conflicts":["c"]}}
@@ -115,13 +171,22 @@ class PolicyTests(unittest.TestCase):
                 policy.check_inventory({**data, item:change})
 
     def test_citation_boundaries(self):
-        schema = policy.load(CORPUS / "schema/capability-meta.schema.json")
+        schema = policy.load(CORPUS / "schema/capability-source.schema.json")
         validator = Draft202012Validator(schema, format_checker=FormatChecker())
         sample = next((CORPUS / "cognition/capability").rglob("portfolio-prioritization.meta.json"))
         meta = policy.load(sample)
         validator.validate(meta)
         self.assertIn("prioritizing AI initiatives", meta["source_scope"])
-        for key, value in [("accessed_at","2026-02-31"), ("url",42), ("kind","invalid")]:
+        optional = deepcopy(meta)
+        del optional["owner"]
+        validator.validate({**optional, "migration_note": "Use the revised source."})
+        for patch in ({"version": ""}, {"version": "1.0.0-01"}, {"requires": ["a", "a"]},
+                      {"sources": []}):
+            with self.assertRaises(ValidationError):
+                validator.validate({**meta, **patch})
+        with self.assertRaises(ValidationError):
+            validator.validate({k:v for k,v in meta.items() if k != "sources"})
+        for key, value in [("accessed_at","2026-02-31"), ("url",42), ("url",""), ("kind","invalid")]:
             bad = deepcopy(meta)
             bad["sources"][0][key] = value
             with self.assertRaises(ValidationError):

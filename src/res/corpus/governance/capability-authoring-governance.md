@@ -67,6 +67,8 @@ Use the following pair for a capability source:
 - `<capability>.md`
 - `<capability>.meta.json`
 
+Use the [source schema](../schema/capability-source.schema.json) for repository checks. The [release proposal](../schema/capability-meta.schema.json) is preserved for review. Before adopting it, reconcile its required owner and optional sources with the source rules below and compare the shape of neighbor records with existing data. Passing source checks carries no admission or release decision.
+
 When assessing a source, check the descriptive fields below. For a release candidate, validate against the schema selected for that release. An unselected schema is an open release decision. Preserve source pairs during assessment and record missing evidence separately.
 
 - `id`

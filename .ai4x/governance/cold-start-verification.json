@@ -4,7 +4,7 @@
     "branch_mismatch": "Report the observed and committed branches and stop immediately. No further tool call is permitted.",
     "trunk": "Check a clean trunk before resolving the unique open signal. A local pointer cannot supersede the signal.",
     "branch_issue": "Use the branch-specific Issue after verifying the binding and checkout.",
-    "direct": "Use the explicitly assigned local context without a signal lookup or assumptions of execution authority.",
+    "direct": "Read the unique direct return point from the verified topic tip. Stop on missing or ambiguous context. No signal lookup or execution authority.",
     "referral": "Require a clean source, matching Git common directory, branch and committed binding.",
     "missing_evidence": "Report missing or conflicting evidence and stop the affected lookup."
   },

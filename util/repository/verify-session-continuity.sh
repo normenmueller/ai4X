@@ -77,6 +77,7 @@ read_binding() {
   binding=$(python3 -B "$script_directory/session-binding.py" "$1" "$2" "$binding_mode") || exit 2
   validated_state_branch=$(printf '%s\n' "$binding" | sed -n '1p')
   validated_issue_field=$(printf '%s\n' "$binding" | sed -n '2p')
+  validated_provider=$(printf '%s\n' "$binding" | sed -n '3p')
   case "$validated_issue_field" in
     none) validated_state_issue='direct PO assignment' ;;
     signal:cold-start) validated_state_issue='resolve exactly one open Issue labeled signal:cold-start' ;;
@@ -122,6 +123,9 @@ verify_static_contracts() {
     .github/workflows/verify.yml \
     .ai4x/BEHAVIOR.md \
     .ai4x/CONTEXT.md \
+    .ai4x/team.json \
+    .ai4x/startup.json \
+    .ai4x/governance/work-authority.json \
     .ai4x/binding/work-continuity.json \
     .ai4x/TEAM.md \
     .ai4x/governance/work-authority.md \
@@ -172,6 +176,7 @@ verify_static_contracts() {
 verify_entry_files "$repository"
 read_binding "$repository" source
 state_branch=$validated_state_branch
+source_provider=$validated_provider
 owning_issue=$validated_state_issue
 
 if test "$observed_branch" = --integration; then
@@ -263,6 +268,9 @@ if test "$validated_issue_field" != signal:cold-start && test -e "$active_file";
 
   verify_entry_files "$active_target"
   read_binding "$active_target" 'ACTIVE target'
+  if test -n "$validated_provider" && test "$source_provider" != "$validated_provider"; then
+    fail 'ACTIVE target repository or project differs from the source binding'
+  fi
   target_state_branch=$validated_state_branch
   test "$target_state_branch" = "$active_branch" ||
     fail 'ACTIVE target binding does not apply on its branch'
