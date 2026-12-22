@@ -21,7 +21,7 @@ Acceptance gate         <- required review, Pull Request, and checks
 Technical permission    <- sandbox, credentials, provider and host controls
 ```
 
-A value on one line never manufactures a value on another. In particular, a board status or green check grants no execution authority, and Product Owner authority cannot bypass a denied technical control.
+For a Story, the PO’s personal [Ready transition](#atomic-work-unit-authority) is the explicit decision. A status snapshot, assignment or green check alone grants no authority. A PO decision cannot override a denied technical control.
 
 ## Risk paths
 
@@ -38,9 +38,11 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
 
-The PO may release a named Ready Story or explicitly ask Gertrud to start the next Ready Story. For the latter, read the current Epic’s Focus board from top to bottom. Among its open Ready Stories assigned to Gertrud, select the first whose dependencies and work contract allow it to start. Report the reason for passing over a higher-ranked assigned Ready Story. If none can start, report the blocker or the empty selection to the PO. If the current Epic or Focus order cannot be established, report the missing information and pause selection. A notification of a Ready status or assignment alone is a board update. Each start instruction covers one Story.
+Only the PO personally moves an Issue to `Ready`. Gertrud recommends readiness and leaves it in `Refinement`. The PO’s `Refinement -> Ready` move on the ai4X board authorizes Gertrud to implement that Story within its agreed scope through `In review`. No second start approval is needed.
 
-Once the exact Ready Issue is identified, its release authorizes the declared work envelope through `In review`:
+Before starting, verify the open Story is still `Ready`. Check the latest status change for that item on the [ai4X board](../binding/work-continuity.md) in the Issue history. Require a manual move from `Refinement` to `Ready` by `normenmueller`. If evidence is missing or conflicting, scope has changed or dependencies block work, report the gap and leave the Story untouched.
+
+For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story assigned to Gertrud in the current Epic’s Focus order. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
 
 ```text
 implementation
@@ -118,13 +120,8 @@ Apply the existing documentation-only classification and release checks.
 
 ### Apply lifecycle decisions
 
-- GitHub Issues and the project board own planned work and lifecycle state. When work on an Issue starts, pauses, resumes, enters review or completes, or you discover a stale Status while handling the Issue, ensure the Issue is on the project board and set its Status to the stage authorized and actually reached. Read back both the Issue state and board Status before reporting the transition. If an update fails, report the mismatch. If a required PO decision is missing, request it before changing either state.
-- Require human approval for product and governance decisions; automation supplies evidence, not authority.
-- Only the Product Owner decides the Project status transitions
-  `Refinement -> Ready` and `In review -> Done`. Automation may execute the
-  latter only as the direct consequence of a squash merge performed by the Product Owner
-  whose closing keyword makes Issue closure explicit; approval does not
-  otherwise delegate either decision.
+- GitHub Issues and the board own work state. Keep each Issue on the board and reflect the authorized stage reached when work starts, pauses, resumes, enters review or completes. Correct stale status only within your authority. Never set `Ready`, even to repair a mismatch or relay chat approval. Follow the [PO transition rule](#atomic-work-unit-authority). Read back Issue state and board status before reporting a transition. Report any mismatch.
+- Require human approval for product and governance decisions. Only the PO decides `In review -> Done`. Automation may execute it only upon the PO’s squash merge with an explicit Issue closing keyword.
 - Without a closing keyword, a merged implementation remains open in
   `In review` until the Product Owner separately decides Issue closure and
   `Done`. Verify the Issue and Project effects after every merge.
@@ -137,7 +134,7 @@ Apply the existing documentation-only classification and release checks.
 - Use the [independent reviewer criteria](../TEAM.md#independent-reviewer) for findings, evidence and residual risks.
 - When selecting the first Story of an Epic, move both to `Refinement`. Clarify the Epic outcome and its contribution to the milestone, and refine the selected Story's acceptance criteria. Pull subsequent Stories into refinement as their turn approaches.
 - Each implementation Story has its own linked PR against `trunk`. Keep it in draft during implementation and technical review, then mark it ready for review at the Story’s existing `In review` gate. The parent Epic tracks the integrated outcome across these PRs.
-- When implementation of the first authorized Story begins, move both Story and Epic to `In progress`. The Epic tracks the overall work while its Stories pass through their own review and acceptance gates. A milestone may ship while the Epic continues into a later release.
+- When the first Story starts, also move its Epic to `In progress`. The Epic tracks the overall work while its Stories pass through their own review and acceptance gates. A milestone may ship while the Epic continues into a later release.
 - After all Stories of an Epic are merged and `Done`, review the integrated Epic
   against its acceptance criteria and dependency boundaries before requesting
   Epic `Done`. Do not defer Story-level review until that final Epic review.
@@ -151,7 +148,7 @@ For agent-authored commits set Gertrud’s Git author and committer identity for
 
 For a Git push, including remote branch retirement, authenticate the actual Git transport as Gertrud. On this workstation use the repository’s HTTPS URL with the per-command Git options `-c credential.helper= -c 'credential.helper=!gh-gertrud auth git-credential'`. A CLI login check alone does not identify the SSH key used by `origin`. Stop if the transport identity is uncertain.
 
-Record PO authority through the explicit decision or merge action. A sandbox or credential prompt supplies no product authority.
+Record PO authority through the personal board transition, explicit decision or merge action. A sandbox or credential prompt supplies no product authority.
 
 ## Program boundary
 
