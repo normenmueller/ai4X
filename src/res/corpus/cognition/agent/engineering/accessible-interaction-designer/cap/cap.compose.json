@@ -1,0 +1,14 @@
+{
+  "version": "0.1.0",
+  "sources": [
+    {
+      "kind": "import",
+      "key": "ai4x-corpus",
+      "inv": "src/res/corpus/cognition/capability",
+      "inventory_tree": "cf08a868b8c677ad3c3cbe2aab61113b83692f3c",
+      "caps": [
+        "accessible-web-interaction"
+      ]
+    }
+  ]
+}

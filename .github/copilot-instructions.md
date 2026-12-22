@@ -1,19 +1,7 @@
 # ai4X Copilot Entry
 
-Read `.ai4x/BEHAVIOR.md` first, then `.ai4x/CONTEXT.md`. Paths printed here start at the repository root. Resolve Markdown links relative to the file containing the link.
+Start with `cat .ai4x/BEHAVIOR.md .ai4x/CONTEXT.md .ai4x/TEAM.md` or read those files in order. Run nothing in parallel. Wait for the text.
 
-Select exactly one route from the user's message. Any concrete task or question, including one introduced by a greeting, takes the task route. Only a standalone continuation greeting takes the Cold Start route.
+**Standalone continuation greeting.** The only remaining call is `python3 -B util/repository/session-binding.py --resume`. It loads the profile and checks the checkout and return route. End the turn with the failure reason or summarize the verified result, gaps and recommended next step. Use only returned evidence. Never start work on a greeting.
 
-## Task or question
-
-Load the owning Issue when the task has one. For a question about a repository change, read `.ai4x/governance/work-authority.md` before deciding which effects are authorized and where the work ends. Answer a hypothetical question from that contract. A direct PO assignment is independent of the Cold Start signal. If a required file read fails, check the resolved path and retry it. Report inaccessible authority if the owner remains unavailable.
-
-## Standalone continuation greeting
-
-Open `.ai4x/operation/session-continuity.md` at [Enter in a fresh session](../.ai4x/operation/session-continuity.md#enter-in-a-fresh-session). Complete each local step before starting the next:
-
-1. Read `.ai4x/TEAM.md`. Resolve the primary profile relative to that file and read its contents. If the profile text is unavailable, report its unresolved path and stop here.
-2. After receiving the role profile, run `git branch --show-current && git show HEAD:.ai4x/STATE.md` as one standalone tool call. If the current branch is not `trunk` and differs from the committed STATE binding, report both names and end the turn immediately.
-3. Run `./util/repository/verify-session-continuity.sh . --enter` and wait for its route. Only a successful, applicable route can authorize its specific lookup. When it requires GitHub evidence, read `.ai4x/binding/work-continuity.md` and use its exact repository, project owner and number. Follow the procedure's stop conditions.
-
-Canonical behavior, routing and delivery authority are owned by the linked Project Memory files.
+**Concrete task or question, even after a greeting.** Open the assigned profile linked from TEAM, follow CONTEXT and load the owning Issue when present. A permission question grants no authority to act. Resolve links relative to the containing file. Check a failed task read’s path before retrying and report inaccessible authority.

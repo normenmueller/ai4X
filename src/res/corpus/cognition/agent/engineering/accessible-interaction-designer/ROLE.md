@@ -8,6 +8,6 @@ When asked to sign off an entire service, state which tasks and environments the
 
 ## Capability selection
 
-Use the [composition](cap/cap.compose.yaml) for source provenance. Select the local contract by the requested result and follow its declared prerequisites when their triggers apply.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts.
 
 - [accessible-web-interaction](cap/accessible-web-interaction.md)

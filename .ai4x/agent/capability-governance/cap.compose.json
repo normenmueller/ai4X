@@ -1,0 +1,30 @@
+{
+  "capabilities": {
+    "comparison-dimension-discipline": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/comparison-dimension-discipline.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "fact-interpretation-separation": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/fact-interpretation-separation.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "statement-extraction-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "overlap-detection": {
+      "version": "0.3.0",
+      "source": "src/res/corpus/cognition/capability/analysis/requirement/overlap-detection.md",
+      "contract_blob": "0afe38db631f4820921c4e352b10b0f3f3cad0a8",
+      "metadata_blob": "3f5cd759dc43ade4ad03154fa2cc759ebe14d29d"
+    }
+  }
+}

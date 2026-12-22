@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Team",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "primary",
+    "roles",
+    "assignments",
+    "default",
+    "coauthor",
+    "independent_review",
+    "review_independence",
+    "remote_mutation_executor"
+  ],
+  "properties": {
+    "primary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "roles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "principal-adviser",
+        "ai-strategy",
+        "architecture",
+        "capability-governance",
+        "critical-reviewer",
+        "implementation",
+        "requirements",
+        "testing"
+      ],
+      "properties": {
+        "principal-adviser": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "ai-strategy": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "architecture": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "capability-governance": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "critical-reviewer": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "implementation": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "requirements": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "testing": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "assignments": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "AI suitability, model and tool limits, fallback",
+        "Domain boundaries, architecture decisions",
+        "Capability admission proposals, portfolio health and lifecycle",
+        "Independent challenge of a proposal or revision",
+        "Implementation against accepted criteria",
+        "Epic and Story refinement, testable requirements",
+        "Behavior-first verification, regression coverage"
+      ],
+      "properties": {
+        "AI suitability, model and tool limits, fallback": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Domain boundaries, architecture decisions": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Capability admission proposals, portfolio health and lifecycle": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Independent challenge of a proposal or revision": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Implementation against accepted criteria": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Epic and Story refinement, testable requirements": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Behavior-first verification, regression coverage": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "default": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "coauthor": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "independent_review": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "review_independence": {
+      "type": "boolean"
+    },
+    "remote_mutation_executor": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Work Authority",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "actors",
+    "technical_permission_grants_authority",
+    "remote_attribution",
+    "risk",
+    "reserved",
+    "transitions"
+  ],
+  "properties": {
+    "actors": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Product Owner",
+        "primary agent"
+      ],
+      "properties": {
+        "Product Owner": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "primary agent": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "technical_permission_grants_authority": {
+      "type": "boolean"
+    },
+    "remote_attribution": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "risk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Routine",
+        "Significant",
+        "Protected"
+      ],
+      "properties": {
+        "Routine": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Significant": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Protected": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "reserved": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "Ready",
+        "Merge",
+        "Done"
+      ],
+      "properties": {
+        "Ready": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Merge": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "Done": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "transitions": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "actor",
+              "manual",
+              "authorizes"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "to": {
+                "enum": [
+                  "Ready"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "manual": {
+                "type": "boolean"
+              },
+              "authorizes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "actor",
+              "requires"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "to": {
+                "enum": [
+                  "In progress",
+                  "In review"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "requires": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "minItems": 1,
+                "uniqueItems": true
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "actor",
+              "automatic_effect"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "to": {
+                "enum": [
+                  "Done"
+                ]
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "automatic_effect": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

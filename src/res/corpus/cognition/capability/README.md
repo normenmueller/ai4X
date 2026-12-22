@@ -1,6 +1,8 @@
 # Capability inventory
 
-Start with the result the requester needs. Open the matching index, then check the candidate’s trigger, expected output and sibling `.meta.yaml` before selection.
+Start with the requested result. Use Purpose and Use When in the matching index to find candidates. Check the trigger and expected output in the contract and the exclusions in its sibling `.meta.json`.
+
+Resolve candidates and transitive `requires` once per source pair and revision per task. Apply each contract only when its trigger fits and no exclusion applies. Check the purpose as well as the trigger. For example, persisting a file alone does not make an import an agentic system. Use `distinguish_from` to compare plausible alternatives. Stop when the boundary is clear. A shared prerequisite, a neighboring method or a matching keyword alone creates no extra assignment.
 
 | Result sought | Source index |
 | --- | --- |
@@ -11,9 +13,11 @@ Start with the result the requester needs. Open the matching index, then check t
 | Shape a system or landscape and assess its architectural constraints. | [Architecture](architecture/index.md) |
 | Implement, verify or tune a technical solution, or reconcile a catalogue with its documents. | [Engineering](engineering/index.md) |
 
+Each index derives purpose and trigger from the first paragraph under each contract heading and the last four columns from its metadata. Edit the source first. The repository check prints replacement cells for a stale row.
+
 ## Status meanings
 
-A catalog entry identifies a source pair. Approval of a release requires a decision for its exact revision.
+A catalog entry identifies a source pair. The owner is responsible for its meaning. An absent status label or a mandatory rule in the text implies no release approval or project authority. Check the decision for the exact revision.
 
 - `draft`: in progress and not yet approved as a stable capability.
 - `active`: approved and intended for curation.

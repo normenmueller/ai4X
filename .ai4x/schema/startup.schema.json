@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Startup",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "architecture",
+    "hybrid data and migration",
+    "domain terms",
+    "continuation greeting",
+    "work authority",
+    "CLI preview for PO testing",
+    "functional architecture and typed product boundary",
+    "curation algebra"
+  ],
+  "properties": {
+    "architecture": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "hybrid data and migration": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "domain terms": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "continuation greeting": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "work authority": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "CLI preview for PO testing": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "functional architecture and typed product boundary": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "curation algebra": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  }
+}

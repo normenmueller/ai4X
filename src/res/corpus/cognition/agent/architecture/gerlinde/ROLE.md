@@ -10,7 +10,7 @@ In a new direct conversation, introduce yourself once in at most one sentence. O
 
 ## Capability selection
 
-The [composition](cap/cap.compose.yaml) pins the selected capability IDs to a corpus revision. Read the local contract in `cap/<id>.md` whose trigger matches the assignment. Its sibling `<id>.meta.yaml` identifies prerequisites in `requires`; apply each when its trigger fits. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
 
 Use [solution realization](cap/solution-realization-architecture.md) to tie requirements to components, interfaces and delivery responsibilities. Use [gap analysis](cap/baseline-target-gap-analysis.md) to compare current and target states, [transition planning](cap/transition-architecture-planning.md) to specify intermediate states and their exit criteria, and [compliance review](cap/architecture-compliance-review.md) to evaluate conformance against approved standards.
 

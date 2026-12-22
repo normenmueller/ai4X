@@ -5,6 +5,7 @@ PREFIX ?= /usr/local
 override PREFIX := $(value PREFIX)
 export PREFIX
 
+JSON_PYTHON ?= python3
 GHC_VERSION := 9.10.3
 CABAL_VERSION := 3.16.1.0
 AI4X_LOCAL_TMP := $(CURDIR)/.ai4x/local/build-tmp
@@ -13,9 +14,9 @@ REQUIRED_FILES := \
 	.ai4x/.gitignore \
 	.ai4x/BEHAVIOR.md \
 	.ai4x/CONTEXT.md \
-	.ai4x/STATE.md \
+	.ai4x/startup.json \
 	.ai4x/TEAM.md \
-	.ai4x/binding/work-continuity.md \
+	.ai4x/binding/work-continuity.json \
 	.ai4x/context/architecture.md \
 	.ai4x/context/curation.md \
 	.ai4x/context/domain-language.md \
@@ -194,6 +195,8 @@ structure-check:
 	@python3 -B util/repository/tst/test-delivery.py
 	@python3 -B util/repository/tst/test-haskell-reuse.py
 	@ruby util/repository/tst/test-haskell-selection.rb
+	@$(JSON_PYTHON) -B .ai4x/utl/check_policy.py
+	@$(JSON_PYTHON) -B util/repository/tst/test-policy.py
 	@ruby util/repository/verify-project-memory.rb
 	@ruby util/repository/tst/test-project-memory.rb
 	@ruby util/repository/verify-corpus-compositions.rb

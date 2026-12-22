@@ -1,0 +1,254 @@
+"""Verify local routes and resolve a read-only Cold Start. Only --resume can contact GitHub."""
+
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+BINDING = ".ai4x/binding/work-continuity.json"
+LEGACY = ".ai4x/STATE.md"
+SIGNAL = "signal:cold-start"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", root, *args], stderr=subprocess.DEVNULL)
+
+
+def unique(pairs):
+    result = dict(pairs)
+    require(len(result) == len(pairs), "duplicate JSON key")
+    return result
+
+
+def decode(raw):
+    def invalid_number(token):
+        raise ValueError(f"invalid JSON number {token}")
+
+    return json.loads(raw.decode("utf-8"), object_pairs_hook=unique, parse_constant=invalid_number)
+
+
+def read_binding(raw, legacy):
+    require(len(raw) <= 8192, "oversize work-continuity binding")
+    if legacy:
+        # Only an explicitly referred historical checkout may use this format.
+        text = raw.decode("utf-8")
+        require(len(text.splitlines()) <= 80, "oversize historical binding")
+        require(text.startswith("# ai4X Work State\n"), "invalid legacy title")
+        require(re.findall(r"^## (.+)$", text, re.M) ==
+                ["Return context", "Route", "Authority boundary", "Concurrency limit"],
+                "invalid legacy sections")
+        require(not re.search(r"^(Status|Work status|Execution authorization|Gate status|Pull Request|HEAD|Revision): ", text, re.M),
+                "mutable legacy state")
+        require(not re.search(r"/(Users|home|var|private|tmp|Volumes|opt|mnt|srv)/|[A-Za-z]:\\", text),
+                "machine-local legacy path")
+        fields = unique(re.findall(r"^(Schema|Applies on branch|Owning Issue): (.*)$", text, re.M))
+        require(fields.get("Schema") == "ai4x-work-state-v1", "unknown legacy schema")
+        data = {"branch": fields.get("Applies on branch"), "issue": fields.get("Owning Issue")}
+    else:
+        data = decode(raw)
+        require(type(data) is dict and set(data) == {
+            "schema", "repository", "project_owner", "project_number", "branch", "issue"
+        }, "unexpected or missing work-continuity fields")
+        require(data["schema"] == "ai4x-work-continuity-v1", "unknown binding schema")
+        require(re.fullmatch(r"[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+", data["repository"]) and
+                re.fullmatch(r"[a-zA-Z0-9-]+", data["project_owner"]) and
+                type(data["project_number"]) is int and data["project_number"] > 0,
+                "invalid provider binding")
+
+    branch, issue = data["branch"], data["issue"]
+    require(type(branch) is str and branch and
+            git(".", "check-ref-format", "--branch", branch).decode("utf-8") == branch + "\n",
+            "invalid branch")
+    require(type(issue) is str and re.fullmatch(r"none|signal:cold-start|#[1-9][0-9]*", issue),
+            "invalid owning Issue")
+    require(issue != SIGNAL or branch == "trunk", "signal:cold-start binding requires trunk")
+    return data
+
+
+def return_point(root):
+    trailers = git(root, "log", "-1", "--format=%(trailers:key=AI4X-Return,unfold)").decode()
+    entries = [line.partition(":")[2].strip() for line in trailers.splitlines() if line.strip()]
+    require(len(entries) == 1 and entries[0], "missing or ambiguous direct return point")
+    return entries[0]
+
+
+def verify(root, label, mode):
+    legacy = bool(label == "ACTIVE target"
+                  and not git(root, "ls-tree", "HEAD", "--", BINDING)
+                  and git(root, "ls-tree", "HEAD", "--", LEGACY))
+    path = LEGACY if legacy else BINDING
+    file = root / path
+    require(file.is_file() and file.resolve() == file, f"{label} missing binding or symlink")
+    other = BINDING if legacy else LEGACY
+    require(not (root / other).exists(), f"{label} competing bindings")
+    data = read_binding(file.read_bytes(), legacy)
+    branch, issue = data["branch"], data["issue"]
+    if mode in ("runtime", "entry"):
+        require(git(root, "ls-files", "--", path), f"{label} binding is not tracked")
+    if mode == "entry":
+        require(not git(root, "ls-files", "--", other) and not git(root, "ls-tree", "HEAD", "--", other),
+                f"{label} competing tracked bindings")
+        require(not git(root, "ls-files", "-u", "--", path), f"{label} binding has unresolved merge stages")
+        try:
+            head = git(root, "show", "HEAD:" + path)
+        except subprocess.CalledProcessError:
+            raise ValueError(f"{label} HEAD binding is unavailable") from None
+        original = read_binding(head, legacy)
+        require(original == data, f"{label} binding differs: HEAD (branch={original['branch']}, issue={original['issue']}), "
+                f"worktree (branch={branch}, issue={issue})")
+        require(read_binding(git(root, "show", ":" + path), legacy) == data, f"{label} staged binding differs")
+        if not legacy:
+            for owner in ("team.json", "startup.json", "governance/work-authority.json"):
+                relative = ".ai4x/" + owner
+                target = root / relative
+                require(target.resolve() == target and target.is_file() and git(root, "ls-files", "--", relative),
+                        f"{label} missing tracked entry file {owner}")
+                contents = decode(target.read_bytes())
+                require(isinstance(contents, dict) and contents and
+                        contents == decode(git(root, "show", "HEAD:" + relative)) ==
+                        decode(git(root, "show", ":" + relative)), f"{label} changed entry file {owner}")
+            if issue == "none":
+                return_point(root)
+    print(branch)
+    print(issue)
+    if not legacy:
+        print(data["repository"], data["project_owner"], data["project_number"])
+
+
+def select(matches):
+    require(type(matches) is list, "invalid signal response")
+    require(len(matches) == 1, f"expected exactly one open signal Issue, found {len(matches)}. "
+            f"Confirm which open Issue should carry the {SIGNAL} label. Leave Issues open.")
+    candidate = matches[0]
+    require(type(candidate) is dict and set(candidate) == {"number"} and
+            type(candidate["number"]) is int and candidate["number"] > 0,
+            "invalid Issue number")
+    return candidate["number"]
+
+
+ISSUE_QUERY = """
+query($owner:String!, $repo:String!, $number:Int!) {
+  viewer { login }
+  repository(owner:$owner, name:$repo) {
+    nameWithOwner
+    issue(number:$number) {
+      number title state body url
+      labels(first:100) { nodes { name } }
+      comments(last:3) { pageInfo { hasPreviousPage } nodes { body } }
+      projectItems(first:100) { nodes {
+        project { number owner { ... on User { login } ... on Organization { login } } }
+        status:fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+      } }
+    }
+  }
+}
+"""
+
+
+def github(*args):
+    env = os.environ.copy()
+    for key in ("GH_TOKEN", "GITHUB_TOKEN", "GH_HOST"):
+        env.pop(key, None)
+    response = subprocess.run(["gh-gertrud", *args], env=env, capture_output=True, timeout=30)
+    require(response.returncode == 0, "GitHub lookup failed, check gh-gertrud access")
+    return decode(response.stdout)
+
+
+def checkpoint(binding, route, actor):
+    repo = binding["repository"]
+    if route == SIGNAL:
+        number = select(github("issue", "list", "--repo", repo, "--state", "open",
+                               "--label", SIGNAL, "--limit", "2", "--json", "number"))
+    else:
+        number = int(route.removeprefix("#"))
+
+    owner, name = repo.split("/")
+    result = github("api", "graphql", "-f", "query=" + ISSUE_QUERY, "-f", "owner=" + owner,
+                    "-f", "repo=" + name, "-F", f"number={number}")
+    require(not result.get("errors"), "incomplete GitHub response")
+    data = result["data"]
+    require(data["viewer"]["login"] == actor, "unexpected GitHub identity")
+    repository = data["repository"]
+    require(repository["nameWithOwner"] == repo, "repository changed")
+    issue = repository["issue"]
+    require(issue and issue["number"] == number and issue["state"] == "OPEN",
+            f"Issue #{number} missing, changed or closed")
+    if route == SIGNAL:
+        require(any(label["name"] == SIGNAL for label in issue["labels"]["nodes"]),
+                f"Issue #{number} lost the signal")
+    board = {"number": binding["project_number"], "owner": {"login": binding["project_owner"]}}
+    items = [item for item in issue["projectItems"]["nodes"] if item["project"] == board]
+    require(len(items) == 1 and items[0]["status"] and items[0]["status"]["name"].strip(),
+            f"Issue #{number} has no unique status on the bound project")
+    return {"number": number, "title": issue["title"], "url": issue["url"],
+            "status": items[0]["status"]["name"], "body": issue["body"],
+            "older_comments_omitted": issue["comments"]["pageInfo"]["hasPreviousPage"],
+            "latest_comments": [comment["body"] for comment in issue["comments"]["nodes"]]}
+
+
+def resume(root):
+    # Read the assigned role before inspecting the checkout. Never execute a referred script.
+    memory = root / ".ai4x"
+    team = decode((memory / "team.json").read_bytes())
+    role = team["roles"][team["primary"]]
+    require(re.fullmatch(r"agent/[a-z0-9-]+/ROLE\.md", role) and
+            f"]({role})" in (memory / "TEAM.md").read_text(), "unresolved primary role")
+    profile = memory / role
+    require(profile.resolve() == profile and profile.is_file(), f"unavailable profile {role}")
+    text = profile.read_text()
+    require(text.strip(), f"empty profile {role}")
+
+    branch = git(root, "branch", "--show-current").decode().strip()
+    require(branch, "missing branch")
+    raw = git(root, "show", "HEAD:" + BINDING)
+    expected = decode(raw)["branch"]
+    require(branch == "trunk" or branch == expected,
+            f"current branch {branch} differs from committed branch {expected}")
+    binding = read_binding(raw, False)
+    verifier = Path(__file__).with_name("verify-session-continuity.sh")
+    local = subprocess.run([verifier, root, "--enter", "--route"], capture_output=True)
+    require(local.returncode == 0, local.stderr.decode().strip() or "entry verification failed")
+    path, target_branch, route = local.stdout.decode().split("\0")
+    target = Path(path)
+    require(branch == git(root, "branch", "--show-current").decode().strip() and
+            raw == git(root, "show", "HEAD:" + BINDING), "checkout changed during entry")
+    require(text == git(root, "show", "HEAD:.ai4x/" + role).decode(), "changed primary profile")
+    if target != root:
+        registered = git(root, "worktree", "list", "--porcelain", "-z").split(b"\0")
+        require(b"worktree " + os.fsencode(target) in registered, "unregistered referred worktree")
+    result = {"role": team["primary"], "profile": text, "branch": target_branch, "read_only": True}
+    if route == "none":
+        result["assignment"] = "direct PO assignment, no Issue required for this return"
+        if (target / BINDING).exists():
+            result["return_context"] = return_point(target)
+        else:
+            previous = git(target, "show", "HEAD:" + LEGACY).decode()
+            context = previous.partition("## Return context")[2].partition("## Route")[0].strip()
+            require(context, "missing historical return context")
+            result["return_context"] = context
+    else:
+        policy = decode(git(root, "show", "HEAD:.ai4x/governance/work-authority.json"))
+        result["issue"] = checkpoint(binding, route, policy["actors"]["primary agent"])
+    return result
+
+
+if __name__ == "__main__":
+    try:
+        if sys.argv[1:] == ["--resume"]:
+            os.environ["GIT_OPTIONAL_LOCKS"] = "0"
+            print(json.dumps(resume(Path.cwd()), ensure_ascii=False))
+        elif sys.argv[1:] == ["--select"]:
+            print(select(decode(sys.stdin.buffer.read())))
+        else:
+            _, root, label, mode = sys.argv
+            require(mode in ("entry", "runtime", "static"), "unknown check")
+            verify(Path(root).resolve(), label, mode)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, subprocess.SubprocessError, RuntimeError) as error:
+        sys.exit(f"[ai4x] ERROR session-continuity: {error}")

@@ -315,12 +315,12 @@ while IFS= read -r future_file; do
       profile_file=${relative_future#src/res/corpus/cognition/agent/*/*/}
       case "$profile_file" in
         cap/*/*) ;;
-        ROLE.md | cap/cap.compose.yaml | cap/*.md | cap/*.meta.yaml) continue ;;
+        ROLE.md | cap/cap.compose.json | cap/*.md | cap/*.meta.json) continue ;;
       esac
       ;;
-    src/res/corpus/schema/capability-meta.schema.yaml) continue ;;
-    src/res/corpus/governance/index.yaml | src/res/corpus/governance/*.md) continue ;;
-    src/res/corpus/cognition/capability/*.md | src/res/corpus/cognition/capability/*.meta.yaml) continue ;;
+    src/res/corpus/schema/capability-meta.schema.json | src/res/corpus/schema/capability-source.schema.json | src/res/corpus/schema/composition.schema.json | src/res/corpus/schema/governance-index.schema.json) continue ;;
+    src/res/corpus/governance/index.json | src/res/corpus/governance/*.md) continue ;;
+    src/res/corpus/cognition/capability/*.md | src/res/corpus/cognition/capability/*.meta.json) continue ;;
   esac
   fail workspace "$relative_future" 'later product surface was materialized'
 done <<EOF

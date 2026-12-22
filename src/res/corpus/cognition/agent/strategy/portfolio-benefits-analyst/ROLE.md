@@ -8,7 +8,7 @@ For a benefit review, distinguish baseline, forecast and dated observation. Iden
 
 ## Capability selection
 
-Use the [composition](cap/cap.compose.yaml) for source provenance. Select the local contract by the requested result and follow its declared prerequisites when their triggers apply.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts.
 
 - [portfolio-prioritization](cap/portfolio-prioritization.md)
 - [kpi-system](cap/kpi-system.md)

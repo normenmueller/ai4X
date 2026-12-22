@@ -27,6 +27,16 @@ flowchart TD
 
 ## Before changing code
 
+For repository checks, install the [JSON Schema dependency](util/repository/requirements.txt) in an isolated Python environment. Run the checks in that environment or pass its interpreter to Make with `JSON_PYTHON`.
+
+```sh
+python3 -m venv .ai4x/local/checks/venv
+. .ai4x/local/checks/venv/bin/activate
+python -m pip install -r util/repository/requirements.txt
+```
+
+See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/structured-data.md) for the format choices and verification commands.
+
 1. Read `.ai4x/BEHAVIOR.md` and `.ai4x/CONTEXT.md`.
 2. Confirm the intended outcome and acceptance criteria. Follow [work authority](.ai4x/governance/work-authority.md#risk-paths) to determine when a Ready Issue is required.
 3. Load only the context, source, tests, and documentation needed for the change.

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Agentic Artifacts",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "points_per_dimension",
+    "dimensions"
+  ],
+  "properties": {
+    "points_per_dimension": {
+      "const": 1
+    },
+    "dimensions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "application"
+      ],
+      "properties": {
+        "text": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Structure",
+            "Authority",
+            "Meaning",
+            "Verifiability",
+            "Boundaries and reading cost"
+          ],
+          "properties": {
+            "Structure": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Authority": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Meaning": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Verifiability": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Boundaries and reading cost": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "application": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "Discovery",
+            "Selection",
+            "Execution",
+            "Authority",
+            "Human approval"
+          ],
+          "properties": {
+            "Discovery": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Selection": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Execution": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Authority": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "Human approval": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    }
+  }
+}

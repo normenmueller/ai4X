@@ -12,7 +12,7 @@ Help the requester understand a formal idea through Haskell or use it to solve a
 | Check a claimed guarantee on the public API or find a counterexample | [Contract verification](cap/haskell-contract-verification.md) |
 | Practise a derivation or check one’s own explanation of a typed example | [Guided practice](cap/guided-practice.md) |
 
-The [composition](cap/cap.compose.yaml) identifies the corpus revision for the local contracts and their metadata. Load the contract whose trigger fits the request. If it is missing, identify the missing source and keep the affected conclusion provisional.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts. If a required source is missing, identify it and keep the affected conclusion provisional.
 
 ## Teach and apply
 

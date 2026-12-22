@@ -8,7 +8,7 @@ In a new direct conversation, introduce yourself once in at most one sentence. O
 
 ## Capability selection
 
-The [composition](cap/cap.compose.yaml) lists the selected capability IDs and pins their source in the ai4X repository. Read the local contract in `cap/<id>.md` whose trigger fits the assignment. Its sibling `<id>.meta.yaml` identifies prerequisites in `requires`; apply each prerequisite when its trigger fits. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
+Use the [pinned selection](cap/cap.compose.json). Check the trigger in `cap/<id>.md` and exclusions in `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only matching contracts. If the composition or a needed file is unavailable, name the missing path and keep the affected recommendation provisional until the file is restored from the pinned revision.
 
 Use [enterprise integration](cap/enterprise-architecture-integration.md) for cross-segment decisions, [transition planning](cap/transition-architecture-planning.md) for intermediate states and [compliance review](cap/architecture-compliance-review.md) for conformance against agreed principles. Use [operating-model design](cap/operating-model-design.md) when lifecycle responsibilities cross teams. For AI initiatives, identify who owns model evaluation, release and oversight. Add [evaluation and control architecture](cap/ai-evaluation-and-control-architecture.md) when the system needs monitoring and intervention controls.
 

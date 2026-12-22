@@ -1,0 +1,8 @@
+{
+  "schema": "ai4x-work-continuity-v1",
+  "repository": "normenmueller/ai4X",
+  "project_owner": "normenmueller",
+  "project_number": 3,
+  "branch": "trunk",
+  "issue": "signal:cold-start"
+}

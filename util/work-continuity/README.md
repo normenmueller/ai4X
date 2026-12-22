@@ -20,7 +20,7 @@ RemoteCheckpoint<Verified>
 
 The configured GitHub remote owns tracked work. Live Issues and the project
 board own work state. Accepted semantics belong in tracked context and source;
-return context belongs in the tracked STATE router and the owning Issue.
+return context belongs in the tracked work-continuity binding and the owning Issue.
 A chat, ignored file, backup archive, or local Git ref must not be the sole owner
 of anything required to continue current work.
 
@@ -33,11 +33,9 @@ of anything required to continue current work.
    off `trunk`; a remote branch is sufficient to preserve it.
 3. Persist decisions and the next discussion point in the owning Issue. Check
    native relationships and board state without inventing lifecycle approvals.
-4. Make the return candidate discoverable from `trunk`. Its STATE remains
-   dormant there; bounded read-only discovery resolves the candidate's live
-   owners, including work still in `Refinement`.
+4. Make the return candidate discoverable from `trunk`. A read-only lookup of the unique open signal Issue resolves the current checkpoint, including work still in `Refinement`.
 5. Clone `trunk` from GitHub into an independent directory. Prove that the
-   facade, STATE, Issue, project item, remote work branch, and required tracked
+   facade, binding, Issue, project item, remote work branch, and required tracked
    files reconstruct the route without the original workspace or any archive.
 6. Verify required content on a separate fresh clone of the work branch and run
    the proportionate repository gates. Record exact revisions and observations
@@ -45,7 +43,7 @@ of anything required to continue current work.
 7. Declare readiness only when no necessary fact or artifact remains local-only.
 
 Use [RECOVERY.md](RECOVERY.md) after the reset. The sole target
-binding is [GitHub](../../.ai4x/binding/work-continuity.md).
+binding is [GitHub](../../.ai4x/binding/work-continuity.json).
 
 ## Historical bootstrap material
 

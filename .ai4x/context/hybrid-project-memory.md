@@ -14,7 +14,7 @@ The table defines the target design. For each existing group, its current files 
 
 | What a consumer needs | Target source or representation |
 | --- | --- |
-| Behavior, instructions, exceptions and recovery | Markdown |
+| Behavior, instructions, judgment-based exceptions and recovery | Markdown |
 | Domain knowledge, reasons and decision criteria | Markdown |
 | Role descriptions and the meaning of capabilities | Markdown |
 | Task routing, role assignments and capability composition | JSON |
@@ -25,7 +25,7 @@ The table defines the target design. For each existing group, its current files 
 | Current work, priority, lifecycle decisions and status changes | Live GitHub Issues, Projects and pull requests |
 | A snapshot for a specific consumer | Derived JSON with its source and observation time |
 
-Use Markdown to explain a rule and link to its machine-readable owner. Keep snapshots disposable. For a fresh continuation greeting, follow the [Cold Start procedure](../operation/session-continuity.md) in order. For a direct assignment, use its own scope and owning Issue when present. Never restore an approval from a snapshot. Keep entry files small and load only the contracts required by the task.
+Keep purpose, judgment and recovery in Markdown. Store machine-consumed conditions and exceptions once in JSON. Enforce them in code, reusing existing readers and checks first. Keep fixed execution order in the reader unless another consumer needs it as data. Replace redundant instructions and measure the reads or steps saved. Keep provenance limits and permissions visible after parsing. Comments and disposable snapshots never own a decision. For a fresh continuation greeting, follow the [Cold Start procedure](../operation/session-continuity.md) in order. For a direct assignment, use its own scope and owning Issue when present. Never restore an approval from a snapshot. Keep entry files small and load only the contracts required by the task.
 
 ## 3. Check a decision against the event
 
@@ -49,7 +49,7 @@ Prioritize the switch to JSON. Introduce a new group of structured files in JSON
 
 A common representation lets consumers share schemas, fixtures and validation logic. Conversion costs include updating readers, preserving types and proving that references to historical inventories still resolve.
 
-Preserve meaning across the conversion. A renamed file can have different bytes even when its decoded fields agree. Validate the original against its pinned revision, then compare the converted values and selected capabilities. Preserve version history and cite the conversion evidence. Treat the [existing schema proposal](../../src/res/corpus/schema/capability-meta.schema.yaml) as a draft. Changing formats cannot approve new requirements.
+Preserve meaning across the conversion. A renamed file can have different bytes even when its decoded fields agree. Validate the original against its pinned revision, then compare the converted values and selected capabilities. Preserve version history and cite the conversion evidence. Treat the [existing schema proposal](../../src/res/corpus/schema/capability-meta.schema.json) as a draft. Changing formats cannot approve new requirements.
 
 ## 6. Verify adoption
 

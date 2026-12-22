@@ -6,21 +6,4 @@ For a change to existing behavior, give the primary agent the current and expect
 
 ## Local capabilities
 
-Load the contracts under `cap/` when their triggers apply. The selection includes their declared dependencies.
-
-Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each contract and its sibling `.meta.yaml` are copied from that revision.
-
-| Capability | Version | Path at source revision |
-| --- | --- | --- |
-| [clarification-before-guessing](cap/clarification-before-guessing.md) | 0.2.0 | `src/resources/corpus/capability/collaboration/clarification/clarification-before-guessing.md` |
-| [deterministic-reasoning](cap/deterministic-reasoning.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md` |
-| [statement-extraction-rigor](cap/statement-extraction-rigor.md) | 0.2.0 | `src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md` |
-
-## Specification capabilities
-
-Source: ai4X corpus, Git commit `a55132292e2561fcfa310ec9126939094f35a9f6`. Each contract and its sibling `.meta.yaml` are copied from that revision.
-
-| Capability | Version | Path at source revision |
-| --- | --- | --- |
-| [ambiguity-detection](cap/ambiguity-detection.md) | 0.2.1 | `src/resources/corpus/capability/analysis/requirement/ambiguity-detection.md` |
-| [requirement-formalization](cap/requirement-formalization.md) | 0.1.0 | `src/resources/corpus/capability/analysis/requirement/requirement-formalization.md` |
+[Selection, versions and sources](cap.compose.json) · [How to apply a capability](../../TEAM.md)

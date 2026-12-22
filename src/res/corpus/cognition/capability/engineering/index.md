@@ -55,7 +55,7 @@ Implement, verify or tune a technical solution, or reconcile a catalogue with it
 
 | ID | File | Purpose | Use When | Do Not Use When | Distinguish From | Requires | Conflicts |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `accessible-web-interaction` | [accessible-web-interaction.md](web/accessible-web-interaction.md) (draft) | Design and verify an operable web interaction. | A rendered control, status update or layout changes how a person completes a task. | The work is confined to a service interface. | interface-contract-first: caller expectations and failure semantics. | `[]` | `[]` |
+| `accessible-web-interaction` | [accessible-web-interaction.md](web/accessible-web-interaction.md) (draft) | Design and verify a browser interaction that a user can complete with a keyboard, with assistive technology and at a narrow viewport. | Use when a visible control, status update or responsive layout changes how someone completes a task in a web page. | The task concerns an internal service interface with no user-facing interaction. | interface-contract-first: Interface contracts establish the expectations of callers. This capability checks how a person operates and perceives a rendered web interaction. | `[]` | `[]` |
 
 ## Bibliography
 

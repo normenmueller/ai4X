@@ -1,0 +1,29 @@
+{
+  "capabilities": {
+    "clarification-before-guessing": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/collaboration/clarification/clarification-before-guessing.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "deterministic-reasoning": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/deterministic-reasoning.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "statement-extraction-rigor": {
+      "version": "0.2.0",
+      "source": "src/resources/corpus/capability/analysis/evidence/statement-extraction-rigor.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "ambiguity-detection": {
+      "version": "0.2.1",
+      "source": "src/resources/corpus/capability/analysis/requirement/ambiguity-detection.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    },
+    "requirement-formalization": {
+      "version": "0.1.0",
+      "source": "src/resources/corpus/capability/analysis/requirement/requirement-formalization.md",
+      "revision": "a55132292e2561fcfa310ec9126939094f35a9f6"
+    }
+  }
+}

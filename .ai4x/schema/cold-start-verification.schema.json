@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "greeting": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checked_routes": {
+      "type": "object",
+      "properties": {
+        "branch_mismatch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "trunk": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch_issue": {
+          "type": "string",
+          "minLength": 1
+        },
+        "direct": {
+          "type": "string",
+          "minLength": 1
+        },
+        "referral": {
+          "type": "string",
+          "minLength": 1
+        },
+        "missing_evidence": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "branch_mismatch",
+        "trunk",
+        "branch_issue",
+        "direct",
+        "referral",
+        "missing_evidence"
+      ],
+      "additionalProperties": false
+    },
+    "signal_cases": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "properties": {
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "number"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "matches",
+          "expected"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "greeting",
+    "checked_routes",
+    "signal_cases"
+  ],
+  "additionalProperties": false
+}
