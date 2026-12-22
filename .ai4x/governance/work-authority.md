@@ -85,6 +85,21 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
+### Hand off a CLI preview for PO testing
+
+Gertrud must complete these steps in order for every ai4X CLI build handed to the PO for hands-on testing. Use the fully qualified Homebrew formula from the designated tap. Developers retain the [Make workflow](../../INSTALL.md) in a separate prefix. PR review alone does not trigger a local installation. Tap changes, artifact publication and releases require their own authorization.
+
+Bind the candidate to its exact source commit, target architecture, archive SHA-256 and a unique, increasing Homebrew preview version. Keep the same candidate throughout. If no previous preview is installed, first install a verified older preview of the same formula. For the first handoff prepare two distinct versions. A reinstall or a no-op cannot demonstrate an upgrade.
+
+1. **Upgrade.** Record the installed baseline version. Run `brew upgrade <formula>` and verify the transition to the candidate version.
+2. **Check the upgrade.** Outside the checkout, confirm that `ai4x` resolves to the candidate's Homebrew executable. Check its reported CLI version and exercise basic commands. Use the package version and executable identity to distinguish previews that share a CLI version.
+3. **Uninstall.** Run `brew uninstall <formula>`. Confirm the formula is absent and its installed executable and links are gone. Preserve user data and unrelated installations. Report any other `ai4x` on the search path.
+4. **Install fresh.** Run `brew install <formula>` from the same tap and verify that Homebrew installed the same candidate.
+5. **Verify the fresh install.** Run `brew test <formula>`. In a fresh interactive login shell outside any checkout, with the PO's normal environment, verify the resolved executable again. Run `ai4x --version`, `ai4x --help` and the Story-specific tests against that installation. Check the expected output and exit statuses.
+6. **Hand over.** Leave the verified Homebrew candidate installed and ready to run in a new terminal. Give the PO the tested commit, preview version, executable path, results of both installation paths and the scenarios to try.
+
+If a step fails or lacks evidence, withhold the handoff. Report the failed step and current installation state. Correct the cause within scope and repeat the affected checks in order. A changed candidate requires a new preview version and the full sequence.
+
 ### Record a working agreement during a Story
 
 When the PO adopts an improvement to how the team works, record it in the owning Project Memory file. Check the corresponding Corpus contract and update it in the same PR if the lesson applies across projects. If the change belongs to the active Story’s acceptance criteria, include it in its draft PR. Otherwise, deliver the working agreement in a small, separate PR against `trunk`. The PO’s agreement authorizes the documentation change without a separate tracking Issue. Separate implementation work, such as changing CI, follows its own work contract.
