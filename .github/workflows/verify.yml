@@ -78,7 +78,7 @@ jobs:
               .github/workflows/verify.yml \
               .github/agents/reviewer.md \
               doc/examples/example.sh \
-              src/foundation/core/src/AI4X/Core.hs \
+              src/lib/core/src/AI4X/Core.hs \
               future/README.md; do
               if is_documentation_path "$path"; then
                 printf '::error::technical or unknown path was accepted as documentation: %s\n' "$path"

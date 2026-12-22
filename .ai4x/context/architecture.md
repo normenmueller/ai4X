@@ -18,24 +18,17 @@ On disagreement, use the owner for that fact kind. Preserve local changes and fa
 
 `.ai4x/STATE.md` is tracked branch-bound return context, not mutable work state. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. `.ai4x/TEAM.md` owns lean collaboration routing, while `.ai4x/governance/work-authority.md` owns the project-instance risk and authority model.
 
-The complete planned directory skeleton is intentionally tracked as a memory aid. Its `.gitkeep` markers are location commitments, not permission to invent empty contracts or speculative implementations. Materialize content through small, verified vertical slices.
+Keep existing `.gitkeep` markers for planned locations until a decision changes them. Add library directories with the first concrete use case so a responsibility alone does not create an empty package.
 
 The reboot preserves the cognitive contracts and their YAML metadata under `src/resources/corpus/capability/`. Its indexes group contracts by the work they perform. They are source material for later curation. A versioned Corpus release identifies the capabilities admitted for product use.
 
-The target layout for project entry is `src/cli/` for the Haskell client, `src/lib/` for the reusable ai4X library (including host adapters), and `src/res/` for distributed resources. Keep argument parsing, terminal output, and process exit behavior in the CLI. Use the shared Cabal workspace to build the executable from `src/cli/`. Move existing library packages and resources only in their owning slices. [CLI Story #233](https://github.com/normenmueller/ai4X/issues/233)
-
-The existing product packages and resources are organized by responsibility:
-
-- `foundation/` owns stable, cross-cutting contracts;
-- `domains/` owns ai4X product semantics;
-- `interfaces/` owns thin entry points and host adapters;
-- `resources/` owns declarative, versioned product resources.
+The [Cabal workspace](../../src/cabal.project) contains the thin Haskell client in `src/cli/` and reusable packages in `src/lib/`. Keep argument parsing, terminal output and process exit behavior in the CLI. See [Haskell client and library boundaries](#haskell-client-and-library-boundaries) for the package and responsibility map. Distributed resources remain in `src/resources/` until the [move to `src/res/`](https://github.com/normenmueller/ai4X/issues/246).
 
 Use singular names for ai4X domain directories in product resources and Project Memory. The documentation branch prefix and its worktree grouping directory also use singular `doc/`. See the [delivery conventions](../../CONTRIBUTING.md#delivery). Keep `src/resources/` as the common root. The paths for reusable agent profiles, project roles and capability definitions are `src/resources/corpus/agent/<use-case-domain>/<name>/`, `.ai4x/agent/<role>/` and `src/resources/corpus/capability/`, respectively. Reusable assurance packs belong under `src/resources/corpus/assurance/<pack>/`.
 
-Dependencies point inward: `interfaces -> domains -> foundation`. All three use typed access to `resources`; `foundation` never imports `domains` or `interfaces`, and `domains` never imports `interfaces`. Product semantics do not belong in CLI or adapter code, and executable business rules do not belong in resources.
+Keep dependencies pointing inward. Operations use shared types and adapter interfaces. Core stays independent of operations and adapters. Domain rules stay in the library, outside CLI and host format code. Use typed access to declarative resources and keep executable rules in code.
 
-The [Cabal project](../../src/cabal.project) in `src/` lists the current workspace packages. Add packages through the implementation slices that need them. `light` and `policy` are not independent source roots: a future Light edition must be expressed as a justified bundle or skeleton, while policy belongs to Corpus Governance or Assurance packs.
+`light` and `policy` are not independent source roots: a future Light edition must be expressed as a justified bundle or skeleton, while policy belongs to Corpus Governance or Assurance packs.
 
 The [formal boundary](need-to-capability.md#formal-boundary) specifies Dhall for authoritative project declarations and Haskell for closed product semantics. It owns the terminology for this design. Prototype and historical evidence remain outside `trunk` until a product slice deliberately adopts a proven result.
 
@@ -53,6 +46,31 @@ The Need-to-Capability ownership flow is tracked in [need-to-capability.md](need
 When the PO adopts an architecture decision that governs future work, record it in the owning tracked Project Memory section. State when the rule applies, what the agent must do, why it matters and how the PO can verify the outcome. Link the section from the applicable task entry. Cite the decision Issue when one exists. Keep proposals, work status and run results in their respective owners. For a recurring human question, add a short example under `doc/` and link to the rule.
 
 ## Haskell client and library boundaries
+
+[Library layout decision #245](https://github.com/normenmueller/ai4X/issues/245). Use the short directories below for source paths and the full Cabal names for dependencies and test components. Check both the workspace and [editor configuration](../../src/hie.yaml) when moving a package. Run `make verify` to check the package identities, public modules, dependencies, tests and installed CLI.
+
+| Under `src/lib/` | Cabal package | Responsibility |
+| --- | --- | --- |
+| `core/` | `ai4x-core` | Shared identities and digests |
+| `ctx/` | `ai4x-context-protocol` | Host-neutral context transport |
+| `decl/` | `ai4x-declaration-protocol` | Declaration formats and codecs |
+| `gen/` | `ai4x-generation` | Read and validate an accepted Generation |
+
+The former domain markers mixed operations, models and shipped resources. Use the following responsibilities to place new work. Choose concrete modules when a caller needs them.
+
+| Former marker | Responsibility |
+| --- | --- |
+| `project-entry` | Library operations for `init` and `inject` |
+| `intent` | Intent types and validation for `scout` |
+| `curation` | Domain logic and operations for `curate` |
+| `collaboration`, `work-management`, `governance` | Curation owns the Operating Model. Resources supply its definitions. |
+| `declaration` | Curation decides when to persist accepted configuration using the declaration codecs. |
+| `activation` | Library operations for `spawn plan` and `spawn apply` |
+| `check` | Read-only coherence checks for `doctor` |
+| `assurance` | The library checks and issues receipts. Resources supply assurance packs. |
+| `corpus` | The library selects and validates entries from the distributed Corpus. |
+| `bundle` | Resources supply bundles. Add assembly logic when a use case needs it. |
+| `adapters/codex`, `adapters/github` | Library adapters for Codex and GitHub Copilot, respectively, as described below |
 
 Keep `Main` as the executable entry and expose `AI4X.CLI.runCLI` from the private client library. Under `AI4X.CLI`, `Command` defines client requests, `Options` parses arguments with optparse-applicative, and `Output` renders responses. The facade handles the process streams and exit status. Introduce a CLI error module when distinct client failures need a shared representation, as in [#235](https://github.com/normenmueller/ai4X/issues/235).
 
