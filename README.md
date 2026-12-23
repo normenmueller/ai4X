@@ -14,7 +14,11 @@
 
 ## Why
 
-I believe that insight work must be understandable, reproducible, and kept under explicit control if people are to have an honest good time together (`#hgtt`).
+I believe in having an honest good time together ([`#hgtt`](doc/hgtt.md)). For me, that starts with sharing what we know, what motivates us, and what we expect from one another.
+
+Sharing our knowledge and insights creates common ground for mutual understanding and honesty.
+
+Insight work must therefore be understandable, reproducible, and kept under explicit control.
 
 Decisions, outcomes, and changes should be understood, reviewed, and owned together.
 
