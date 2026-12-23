@@ -14,6 +14,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / ".ai4x/local/cli-previews"
+GMP = Path("/opt/homebrew/opt/gmp")
 SERIES = "0.1.0-preview."
 
 
@@ -30,13 +31,17 @@ def next_version(directory, number):
     return SERIES + number
 
 
-def runtime(arch, build, linkage):
+def runtime(arch, build, linkage, defined_symbols):
     target = re.search(r"platform\s+(?:1|MACOS)\s+minos\s+([0-9.]+)", build)
     if arch != "arm64" or not target:
         raise ValueError("Expected an arm64 macOS executable with a minimum OS version")
     libraries = [line.strip().split(" (", 1)[0] for line in linkage.splitlines()[1:]]
-    if not libraries or any(not lib.startswith("/usr/lib/") for lib in libraries):
-        raise ValueError(f"Expected only macOS system libraries, found {libraries}")
+    # GHCup can link GMP objects from ghc-bignum even when otool lists only system libraries.
+    if re.search(r"\s___gmp", defined_symbols):
+        raise ValueError("Found embedded GMP symbols")
+    gmp = str(GMP / "lib/libgmp.10.dylib")
+    if gmp not in libraries or any(lib != gmp and not lib.startswith("/usr/lib/") for lib in libraries):
+        raise ValueError(f"Expected Homebrew GMP and macOS system libraries, found {libraries}")
     return {"arch": arch, "min_macos": target[1], "libraries": libraries}
 
 
@@ -48,6 +53,8 @@ def licenses(plan, destination):
     pending = [next(key for key, unit in units.items() if unit.get("component-name") == "exe:ai4x")]
     visited = set()
     destination.mkdir()
+    for name in ("README", "COPYING", "COPYING.LESSERv3"):
+        shutil.copyfile(GMP / name, destination / f"gmp-{name}")
     while pending:
         key = pending.pop()
         if key in visited:
@@ -111,7 +118,7 @@ def build(number):
                         "src/cabal.project", "src/cabal.project.freeze"], cwd=ROOT, check=True)
         subprocess.run(["tar", "-xf", snapshot], cwd=work, check=True)
         src = work / "src"
-        args = ["exe:ai4x", "--prefix=/usr/local"]
+        args = ["exe:ai4x", "--prefix=/usr/local", f"--ghc-options=-L{GMP}/lib -lgmp"]
         subprocess.run(["cabal", "build", *args], cwd=src, check=True)
         plan = json.loads((src / "dist-newstyle/cache/plan.json").read_text())
         payload = work / "package"
@@ -124,7 +131,7 @@ def build(number):
         if b"/Users/" in binary.read_bytes():
             raise ValueError("The packaged binary contains a local user path")
         dependencies = runtime(output("lipo", "-archs", binary), output("otool", "-l", binary),
-                               output("otool", "-L", binary))
+                               output("otool", "-L", binary), output("nm", "-gU", binary))
         if (output(binary, "--version", cwd=work) != "ai4X, v0.1, (C) 2026 nemron"
                 or "Usage: ai4x" not in output(binary, "--help", cwd=work)):
             raise ValueError("Unexpected CLI version or help")

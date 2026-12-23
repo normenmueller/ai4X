@@ -2,7 +2,7 @@
 
 ## Homebrew preview on Apple Silicon
 
-Use native arm64 Homebrew on macOS. Check the preview's minimum macOS version with the tap maintainer. The prebuilt CLI uses macOS system libraries and needs neither GHC nor Cabal. The preview is available only to authorized users of the private tap.
+Use native arm64 Homebrew under `/opt/homebrew` on macOS. Check the preview's minimum macOS version with the tap maintainer. Homebrew installs GMP as a runtime dependency. The prebuilt CLI otherwise uses macOS system libraries and needs neither GHC nor Cabal. The preview is available only to authorized users of the private tap.
 
 Follow the private distribution instructions to add the tap. Set `AI4X_TAP` to the exact `owner/tap` name shown by `brew tap`. Run these commands outside a checkout.
 
@@ -32,7 +32,7 @@ To keep both installations, choose a separate prefix outside Homebrew and off yo
 
 ## Build a preview for the tap maintainer
 
-Use a clean checkout of the tested commit on Apple Silicon with the source toolchain above, GHCup's macOS distribution including its license files, Xcode Command Line Tools and Python 3.10 or later. Run `make verify` as described in [CONTRIBUTING.md](CONTRIBUTING.md#before-changing-code). Agree on the next unused positive number with the maintainer. It must exceed every previous preview number, including builds in other checkouts.
+Use a clean checkout of the tested commit on Apple Silicon with the source toolchain above, GHCup's macOS distribution including its license files, GMP (`brew install gmp`), Xcode Command Line Tools and Python 3.10 or later. Run `make verify` as described in [CONTRIBUTING.md](CONTRIBUTING.md#before-changing-code). Agree on the next unused positive number with the maintainer. It must exceed every previous preview number, including builds in other checkouts.
 
 ```sh
 python3 -B util/package_cli.py 1
@@ -40,4 +40,4 @@ python3 -B util/package_cli.py 1
 
 Replace `1` for each new build. The tool builds committed sources in isolation and writes `.ai4x/local/cli-previews/ai4x-0.1.0-preview.1.tgz` for this example. It prints the source commit, preview version, minimum macOS version and archive SHA-256. Inspect the executable identity and dependencies with `tar -xOf .ai4x/local/cli-previews/ai4x-0.1.0-preview.1.tgz preview.json`.
 
-Keep the exact archive for testing and distribution. The tap maintainer needs the archive under `pkg/`, its SHA-256 pinned in the formula, the source commit and the matching preview version. The formula must enforce the architecture and OS requirements, install the executable and retain the manifest and licenses. Tap changes and archive publication require separate authorization.
+Keep the exact archive for testing and distribution. The tap maintainer needs the archive under `pkg/`, its SHA-256 pinned in the formula, the source commit and the matching preview version. The formula must enforce the architecture and OS requirements, depend on `gmp`, install the executable and retain the manifest and licenses. Tap changes and archive publication require separate authorization.

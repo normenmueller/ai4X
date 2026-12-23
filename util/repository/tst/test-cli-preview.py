@@ -13,13 +13,19 @@ import package_cli as preview
 
 
 class PreviewTest(unittest.TestCase):
-    def test_require_arm64_macos_and_system_libraries(self):
+    def test_require_arm64_macos_and_dynamic_homebrew_gmp(self):
         dylibs = "ai4x:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)"
+        gmp = "/opt/homebrew/opt/gmp/lib/libgmp.10.dylib"
+        system = dylibs
+        dylibs += f"\n\t{gmp} (compatibility version 16.0.0)"
         build = "cmd LC_BUILD_VERSION\n platform 1\n minos 15.0\n"
-        self.assertEqual(preview.runtime("arm64", build, dylibs), {
-            "arch": "arm64", "min_macos": "15.0", "libraries": ["/usr/lib/libSystem.B.dylib"],
+        self.assertEqual(preview.runtime("arm64", build, dylibs, ""), {
+            "arch": "arm64", "min_macos": "15.0", "libraries": ["/usr/lib/libSystem.B.dylib", gmp],
         })
+        with self.assertRaisesRegex(ValueError, "embedded GMP"):
+            preview.runtime("arm64", build, dylibs, "0000000100d860ec T ___gmp_assert_fail")
         for arch, info, libs in [
+            ("arm64", build, system),
             ("x86_64", build, dylibs),
             ("arm64", "", dylibs),
             ("arm64", build.replace("platform 1", "platform 2"), dylibs),
@@ -28,7 +34,7 @@ class PreviewTest(unittest.TestCase):
             ("arm64", build, dylibs.replace("/usr/lib", "/opt/homebrew/lib")),
         ]:
             with self.subTest(arch=arch, info=info, libs=libs), self.assertRaises(ValueError):
-                preview.runtime(arch, info, libs)
+                preview.runtime(arch, info, libs, "")
 
     def test_same_cli_two_packages_and_no_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
