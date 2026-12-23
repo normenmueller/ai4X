@@ -1,6 +1,7 @@
 """Build a local, versioned Homebrew preview from the committed CLI sources."""
 
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -88,7 +89,8 @@ def pack(directory, payload, version, commit, dependencies):
     # Expose only complete archives and never replace a previously built package.
     with tempfile.TemporaryDirectory(dir=directory) as tmp:
         staged = Path(tmp) / archive.name
-        with tarfile.open(staged, "w:gz") as package:
+        with (gzip.GzipFile(staged, "wb", compresslevel=9, mtime=0) as compressed,
+              tarfile.open(fileobj=compressed, mode="w") as package):
             for path in sorted(payload.rglob("*")):
                 if path.is_file():
                     info = tarfile.TarInfo(path.relative_to(payload).as_posix())

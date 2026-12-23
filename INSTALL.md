@@ -15,7 +15,7 @@ ai4x --version
 ai4x --help
 ```
 
-The first executable must be `$(brew --prefix)/bin/ai4x` linked to the installed formula. Use `brew list --versions "$formula"` to identify the preview. Different packages can both report `ai4X, v0.1, (C) 2026 nemron`. Run `brew upgrade "$formula"` when a newer preview is available and repeat the checks. To remove the preview, run `brew uninstall "$formula"`.
+The first executable must be `$(brew --prefix)/bin/ai4x` linked to the installed formula. Use `brew list --versions "$formula"` to identify the preview. Different packages can both report `ai4X, v0.1, (C) 2026 nemron`. Run `brew upgrade "$formula"` when a newer preview is available and repeat the checks. To remove the preview, run `brew uninstall "$formula"` and check `brew list --versions "$formula"` again. If automatic cleanup was disabled, older versions may remain.
 
 ## Build from source
 

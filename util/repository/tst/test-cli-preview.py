@@ -1,5 +1,6 @@
 """Check the package boundary on both CI and the preview builder."""
 
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -52,6 +53,9 @@ class PreviewTest(unittest.TestCase):
                 self.assertEqual(version, f"0.1.0-preview.{number}")
                 archive = preview.pack(directory, payload, version, commit, {"arch": "arm64"})
                 digests.add(hashlib.sha256(archive.read_bytes()).hexdigest())
+                with gzip.open(archive) as compressed:
+                    compressed.read(1)
+                    self.assertEqual(compressed.mtime, 0)
                 with tarfile.open(archive) as package:
                     self.assertEqual(set(package.getnames()), {"ai4x", "preview.json", "LICENSE"})
                     self.assertEqual(package.getmember("ai4x").mode, 0o755)
