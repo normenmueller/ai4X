@@ -197,6 +197,7 @@ structure-check:
 	@ruby util/repository/tst/test-haskell-selection.rb
 	@$(JSON_PYTHON) -B .ai4x/utl/check_policy.py
 	@$(JSON_PYTHON) -B util/repository/tst/test-policy.py
+	@$(JSON_PYTHON) -B util/repository/tst/test-ready.py
 	@ruby util/repository/verify-project-memory.rb
 	@ruby util/repository/tst/test-project-memory.rb
 	@ruby util/repository/verify-corpus-compositions.rb

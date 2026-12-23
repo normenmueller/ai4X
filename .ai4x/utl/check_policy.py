@@ -192,6 +192,12 @@ def check_selection_indexes(root, tracked, metadata, paths):
     require(seen == metadata.keys(), f"missing index entries {sorted(metadata.keys() - seen)}")
 
 
+def validator(path):
+    schema = load(path)
+    Draft202012Validator.check_schema(schema)
+    return Draft202012Validator(schema, format_checker=FormatChecker())
+
+
 def verify(repo):
     memory = repo / ".ai4x"
     corpus = repo / "src/res/corpus"
@@ -208,9 +214,7 @@ def verify(repo):
         if contract not in validators:
             require(contract in pending, f"missing contract {contract}")
             pending.remove(contract)
-            schema = load(file_at(repo, contract.relative_to(repo)))
-            Draft202012Validator.check_schema(schema)
-            validators[contract] = Draft202012Validator(schema, format_checker=FormatChecker())
+            validators[contract] = validator(file_at(repo, contract.relative_to(repo)))
         value = load(file_at(repo, path.relative_to(repo)))
         try:
             validators[contract].validate(value)

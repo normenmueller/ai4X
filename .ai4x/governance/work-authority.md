@@ -31,7 +31,7 @@ A direct PO request to change routine repository content authorizes Gertrud to p
 
 Gertrud recommends readiness and leaves the Issue in `Refinement`. The personal Ready move defined in the [transition policy](work-authority.json) authorizes implementation of that Story within its agreed scope through `In review`. No second start approval is needed.
 
-Before starting, verify the open Story is still `Ready`. Check the latest status change for that item on the [ai4X board](../binding/work-continuity.json) in the Issue history. Match both stages, manual origin and PO account against the Ready rule. If evidence is missing or conflicting, scope has changed or dependencies block work, report the gap and leave the Story untouched.
+Immediately before starting, run `python -B .ai4x/utl/check_ready.py NUMBER` from trusted, current `trunk` with the [repository check environment](../../CONTRIBUTING.md#before-changing-code) and [agent login](#identity-and-permission-separation). The [reader](../utl/check_ready.py) verifies the latest move on the current board item against the policy. Only exit 0 supplies matching GitHub evidence. Stop on failure, known delegation, ambiguity, changed scope or blocked dependencies. Report the gap and leave the Story untouched. Never reuse an earlier result or run this check for a greeting.
 
 For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story assigned to Gertrud in the current Epic’s Focus order. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
 
