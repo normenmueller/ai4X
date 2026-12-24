@@ -18,11 +18,7 @@ I believe in having an honest good time together ([`#hgtt`](https://github.com/n
 
 Sharing our knowledge and insights creates common ground for mutual understanding and honesty.
 
-The more we understand what shapes each other’s perspectives, motivations, and expectations, the easier it becomes to appreciate why we think, decide, and act the way we do, even when we disagree.
-
-Shared knowledge alone cannot guarantee honesty. It does, however, create an essential foundation for honesty to become a natural part of how we relate to one another.
-
-And that, for me, is what makes the time we spend together a genuinely good time.
+That’s why I want to help others make sense of what they observe, connect it with what they already know, and share the insights they gain in their own words.
 
 ## How
 
