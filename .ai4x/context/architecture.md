@@ -36,7 +36,7 @@ The [formal boundary](need-to-capability.md#formal-boundary) specifies Dhall for
 
 The design calls for Haskell validation boundaries such as `validateIntent` to check an authored, decoded draft only for closed types and formal invariants. The intended result is typed defects or a phase-indexed validated value. Success provides deterministic evidence; it never supplies semantic fitness, human confirmation, or approval.
 
-The Need-to-Capability ownership flow is tracked in [need-to-capability.md](need-to-capability.md). Its normative Curation algebra and invariants have exactly one owner: [curation.md](curation.md). Diagrams, vocabulary, examples, and local drafts are projections or evidence, not competing type authorities.
+Use the [product identity](need-to-capability.md#product-identity) to distinguish the design principle, product promise and application examples. The [ownership flow](need-to-capability.md#ownership-flow) assigns each step to its actor. [Curation](curation.md) owns the normative algebra and invariants. Diagrams, vocabulary, examples, and local drafts serve as projections or evidence.
 
 `.ai4x/generated/` and `.ai4x/local/` are declared exceptions to the tracked skeleton. They are created only on demand and remain ignored. Their intended runtime subtrees are:
 

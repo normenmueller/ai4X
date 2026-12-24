@@ -22,22 +22,22 @@ I believe that understanding a need is the starting point for determining which 
 
 ## How
 
-The needs along the insight chain are diverse: putting data into context, deriving reliable information from it, connecting information into knowledge, and turning knowledge into insight.
+I start by enabling you to understand what you want to achieve, why it matters to you, and how you would recognize that your need has been met.
 
-Different situations require different capabilities.
+**Sometimes the first insight is realizing what you actually need.** That alone may be enough.
 
-For that, I provide an operating frame in which cognitive capabilities can be curated consistently and fit for purpose, so that teams can arrive at reliable insights in a transparent and reviewable way.
+Once you confirm what you need, I can identify the cognitive and technological capabilities to meet it. For each tool, I consider what it takes to use it well and judge its results.
+
+I bring these capabilities together in an *Agentic Constellation*. I explain what each agent does, how the agents work together, and which decisions require your approval.
+
+I document the choices and the reasons behind them so you can review and reproduce the setup. You decide whether and when to put it to work.
 
 ## What
 
-Such an operating frame needs clear responsibilities, binding contracts, and a robust separation between the operating framework, runtime orchestration, and cognitive capabilities.
+With **ai4X**, I put this approach into practice.
 
-With **ai4X**, I provide a *reproducible operating model for agentic AI development and operations*. ai4X deliberately separates the operating framework, runtime orchestration, behavior curation, and the source-of-truth layers for cognitive capabilities. The result is reproducible, reviewable, and team-scalable AI workflows instead of isolated, hard-to-control one-off solutions.
-
-> [!IMPORTANT]
-> **ai4X** is a fit-for-purpose, consistent curation of cognitive capabilities for insight generation.
-
-To put those capabilities to work, people decide what each agent will do.
+- **Need → Capability** is the design principle. Each capability serves a purpose you can trace back to your need.
+- **Need → Agentic Constellation** is the product promise. You get a proposal that brings those capabilities together in a team of AI agents with clear roles, tools, workflows, and decision rights.
 
 # Design Principles
 
@@ -57,8 +57,6 @@ Give agents a clear brief, ask them to explain their reasoning, and review their
 
 # From Need to Capability
 
-Your need is at the heart of ai4X. Through conversation, you clarify what you want to achieve, why it matters and what success would look like. The *how* comes later — with the right agents for the job! Once you confirm that need, ai4X curates the cognitive capabilities to meet it and proposes an **Agentic Constellation**. You can then see what each agent would do, how they would work together and where they would need your approval. You decide when to put that plan into action.
-
 <p align="center">
   <a href="doc/system-design/need-to-capability/need-to-capability.png">
     <img src="doc/system-design/need-to-capability/need-to-capability.png" alt="ai4X Need-to-Capability functional architecture" width="760">
@@ -69,7 +67,7 @@ Your need is at the heart of ai4X. Through conversation, you clarify what you wa
   <sub>Open the diagram for the full-size architecture view. Publication source: <a href="doc/system-design/need-to-capability/need-to-capability.tex">TikZ</a>.</sub>
 </p>
 
-The [Need-to-Capability design](doc/system-design/need-to-capability/README.md) explains how scouting, curation and activation fit together in agentic cognition engineering (ACE).
+Explore the [Need-to-Capability design](doc/system-design/need-to-capability/README.md) and the [Insight Chain example](doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain).
 
 # Explore ai4X
 

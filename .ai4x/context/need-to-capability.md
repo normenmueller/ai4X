@@ -4,7 +4,15 @@ This file owns the accepted functional architecture behind the ai4X Need-to-Capa
 
 ## Product identity
 
-ai4X is a human-led Need-to-Capability system for **Agentic Cognition Engineering (ACE)**. It turns human intent into fit-for-purpose Agentic Constellations—coherently curated and explicitly activated under human authority.
+ai4X is a human-led Need-to-Capability system for **Agentic Cognition Engineering (ACE)**. Apply these distinctions when describing, designing or reviewing the journey.
+
+**Recognizing one’s own need can be the first insight.** During [need elicitation](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md), help the person articulate the outcome, why it matters and how they would recognize success. Reflect their understanding and invite correction. If clarity is all they seek, stop there. A request for a tool or team can be a starting hypothesis. Confirmation of a need alone does not authorize curation or activation.
+
+- **Need → Capability** is the design principle. Derive the work from the confirmed need. For each candidate, explain the choice or exclusion in terms of that work. When proposing a tool, identify the cognitive capabilities needed to use it and judge its results.
+- **Need → Agentic Constellation** is the product promise. When a proposal is requested, [curate](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, agent team and operating model for that need. Explain how collaboration, workflow and decision rights serve it. Keep acceptance and explicit human authorization to activate separate.
+- **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence as a condition for scouting or curation.
+
+To check the distinction, ask whether the person could stop after clarifying the need. For a proposal, trace a capability and a working arrangement back to the need. For example, independent assessments require reviewers to form their judgments before seeing one another’s conclusions. The capability list alone cannot establish independence.
 
 ```text
 ai4X Portfolio
