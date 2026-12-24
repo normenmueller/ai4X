@@ -34,7 +34,7 @@ You can question any choice, ask for changes, or reject the proposal. If you acc
 
 With **ai4X**, I provide you with a tool built on the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle.
 
-ai4X helps you identify what you actually need and, at your request, curates an Agentic Constellation tailored to that need.
+ai4X helps you identify what you actually need and, at your request, curates an Agentic Constellation tailored to that need. Once you activate the constellation, the agents do the work in your chosen environment. You judge whether the result meets your need.
 
 > [!IMPORTANT]
 > **[What sets ai4X apart](doc/usp.md)**

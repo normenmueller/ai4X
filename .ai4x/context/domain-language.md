@@ -1,6 +1,5 @@
 # Domain Language
 
-- **Agentic Cognition Engineering (ACE):** the discipline of turning human intent into fit-for-purpose Agentic Constellations by combining cognitive and technological capabilities. Semantic judgment stays cognitive. Formal checks, evidence and projections remain deterministic.
 - **Need:** the outcome or problem that motivates work.
 - **Capability:** reusable knowledge or behavior that may satisfy part of a Need. A tool’s ability to extract figures from a document is technological. Judging whether the figures support a claim is cognitive.
 - **Governance rule:** specifies what an agent must do under stated conditions.

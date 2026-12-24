@@ -4,7 +4,7 @@ This file owns the accepted functional architecture behind the ai4X Need-to-Capa
 
 ## Product identity
 
-ai4X is a tool for [Agentic Cognition Engineering (ACE)](domain-language.md). When describing, designing or reviewing ai4X, distinguish the person’s decisions from the [work ai4X performs](#ownership-flow).
+ai4X helps people clarify a need and, on request, curates an [Agentic Constellation](domain-language.md) to address it. Distinguish the [result of curation](#ownership-flow) from the outcome of the work. After activation, the agents work in the chosen host. The person judges whether the result meets the need.
 
 **Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. Stop if clarification alone suffices.
 
@@ -93,7 +93,7 @@ The CLI is a thin adapter. AI hosts author cognitive judgments, humans exercise 
 ## Ownership flow
 
 - **Human Authority** confirms the need, requests curation and accepts, rejects or requests changes to the proposal. Activation requires separate, explicit human authorization.
-- **AI Host + ai4X Cognition** clarifies the need with the person, authors Project Intent, scouts candidates, curates the draft and explains the verified proposal and rationale. On request, it revises the draft and submits material changes to the library for renewed verification. After activation, the agents perform the authorized work in the chosen host.
+- **AI Host + ai4X Cognition** clarifies the need with the person, authors Project Intent, scouts candidates, curates the draft and explains the verified proposal and rationale. On request, it revises the draft and submits material changes to the library for renewed verification. The agents execute only the authorized assignment after activation.
 - **ai4X Library / CLI** validates closed Intent values, verifies curation, persists the accepted configuration and prepares the activation plan for the chosen host.
 - **Versioned Artifacts** preserve exact phase-indexed values and deterministic evidence.
 
@@ -118,10 +118,7 @@ The canonical Curation states and functions are owned only by [curation.md](cura
 - Prefer balanced manual line breaks and remove prose before shrinking type.
 - Use horizontal `ai4X SCOUTING`, `ai4X CURATION`, and `ai4X SPAWNING` phase
   bands while the vertical lanes retain execution ownership.
-- Keep the poster free of a separate USP box. Keep the ACE statement as the value
-  proposition, give the Dhall/Haskell boundary restrained typographic emphasis
-  as the formal core, and let the ownership lanes and Constellation tree show
-  the remaining product differentiation.
+- Use the poster subtitle to show joint need discovery, curation on request and human decision authority. Keep the typed Dhall/Haskell boundary visible. Let the ownership lanes and Constellation tree convey the two differentiators without a separate USP box.
 - Preserve the accepted layout and spacing; render and inspect every approved
   point, but commit coherent groups rather than individual micro-edits.
 
