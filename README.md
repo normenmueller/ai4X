@@ -26,15 +26,15 @@ I start by enabling you to understand what you want to achieve, why it matters t
 
 **Sometimes the first insight is realizing what you actually need.** That alone may be enough.
 
-Once you confirm what you need, I can identify the cognitive and technological capabilities to meet it. For each tool, I consider what it takes to use it well and judge its results.
+You don’t need to be an expert in curation. Once you confirm your need, you can ask for an *Agentic Constellation*. The proposal explains which cognitive and technological capabilities would meet your need and why. It also shows what it takes to use each tool well and judge its results.
 
-If you ask for a proposal, I bring these capabilities together in an *Agentic Constellation*. I explain what each agent does, how the agents work together, and which decisions require your approval.
-
-I document the choices and the reasons behind them so you can review and reproduce the setup. You decide whether and when to put it to work.
+You can question any choice, ask for changes, or reject the proposal. If you accept it, you can reproduce the agreed setup and decide whether and when to activate it.
 
 ## What
 
-With **ai4X**, I put the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle into practice. You can trace every choice back to your need.
+With **ai4X**, I provide you with a tool built on the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle.
+
+ai4X helps you identify what you actually need and, at your request, curates an Agentic Constellation tailored to that need.
 
 > [!IMPORTANT]
 > **[What sets ai4X apart](doc/usp.md)**

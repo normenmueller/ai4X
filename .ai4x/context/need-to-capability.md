@@ -4,15 +4,15 @@ This file owns the accepted functional architecture behind the ai4X Need-to-Capa
 
 ## Product identity
 
-ai4X is a human-led Need-to-Capability system for **Agentic Cognition Engineering (ACE)**. Apply these distinctions when describing, designing or reviewing the journey.
+ai4X is a tool for [Agentic Cognition Engineering (ACE)](domain-language.md). When describing, designing or reviewing ai4X, distinguish the person’s decisions from the [work ai4X performs](#ownership-flow).
 
-**Recognizing one’s own need can be the first insight.** During [need elicitation](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md), help the person articulate the outcome, why it matters and how they would recognize success. Reflect their understanding and invite correction. If clarity is all they seek, stop there. A request for a tool or team can be a starting hypothesis. Confirmation of a need alone does not authorize curation or activation.
+**Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. Stop if clarification alone suffices.
 
-- **Need → Capability** is the design principle. Derive the work from the confirmed need. For each candidate, explain the choice or exclusion in terms of that work. When proposing a tool, identify the cognitive capabilities needed to use it and judge its results.
-- **Need → Agentic Constellation** is the product promise. When a proposal is requested, [curate](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, agent team and operating model for that need. Explain how collaboration, workflow and decision rights serve it. Keep acceptance and explicit human authorization to activate separate.
-- **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence as a condition for scouting or curation.
+- **Need → Capability** is the design principle. Derive the work from the confirmed need. If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
+- **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need.
+- **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence for scouting or curation.
 
-To check the distinction, ask whether the person could stop after clarifying the need. For a proposal, trace a capability and a working arrangement back to the need. For example, independent assessments require reviewers to form their judgments before seeing one another’s conclusions. The capability list alone cannot establish independence.
+**Review test.** Can a person with no curation expertise stop after clarification or request a proposal? Trace one capability and one working arrangement to the need. Verify that neither confirmation nor acceptance starts the work.
 
 ```text
 ai4X Portfolio
@@ -92,14 +92,10 @@ The CLI is a thin adapter. AI hosts author cognitive judgments, humans exercise 
 
 ## Ownership flow
 
-- Human Authority confirms the Need, reviews Curation, accepts or requests
-  focused revision, and authorizes activation.
-- AI Host + ai4X Cognition elicits WHY and WHAT, authors Project Intent, scouts
-  Candidates, curates the Draft Constellation and rationale, and explains the
-  verified Proposal.
-- ai4X Library / CLI validates closed Intent values, verifies Curation, persists
-  accepted project configuration, and projects explicit activation plans.
-- Versioned Artifacts own exact phase-indexed values and deterministic evidence.
+- **Human Authority** confirms the need, requests curation and accepts, rejects or requests changes to the proposal. Activation requires separate, explicit human authorization.
+- **AI Host + ai4X Cognition** clarifies the need with the person, authors Project Intent, scouts candidates, curates the draft and explains the verified proposal and rationale. Revise on request and reverify material changes. After activation, the agents perform the authorized work in the chosen host.
+- **ai4X Library / CLI** validates closed Intent values, verifies curation, persists the accepted configuration and prepares the activation plan for the chosen host.
+- **Versioned Artifacts** preserve exact phase-indexed values and deterministic evidence.
 
 The canonical Curation states and functions are owned only by [curation.md](curation.md).
 
