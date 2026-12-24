@@ -29,7 +29,7 @@ Imagine a proposal in which the second reviewer reads the first assessment befor
 
 ### What the types protect
 
-The AI’s rationale explains the choices. The verification trace records the checks. Even if every check passes, a verified proposal still lacks your acceptance. The operation that saves a constellation requires an accepted one as its input. Passing it a verified draft instead is a type error.
+The AI’s rationale explains the choices. The verification trace records the checks. Even if every check passes, a verified proposal still lacks your acceptance. Saving the configuration requires the exact proposal you reviewed and your recorded acceptance (`AcceptedCuration`). A verified draft with its trace (`VerifiedCuration`) has the wrong type for that operation.
 
 From the saved configuration, ai4X can generate a plan for the host where the team will work. Generating that plan grants no permission to run it.
 
