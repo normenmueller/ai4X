@@ -18,7 +18,7 @@ I believe in having an honest good time together ([`#hgtt`](https://github.com/n
 
 Sharing our knowledge and insights creates common ground for mutual understanding and honesty.
 
-That’s why I want to help others make sense of what they observe, connect it with what they already know, and share the insights they gain in their own words.
+I believe that understanding a need is the starting point for determining which capabilities can best meet it. Making that understanding, the choice of capabilities, and the reasoning behind it explicit and accessible to others is my contribution to that common ground.
 
 ## How
 
