@@ -14,7 +14,7 @@
 
 ## Why
 
-I believe in having an honest good time together ([`#hgtt`](doc/hgtt.md)). For me, that starts with sharing what we know, what motivates us, and what we expect from one another.
+I believe in having an honest good time together ([`#hgtt`](https://github.com/normenmueller/normenmueller/blob/trunk/hgtt.md)). For me, that starts with sharing what we know, what motivates us, and what we expect from one another.
 
 Sharing our knowledge and insights creates common ground for mutual understanding and honesty.
 
