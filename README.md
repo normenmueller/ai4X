@@ -34,7 +34,7 @@ I document the choices and the reasons behind them so you can review and reprodu
 
 ## What
 
-With **ai4X**, I put the **Need → Capability** design principle into practice. You can trace every choice back to your need.
+With **ai4X**, I put the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle into practice. You can trace every choice back to your need.
 
 > [!IMPORTANT]
 > **[What sets ai4X apart](doc/usp.md)**
@@ -58,20 +58,6 @@ Give agents a clear brief, ask them to explain their reasoning, and review their
 - **Self-applicable:** evolve ai4X using the same Need-to-Capability discipline it provides.
 
 <p align="center">Instructions: agentic-facing · Design: agentic-first · Review: human-approvable</p>
-
-# From Need to Capability
-
-<p align="center">
-  <a href="doc/system-design/need-to-capability/need-to-capability.png">
-    <img src="doc/system-design/need-to-capability/need-to-capability.png" alt="ai4X Need-to-Capability functional architecture" width="760">
-  </a>
-</p>
-
-<p align="center">
-  <sub>Open the diagram for the full-size architecture view. Publication source: <a href="doc/system-design/need-to-capability/need-to-capability.tex">TikZ</a>.</sub>
-</p>
-
-Explore the [Need-to-Capability design](doc/system-design/need-to-capability/README.md) and the [Insight Chain example](doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain).
 
 # Explore ai4X
 

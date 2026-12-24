@@ -32,11 +32,25 @@ The **Insight Chain** illustrates one way to learn from a review. The steps are 
 
 Here, the need to compare like with like explains why extracting numbers alone would leave the review incomplete.
 
+## How to read the architecture poster
+
+Start with the left column, **Human Authority**. Read down to follow the decisions you make in the pitch review.
+
+1. **Scouting.** Confirm what you need. Do you want independent assessments or a critique of an existing recommendation?
+2. **Curation.** Review the proposed team and workflow. If the reviewers can see each other’s work too soon, ask for a change before accepting the proposal.
+3. **Spawning.** Accepting the proposal leaves the team inactive. You decide whether and when to authorize activation on the chosen host.
+
+Read across the other three columns to see how Agentic Cognition Engineering (ACE) supports those decisions. The AI interprets your need and explains its choices. The ai4X library checks formal rules. Versioned records preserve the proposal and the evidence behind each check.
+
+[![Architecture poster showing the human decisions, AI proposals, formal checks and versioned records across the three stages.](need-to-capability.png)](need-to-capability.png?raw=true)
+
+[Open the full-size poster](need-to-capability.png?raw=true) · [TikZ source](need-to-capability.tex)
+
 ## Related material
 
 See the [product identity and review guidance](../../../.ai4x/context/need-to-capability.md#product-identity) for how to apply these distinctions when designing or reviewing ai4X.
 
-In Agentic Cognition Engineering (ACE), scouting, curation and activation connect human intent to a working constellation. The [architecture poster](need-to-capability.png) and its [TikZ source](need-to-capability.tex) show the current target architecture. The [user journey](user-journey.md) follows a user through scouting, curation and activation. It also explores direct access to an expert through `ask`. Commands and paths in the journey describe the proposed experience.
+The [user journey](user-journey.md) follows a user through scouting, curation and activation. It also explores direct access to an expert through `ask`. Commands and paths in the journey describe the proposed experience.
 
 The [design scenario](design-scenario.md) asks how one project would use both VS Code with Copilot and Codex CLI. Follow the [need specification](need-specification/README.md) for the inputs to curation and [runtime activation](../runtime-activation/README.md) for the choice of host.
 
