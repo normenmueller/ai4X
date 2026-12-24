@@ -1,6 +1,6 @@
 # An honest good time together
 
-I believe in having an honest good time together. I call it `#hgtt`.
+I believe in having an honest good time together.
 
 Imagine we’re walking home. We come to a fork in the path. “Shall we take the shortcut?” I ask. “Sure,” you say.
 
