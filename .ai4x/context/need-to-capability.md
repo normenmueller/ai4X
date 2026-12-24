@@ -93,7 +93,7 @@ The CLI is a thin adapter. AI hosts author cognitive judgments, humans exercise 
 ## Ownership flow
 
 - **Human Authority** confirms the need, requests curation and accepts, rejects or requests changes to the proposal. Activation requires separate, explicit human authorization.
-- **AI Host + ai4X Cognition** clarifies the need with the person, authors Project Intent, scouts candidates, curates the draft and explains the verified proposal and rationale. Revise on request and reverify material changes. After activation, the agents perform the authorized work in the chosen host.
+- **AI Host + ai4X Cognition** clarifies the need with the person, authors Project Intent, scouts candidates, curates the draft and explains the verified proposal and rationale. On request, it revises the draft and submits material changes to the library for renewed verification. After activation, the agents perform the authorized work in the chosen host.
 - **ai4X Library / CLI** validates closed Intent values, verifies curation, persists the accepted configuration and prepares the activation plan for the chosen host.
 - **Versioned Artifacts** preserve exact phase-indexed values and deterministic evidence.
 
