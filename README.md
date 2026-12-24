@@ -28,7 +28,7 @@ I start by enabling you to understand what you want to achieve, why it matters t
 
 Once you confirm what you need, I can identify the cognitive and technological capabilities to meet it. For each tool, I consider what it takes to use it well and judge its results.
 
-I bring these capabilities together in an *Agentic Constellation*. I explain what each agent does, how the agents work together, and which decisions require your approval.
+If you ask for a proposal, I bring these capabilities together in an *Agentic Constellation*. I explain what each agent does, how the agents work together, and which decisions require your approval.
 
 I document the choices and the reasons behind them so you can review and reproduce the setup. You decide whether and when to put it to work.
 
@@ -37,7 +37,7 @@ I document the choices and the reasons behind them so you can review and reprodu
 With **ai4X**, I put this approach into practice.
 
 - **Need → Capability** is the design principle. Each capability serves a purpose you can trace back to your need.
-- **Need → Agentic Constellation** is the product promise. You get a proposal that brings those capabilities together in a team of AI agents with clear roles, tools, workflows, and decision rights.
+- **Need → Agentic Constellation** is the product promise. The proposal combines those capabilities in a team of AI agents with clear roles, tools, workflows, and decision rights.
 
 # Design Principles
 
