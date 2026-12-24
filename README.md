@@ -55,7 +55,7 @@ Give agents a clear brief, ask them to explain their reasoning, and review their
 - **Human-approvable:** make intent, effects, evidence, and decisions understandable to people.
 - **Lean governance** — Make decision rights explicit and match the effort of review and verification to the risk of the work. ([PMI definition](https://www.pmi.org/disciplined-agile/process/governance))
 - **Host-independent:** keep project and agent declarations separate from host adapters.
-- **Self-applicable:** evolve ai4X using the same Need-to-Capability discipline it provides.
+- **Self-applicable:** apply the Need → Capability design principle to the development of ai4X itself.
 
 <p align="center">Instructions: agentic-facing · Design: agentic-first · Review: human-approvable</p>
 
