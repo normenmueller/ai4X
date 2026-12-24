@@ -31,6 +31,17 @@ Need-to-Capability journey
 
 The Portfolio may contain cognitive Capabilities, deterministic Governance controls, Collaboration and Work Management Models, operational tools, Assurance Packs, integrations, and adapters. Portfolio membership does not imply project fitness, selection, composition, or activation.
 
+## Core differentiators
+
+This section owns the two core USPs of ai4X. Use this order for the [public explanation](../../doc/usp.md) and other product descriptions. Keep the [design principle and application example](#product-identity) distinct from these claims.
+
+1. **Human Need → complete Agentic Constellation.** Show how the confirmed need shapes the selected cognitive capabilities, the Cognitive Agent Team and the Operating Model for collaboration, work management and governance. A list of agents or tools leaves their working arrangements unexplained. Surface any uncovered work or blocking gap.
+2. **Typed separation of responsibilities.** Apply the [formal boundary](#formal-boundary). AI authors the interpretation and rationale. Dhall supplies typed declarations. Haskell enforces closed values, phase distinctions and invariants. Deterministic processing produces evidence and projections. Humans confirm the need, decide on the proposal and separately authorize activation.
+
+Treat phase-indexed states, the exact Corpus release, complete candidate decisions, separate rationale and evidence, and explicit activation as supporting mechanisms. Use the [curation invariants](curation.md#non-negotiable-invariants) for their precise scope. Dhall and Haskell make the second claim concrete.
+
+**Review test.** Given a formally verified proposal that misses the person’s intent, explain what was checked, identify the mismatch and invite revision. Never infer semantic fitness, human acceptance or authority to act from formal correctness. Check that the accepted constellation remains inactive until explicitly activated.
+
 ## Formal boundary
 
 Describe the system as **strongly and statically typed**, never as a strict type system. Dhall supplies total, typed declarative inputs. Haskell owns closed domain values, invariants, and deterministic transformations; its evaluation is non-strict. AI cognition authors meaning and explanations, while humans own confirmation and approval.
@@ -111,7 +122,7 @@ The canonical Curation states and functions are owned only by [curation.md](cura
 - Prefer balanced manual line breaks and remove prose before shrinking type.
 - Use horizontal `ai4X SCOUTING`, `ai4X CURATION`, and `ai4X SPAWNING` phase
   bands while the vertical lanes retain execution ownership.
-- Do not add a separate USP box. Keep the ACE statement as the value
+- Keep the poster free of a separate USP box. Keep the ACE statement as the value
   proposition, give the Dhall/Haskell boundary restrained typographic emphasis
   as the formal core, and let the ownership lanes and Constellation tree show
   the remaining product differentiation.

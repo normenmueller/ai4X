@@ -34,10 +34,14 @@ I document the choices and the reasons behind them so you can review and reprodu
 
 ## What
 
-With **ai4X**, I put this approach into practice.
+With **ai4X**, I put the **Need → Capability** design principle into practice. You can trace every choice back to your need.
 
-- **Need → Capability** is the design principle. Each capability serves a purpose you can trace back to your need.
-- **Need → Agentic Constellation** is the product promise. The proposal combines those capabilities in a team of AI agents with clear roles, tools, workflows, and decision rights.
+> [!IMPORTANT]
+> **[What sets ai4X apart](doc/usp.md)**
+>
+> **Need → Agentic Constellation** is the promise. You can review the proposed team, its capabilities and tools, how the agents work together, and who decides what.
+>
+> **Typed separation of responsibilities.** AI proposes and explains. Dhall defines typed inputs. Haskell checks formal rules. You judge the fit, decide whether to accept the proposal, and authorize activation separately.
 
 # Design Principles
 
