@@ -32,7 +32,7 @@ Keep dependencies pointing inward. Operations use shared types and adapter inter
 
 `light` and `policy` are not independent source roots: a future Light edition must be expressed as a justified bundle or skeleton, while policy belongs to Corpus Governance or Assurance packs.
 
-The [formal boundary](need-to-capability.md#formal-boundary) specifies Dhall for authoritative project declarations and Haskell for closed product semantics. It owns the terminology for this design. Prototype and historical evidence remain outside `trunk` until a product slice deliberately adopts a proven result.
+The [formal boundary](need-to-capability.md#formal-boundary) specifies Dhall for authoritative project declarations and Haskell for closed product semantics. It owns the terminology for this design. Apply this boundary [from curation to project work](need-to-capability.md#from-curation-to-project-work). Prototype and historical evidence remain outside `trunk` until a product slice deliberately adopts a proven result.
 
 The design calls for Haskell validation boundaries such as `validateIntent` to check an authored, decoded draft only for closed types and formal invariants. The intended result is typed defects or a phase-indexed validated value. Success provides deterministic evidence; it never supplies semantic fitness, human confirmation, or approval.
 

@@ -59,7 +59,7 @@ Once you activate your constellation, the agents get to work in your chosen envi
 # Benefits
 
 - **[Get clear on what you really need.](doc/usp.md#from-a-human-need-to-a-complete-agentic-constellation)** ai4X helps you articulate *what* you want to achieve before deciding *how* to achieve it. At your request, ai4X selects a specialist or assembles a team with the right expertise.
-- **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Understand the reasoning behind each recommendation, what has been verified and where your judgment matters.
+- **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Whether you’re reviewing the proposed team or working with it, understand the reasoning behind each recommendation, what has been verified and where your judgment matters.
 - **[Take your team with you.](doc/usp.md#bring-your-own-agent-byoa)** Change where you work without having to redefine who does what, how you work together or who makes the decisions.
 
 # Principles

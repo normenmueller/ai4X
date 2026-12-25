@@ -51,6 +51,16 @@ Deterministic success proves only closed values and formal invariants. It never 
 
 For a product design that introduces a graph or loop, apply this boundary explicitly. Represent authored graph inputs such as states, edges and retry limits as typed Dhall declarations. Use Haskell to validate references and invariants and determine the next transition from the current state and observed event. For a bounded retry, specify the stopping condition and what happens when the limit is reached.
 
+### From curation to project work
+
+During curation, [verify the draft proposal](curation.md#non-negotiable-invariants) against the exact Corpus release and the curation invariants. After activation, apply the same separation in the chosen host. Use the accepted [Operating Model](domain-language.md) to identify the applicable workflow, checks and decision rights. Curation evidence alone cannot establish what happened during project work.
+
+- **Rationale.** Agents explain each recommendation or decision they make and cite the supporting facts.
+- **Evidence.** Express formal workflow rules in Dhall. Use Haskell to check observed transitions against those rules. Link each result to the rule and the exact work it covers. Identify missing checks explicitly.
+- **Authority.** Show who may decide. At a reserved decision, pause the affected action until the authorized person approves it. Record that decision separately from the recommendation and check results.
+
+**Review test.** In the [pitch example](../../doc/usp.md), check whether both assessments preceded the comparison. Challenge the inference that free trials demonstrate willingness to pay. Leave the decision to pursue the pitch with the person.
+
 ## Command architecture
 
 ```text

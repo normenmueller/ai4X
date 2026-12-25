@@ -11,9 +11,11 @@ The **operating model** defines how work proceeds, how agents collaborate and wh
 ## Typed separation of responsibilities
 
 - **AI** interprets your need and explains why each candidate capability was selected or excluded.
-- **Dhall** defines typed inputs. **Haskell** gives each phase a distinct type and enforces the allowed values and transitions.
+- **Dhall** defines typed inputs, including workflow rules. **Haskell** gives each phase a distinct type and enforces the allowed values and transitions.
 - **Deterministic checks** record evidence for the exact proposal and Corpus release. Each candidate must have exactly one decision linked to a reason.
 - **You** confirm the need, decide whether to accept the proposal and authorize activation separately.
+
+After activation, your team’s **operating model** keeps these responsibilities separate. Agents explain their recommendations, checks show which formal rules the work satisfies, and you make the decisions reserved for you.
 
 > [!IMPORTANT]
 > **Formal correctness must never be mistaken for semantic correctness or human approval.**
@@ -30,6 +32,8 @@ From the same saved configuration, ai4X generates an activation plan for the new
 You need two independent assessments of a pitch. ai4X proposes two reviewers and a coordinator who compares their findings.
 
 If the rules omit independence, a proposal that lets reviewers share drafts can pass every formal check. You ask for a revision so neither reviewer sees the other’s assessment before submitting their own.
+
+After activation, the coordinator recommends pursuing the pitch based on 12 free trials. A check confirms that both assessments arrived before the comparison. You still need to know how many trial users became paying customers.
 
 For the next pitch, you activate the accepted constellation on another compatible host.
 
