@@ -42,16 +42,21 @@ Ultimately, I want to give you the clarity to understand what you need and the m
 
 ## What
 
-With **ai4X**, I provide you with a tool built on the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle.
+With **ai4X**, I provide you with a tool that helps you discover what you actually need. You can start by describing your situation in your own words.
 
-ai4X helps you identify what you actually need and, at your request, curates an Agentic Constellation tailored to that need. Once you activate the constellation, the agents do the work in your chosen environment. You judge whether the result meets your need.
+Once you confirm your need, you can ask ai4X to put together a team of AI agents tailored to that need.
 
-> [!IMPORTANT]
-> **[What sets ai4X apart](doc/usp.md)**
->
-> **Need → Agentic Constellation** is the promise. You can review the proposed team, its capabilities and tools, how the agents work together, and who decides what.
->
-> **Typed separation of responsibilities.** AI proposes and explains. Dhall defines typed inputs. Haskell checks formal rules. You judge the fit, decide whether to accept the proposal, and authorize activation separately.
+Guided by the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle, ai4X selects the cognitive and technological capabilities required, defines how the agents collaborate, organizes their workflow, and establishes who decides what.
+
+I call this combination of capabilities, agents, and their way of working an **Agentic Constellation**.
+
+You can review the proposal, request changes, reject it, or accept it. **You decide whether, when, and where to activate your constellation.**
+
+You can take your Agentic Constellation with you and bring it to any compatible AI host or platform of your choice, including one you already use.[^byoa]
+
+ai4X curates your constellation. Once you activate it, the agents carry out the work in your chosen environment. You judge whether the result meets your need.
+
+**[What sets ai4X apart](doc/usp.md)**
 
 # Design Principles
 
@@ -81,3 +86,5 @@ ai4X uses [CC BY 4.0 and Apache-2.0](./LICENSING.md) according to file path.
 The license overview and [REUSE.toml](./REUSE.toml) identify the license for each tracked file.
 
 © 2026 [nemron](https://github.com/normenmueller)
+
+[^byoa]: That’s what I call *Bring Your Own Agent* (`#byoa`).

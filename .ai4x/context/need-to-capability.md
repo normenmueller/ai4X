@@ -9,7 +9,7 @@ ai4X helps people clarify a need and, on request, curates an [Agentic Constellat
 **Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. Stop if clarification alone suffices.
 
 - **Need → Capability** is the design principle. Derive the work from the confirmed need. If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
-- **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need.
+- **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need. Surface uncovered work and blocking gaps.
 - **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence for scouting or curation.
 
 **Review test.** Can a person with no curation expertise stop after clarification or request a proposal? Trace one capability and one working arrangement to the need. Verify that neither confirmation nor acceptance starts the work.
@@ -33,12 +33,7 @@ The Portfolio may contain cognitive Capabilities, deterministic Governance contr
 
 ## Core differentiators
 
-This section owns the two core USPs of ai4X. Use this order for the [public explanation](../../doc/usp.md) and other product descriptions. Keep the [design principle and application example](#product-identity) distinct from these claims.
-
-1. **Human Need → complete Agentic Constellation.** Show how the confirmed need shapes the selected cognitive capabilities, the Cognitive Agent Team and the Operating Model for collaboration, work management and governance. A list of agents or tools leaves their working arrangements unexplained. Surface any uncovered work or blocking gap.
-2. **Typed separation of responsibilities.** Apply the [formal boundary](#formal-boundary). AI authors the interpretation and rationale. Dhall supplies typed declarations. Haskell enforces closed values, phase distinctions and invariants. Deterministic processing produces evidence and projections. Humans confirm the need, decide on the proposal and separately authorize activation.
-
-Treat phase-indexed states, the exact Corpus release, complete candidate decisions, separate rationale and evidence, and explicit activation as supporting mechanisms. Use the [curation invariants](curation.md#non-negotiable-invariants) for their precise scope. Dhall and Haskell make the second claim concrete.
+[What sets ai4X apart](../../doc/usp.md) is the sole source for the USP claims and their order. Link to it from summaries. Keep the [design principle and application example](#product-identity) distinct from these claims. For technical checks, use the [formal boundary](#formal-boundary) and [curation invariants](curation.md#non-negotiable-invariants).
 
 **Review test.** Given a formally verified proposal that misses the person’s intent, explain what was checked, identify the mismatch and invite revision. Never infer semantic fitness, human acceptance or authority to act from formal correctness. Check that the accepted constellation remains inactive until explicitly activated.
 
@@ -118,7 +113,7 @@ The canonical Curation states and functions are owned only by [curation.md](cura
 - Prefer balanced manual line breaks and remove prose before shrinking type.
 - Use horizontal `ai4X SCOUTING`, `ai4X CURATION`, and `ai4X SPAWNING` phase
   bands while the vertical lanes retain execution ownership.
-- Use the poster subtitle to show joint need discovery, curation on request and human decision authority. Keep the typed Dhall/Haskell boundary visible. Let the ownership lanes and Constellation tree convey the two differentiators without a separate USP box.
+- Use the poster subtitle to show joint need discovery, curation on request and human decision authority. Keep the typed Dhall/Haskell boundary visible. Use the ownership lanes and Constellation tree to illustrate the design. Omit a separate USP box.
 - Preserve the accepted layout and spacing; render and inspect every approved
   point, but commit coherent groups rather than individual micro-edits.
 

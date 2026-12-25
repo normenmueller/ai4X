@@ -26,7 +26,7 @@ Accepting a proposal leaves the team inactive. After activation, the agents carr
 
 ai4X considers cognitive and technological capabilities together. A tool can extract figures from a pitch. A reviewer needs the judgment to tell what those figures measure and whether they support the claim.
 
-**Need → Agentic Constellation** is the product promise. The proposal shows how a team of agents would use those capabilities, which tools they would use, how work moves between them and which decisions remain yours. Consider two ways of reviewing the same pitches.
+The same reviewers can work together in two different ways, depending on your need.
 
 - **Independent assessments.** Two reviewers record their judgments before either can see the other’s assessment. A coordinator then compares the results.
 - **Critical review.** One reviewer makes a recommendation. The second needs to see it to challenge its reasoning and identify missing evidence.
