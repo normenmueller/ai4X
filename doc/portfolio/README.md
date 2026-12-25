@@ -2,11 +2,13 @@
 
 The ai4X portfolio describes the reusable options a project can draw on. The corpus offers both [capabilities](capability/README.md) for individual tasks and [agent profiles](agent/README.md) that combine capabilities for a role. The [classification guide](capability/classification.md) explains how a capability can be found by the result a project needs.
 
+The corpus includes both cognitive and technological capabilities. An agent profile combines the capabilities a role needs. A [compatible host](../system-design/runtime-activation/README.md#changing-hosts) makes the required tools available under the agreed conditions.
+
 ## Where the sources live
 
 | Under `src/res/` | What a project can use |
 | --- | --- |
-| [corpus/cognition/capability/](../../src/res/corpus/cognition/capability/README.md) | Individual capabilities, each with a contract and version metadata. |
+| [corpus/cognition/capability/](../../src/res/corpus/cognition/capability/README.md) | Cognitive capabilities, each with a contract and version metadata. |
 | [corpus/cognition/agent/](../../src/res/corpus/cognition/agent/) | Reusable roles composed of capabilities pinned to a source revision. |
 | [corpus/governance/](../../src/res/corpus/governance/) | Reusable rules a project can adopt. |
 | [corpus/assurance/](../../src/res/corpus/assurance/) | Reserved for explicitly selected check packs. The pack definition belongs here; execution and receipts belong to the assurance domain. |

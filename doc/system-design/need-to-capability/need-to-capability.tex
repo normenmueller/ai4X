@@ -191,7 +191,7 @@
   \commandtext{validateIntent}\\[1pt]
   \textbf{Validate Project Intent}\\[1pt]
   \detailtext{check closed values and invariants;}\\[-1pt]
-  \detailtext{return only typed defects}\\[2pt]
+  \detailtext{report typed defects on failure}\\[2pt]
   \commandtext{\typeindex{ProjectIntent}{Validated}}
 };
 \draw[deterministic flow]
@@ -209,10 +209,10 @@
   (validateintent.east) -- node[relation, pos=0.46] {validation succeeds}
   (validatedintent.west);
 
-\node[artifact state, below=1.55cm of intent, xshift=16cm] (corpus) {
+\node[artifact state, below=1.55cm of intent, xshift=16cm, text width=5.20cm] (corpus) {
   \textbf{Capability Corpus Release}\\[1pt]
-  \detailtext{exact Capability versions;}\\[-1pt]
-  \detailtext{declaration + contract digests}\\[2pt]
+  \detailtext{cognitive and technological capabilities;}\\[-1pt]
+  \detailtext{exact versions, declaration + contract digests}\\[2pt]
   \commandtext{\typeindex{CapabilityCorpus}{Released}}
 };
 
@@ -229,7 +229,7 @@
 \node[cognitive activity, text width=4.30cm]
   (scoutcapabilities) at (cognitive |- artifactscoutinggap) {
   \textbf{Scout Capability Candidates}\\[1pt]
-  \detailtext{derive required Cognitive Jobs;}\\[-1pt]
+  \detailtext{cover required jobs and tools;}\\[-1pt]
   \detailtext{identify need-fit candidates only}\\[2pt]
   \commandtext{\typeindex{CapabilityCandidates}{Identified}}
 };
@@ -275,11 +275,11 @@
 \node[font=\sffamily\scriptsize, text=amuted, anchor=west]
   (selectedcapabilities)
   at ([xshift=-1.75cm,yshift=-1.38cm]semanticcuration.north)
-  {selected cognitive Capabilities};
+  {cognitive and technological capabilities};
 \node[font=\sffamily\scriptsize, text=amuted, anchor=west]
   (cognitiveagentteam)
   at ([xshift=-1.75cm,yshift=-1.68cm]semanticcuration.north)
-  {Cognitive Agent Team};
+  {one specialist or an agent team};
 \node[font=\sffamily\scriptsize, text=amuted, anchor=west]
   (operatingmodel)
   at ([xshift=-1.75cm,yshift=-1.98cm]semanticcuration.north)
@@ -450,7 +450,7 @@
   (acceptedbranchstart) -- (acceptedbranchstart |- acceptedconstellation.west)
   -- (acceptedconstellation.west);
 \draw[cognitive flow]
-  (explain.west) -- node[relation] {presents reviewable proposal}
+  (explain.west) -- node[relation] {for review}
   (curationgate.east);
 \draw[return flow]
   (curationgate.north) -- ++(0,0.42) -|
@@ -494,9 +494,9 @@
 };
 
 \node[deterministic activity] (spawn) at (deterministic |- activationauthority) {
-  \textbf{Plan or Materialize for the Bound Host}\\[1pt]
-  \detailtext{project the accepted configuration;}\\[-1pt]
-  \detailtext{materialize for the bound host}\\[2pt]
+  \textbf{Materialize for the Bound Host}\\[1pt]
+  \detailtext{apply the reviewed plan;}\\[-1pt]
+  \detailtext{use the accepted configuration}\\[2pt]
   \commandtext{\typeindex{Activation}{Projected}}
 };
 \draw[deterministic flow]

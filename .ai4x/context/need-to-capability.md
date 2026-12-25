@@ -8,7 +8,7 @@ ai4X helps people clarify a need and, on request, curates an [Agentic Constellat
 
 **Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. Stop if clarification alone suffices.
 
-- **Need → Capability** is the design principle. Derive the work from the confirmed need. If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
+- **Need → Capability** is the design principle. Derive the work from the confirmed need. Scout cognitive and technological capabilities in the same [released corpus](curation.md#capability-selection-and-role-composition). If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
 - **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need. Surface uncovered work and blocking gaps.
 - **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence for scouting or curation.
 
@@ -20,8 +20,8 @@ ai4X Portfolio
 
 Need-to-Capability journey
   -> AgenticConstellation<Curated>
-       selected cognitive Capabilities
-       + Cognitive Agent Team
+       cognitive and technological capabilities
+       + one specialist or an Agent Team
        + Operating Model
           Collaboration Model
           Work Management Model
@@ -29,7 +29,7 @@ Need-to-Capability journey
   -> explicit activation under human authority
 ```
 
-The Portfolio may contain cognitive Capabilities, deterministic Governance controls, Collaboration and Work Management Models, operational tools, Assurance Packs, integrations, and adapters. Portfolio membership does not imply project fitness, selection, composition, or activation.
+The Portfolio may contain cognitive and technological capabilities, deterministic Governance controls, Collaboration and Work Management Models, operational tools, Assurance Packs, integrations, and adapters. Portfolio membership does not imply project fitness, selection, composition, or activation.
 
 ## Core differentiators
 
@@ -61,18 +61,26 @@ During curation, [verify the draft proposal](curation.md#non-negotiable-invarian
 
 **Review test.** In the [pitch example](../../doc/usp.md), check whether both assessments preceded the comparison. Challenge the inference that free trials demonstrate willingness to pay. Leave the decision to pursue the pitch with the person.
 
+### Changing hosts
+
+For initial activation or a host change, derive the target host plan from the accepted configuration. A request for a plan authorizes neither activation nor execution. An adapter cannot grant new permissions or enable automatic startup on its own. Keep adapter details outside project and agent declarations. Reproduce the roles, collaboration rules, workflow and decision rights. Reuse the [curation rationale](curation.md#capability-selection-and-role-composition) and check tool availability, permissions and constraints on the target host.
+
+If a prerequisite is missing or unverified, report the gap and withhold activation. Never silently change the accepted arrangement. A material change requires a revised proposal, verification and human acceptance. A compatible host change alone needs no new curation. Obtain separate human authorization for activation on the specified host. A projection grants no execution authority.
+
+**Review test.** Move an independent review to another host. Compare who sees each assessment and when, who compares them and who decides. If the second host exposes drafts early, stop. A successful export cannot establish independence.
+
 ## Command architecture
 
 ```text
 ai4x project adopt|create
   -> ai4x scout
        WHY + WHAT
-       ProjectIntent<Validated> + required Cognitive Jobs
-       need-fit Capability candidates; no selection or composition
+       ProjectIntent<Validated> + required Cognitive Jobs and tool dependencies
+       cognitive and technological candidates; no selection or composition
   -> ai4x curate
        WHO + HOW
        complete candidate decisions + authored rationale
-       selected cognitive Capabilities + Cognitive Agent Team
+       cognitive and technological capabilities for one specialist or an Agent Team
        Collaboration + Work Management + Governance Models
        explicit human acceptance
        atomic ProjectConfiguration<Persisted> under <project>/.ai4x

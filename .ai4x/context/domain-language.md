@@ -1,7 +1,8 @@
 # Domain Language
 
 - **Need:** the outcome or problem that motivates work.
-- **Capability:** reusable knowledge or behavior that may satisfy part of a Need. A tool’s ability to extract figures from a document is technological. Judging whether the figures support a claim is cognitive.
+- **Capability:** an ability that helps meet a Need. Extracting figures with a tool is a technological capability. Judging whether the figures support a claim is a cognitive capability.
+- **Capability Corpus:** the versioned collection of cognitive and technological capabilities. A release identifies the contracts admitted for selection. Tool access on a particular host requires separate evidence.
 - **Governance rule:** specifies what an agent must do under stated conditions.
   For example, a review rule may require reporting an unresolved material
   contradiction as a blocker. Once adopted, that rule applies to whoever
@@ -12,20 +13,15 @@
 - **Candidate Decisions:** the complete Curation disposition of one identified
   Candidate set. Every Candidate is selected or not selected exactly once,
   refers to one authoritative rationale entry, and contributes to explicit
-  Cognitive Job coverage or a recorded gap.
+  coverage of the required work or a recorded gap.
 - **Agent:** a reusable composition of selected Capabilities.
-- **Cognitive Agent Team:** a team composed only of AI Agents. Humans may
-  participate in the surrounding collaboration but are not members of the
-  Cognitive Agent Team.
+- **Agent Team:** two or more AI agents working together. People may participate in the surrounding collaboration and retain their decision rights.
 - **Portfolio:** the governed reusable solution space available for curation. It
-  may include cognitive Capabilities; Collaboration, Work Management, and
+  may include cognitive and technological capabilities; Collaboration, Work Management, and
   Governance Models; Assurance Packs and deterministic controls; operational
   tools; and integrations or adapters. Portfolio membership does not imply
   project fitness, selection, composition, or activation.
-- **Agentic Constellation:** a coherent composition of selected Capabilities,
-  a Cognitive Agent Team, and an Operating Model comprising Collaboration, Work
-  Management, and Governance Models; it is curated for a concrete Need from
-  the Portfolio and remains inert until explicitly activated.
+- **Agentic Constellation:** one specialist AI agent or an Agent Team with the capabilities and Operating Model selected for a confirmed Need. Acceptance leaves the constellation inactive. Activation needs separate human authorization.
 - **Operating Model:** the Collaboration, Work Management, and Governance
   Models within an Agentic Constellation; not a synonym for ai4X or for the
   whole Constellation.

@@ -1,17 +1,9 @@
-# xxx — curate/spawn Design Sandbox
+# One project, two hosts
 
-This directory simulates a project that uses ai4x.
-It serves to design the full flow:
+An early design exercise explored how the same project could use VS Code with Copilot and Codex CLI. The example files illustrate configuration choices. For the agreed process, see [changing hosts](../runtime-activation/README.md#changing-hosts).
 
-1. Global config (`~/.config/ai4x/config.yaml`) — what does `make install` put there?
-2. Project config (`.ai4x/config.yaml`) — what does the user override per project?
-3. `curate` input — how does curate know what team to build?
-4. `curate` output — what ends up in `.ai4x/team/`?
-5. `spawn` input — what does spawn read from `.ai4x/`?
-6. `spawn` output — what lands in `.github/` or `AGENTS.md`?
+- Which hosts are available? The [global example](../runtime-activation/global-config.yaml) lists hosts and launch commands.
+- Which host does the project choose? The [project example](../runtime-activation/project-config.yaml) selects a named runtime.
+- What travels with the team? Compare the [accepted constellation](README.md#who-does-what) with the files each host needs to start a session.
 
-## Simulated scenario
-
-This "project" wants to use ai4x with:
-- VS Code + Copilot (runtime: satya)
-- Codex CLI (runtime: altman)
+The [original sketch](https://github.com/normenmueller/ai4X/blob/3973a258ac21699bed51ece53cc61d6f6060fd58/doc/system-design/need-to-capability/design-scenario.md) records the configuration questions and provisional file paths.

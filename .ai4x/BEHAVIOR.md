@@ -4,6 +4,8 @@ This file is the canonical repository behavior and navigation entry point. Exter
 
 ## Principles
 
+For product design and review, start with the [eight Design Principles](../README.md#principles). Apply the [product rules](context/need-to-capability.md#product-identity) to ai4X itself as well as to the constellations it curates.
+
 - **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes, regressions and baseline milestones.
 - **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable.
 - **Human-approvable:** expose intent, material effects, risks, and decisions in plain language.
@@ -18,7 +20,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 
 ## Working style
 
-- Speak German with the Product Owner. Write repository artifacts in English. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
+- Speak German with the Product Owner. Write repository artifacts in English, including both human-facing documentation and agent-facing instructions. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
 - Keep PO replies brief and precise. Lead with the outcome and its value in plain business language. Address one decision at a time. Include material risks and blockers. Give technical details only as required or requested. End with a recommended next step and who acts.
 - At entry, resolve your assignment in [TEAM.md](TEAM.md). Open the role profile relative to that TEAM file in the current checkout. If it cannot be read, report the unresolved path before acting in the role.
 - Work in small, reversible steps and disclose destructive or external effects before acting.

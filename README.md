@@ -58,7 +58,7 @@ Once you activate your constellation, the agents get to work in your chosen envi
 
 # Benefits
 
-- **[Get clear on what you really need.](doc/usp.md#from-a-human-need-to-a-complete-agentic-constellation)** ai4X helps you articulate *what* you want to achieve before deciding *how* to achieve it. At your request, ai4X selects a specialist or assembles a team with the right expertise.
+- **[Get clear on what you really need.](doc/usp.md#from-a-human-need-to-an-agentic-constellation)** ai4X helps you articulate *what* you want to achieve before deciding *how* to achieve it. At your request, ai4X selects a specialist or assembles a team with the right expertise.
 - **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Whether you’re reviewing the proposed team or working with it, understand the reasoning behind each recommendation, what has been verified and where your judgment matters.
 - **[Take your team with you.](doc/usp.md#bring-your-own-agent-byoa)** Change where you work without having to redefine who does what, how you work together or who makes the decisions.
 
@@ -70,14 +70,15 @@ Whether you call it an AI agent or an assistant, I treat it as I would a colleag
 
 *Handle it!*
 
-These seven Design Principles are my way of doing just that in ai4X.
+These eight Design Principles are my way of doing just that in ai4X.
 
-- **Need-first** — Describe the desired outcome before choosing an implementation.
-- **Capability-based** — Equip each agent with the cognitive and technological capabilities its role requires.
+- **Need-first** — Help people discover what they need and how they’ll recognize success before choosing a solution.
+- **Capability-based** — Select cognitive and technological capabilities from the corpus to meet the confirmed need, then combine them in one specialist or a team.
 - **Agentic-first** — Make context discoverable, bounded, and executable by AI agents.
-- **Human-approvable** — Make intent, effects, evidence, and decisions understandable to people.
-- **Lean governance** — Make decision rights explicit and match the effort of review and verification to the risk of the work. ([PMI definition](https://www.pmi.org/disciplined-agile/process/governance))
-- **Host-independent** — Keep project and agent declarations separate from host adapters.
+- **Human-approvable** — Explain the reasons, evidence and risks so people can challenge recommendations, request changes and decide for themselves.
+- **Typed separation of responsibilities** — Keep AI judgment, formal verification and human authority distinct throughout curation and project work.
+- **Lean governance** — Make decision rights and responsibilities explicit and match review and verification to the risk of the work. ([PMI definition](https://www.pmi.org/disciplined-agile/process/governance))
+- **Host-independent** — Reproduce the team’s roles, collaboration rules, workflow and decision rights on any compatible host.
 - **Self-applicable** — Apply the Need → Capability design principle to the development of ai4X itself.
 
 <p align="center">Instructions: agentic-facing · Design: agentic-first · Review: human-approvable</p>

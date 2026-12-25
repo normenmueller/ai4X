@@ -1,10 +1,10 @@
 # What sets ai4X apart?
 
-## From a human need to a complete Agentic Constellation
+## From a human need to an Agentic Constellation
 
 You may already know what you need, or you may discover it together with ai4X. Once you confirm your need, you can ask ai4X for a proposal.
 
-ai4X combines cognitive and technological capabilities to create specialized AI agents. Sometimes **one specialist** is enough. When the work calls for several, ai4X assembles an **agent team**.
+ai4X selects cognitive and technological capabilities from the [corpus](portfolio/capability/README.md) and combines them into specialized AI agents. Sometimes **one specialist** is enough. When the work calls for several, ai4X assembles an **agent team**.
 
 The **operating model** defines how work proceeds, how agents collaborate and who makes each decision.
 
@@ -24,7 +24,7 @@ After activation, your team’s **operating model** keeps these responsibilities
 
 You can take your entire Agentic Constellation to another compatible AI host or platform. **Roles, collaboration rules, workflow and decision rights stay intact.**
 
-From the same saved configuration, ai4X generates an activation plan for the new host. Identical inputs produce identical plans. You decide whether and when to activate your constellation there.
+From the same saved configuration, ai4X generates an activation plan for the new host. Identical inputs produce identical plans. You decide whether and when to [activate your constellation there](system-design/runtime-activation/README.md#changing-hosts).
 
 <details>
 <summary>Example · Two independent assessments of a pitch</summary>

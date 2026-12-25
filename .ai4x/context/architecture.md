@@ -22,7 +22,7 @@ Keep existing `.gitkeep` markers for planned locations until a decision changes 
 
 The [Cabal workspace](../../src/cabal.project) contains the thin Haskell client in `src/cli/` and reusable packages in `src/lib/`. Keep argument parsing, terminal output and process exit behavior in the CLI. See [Haskell client and library boundaries](#haskell-client-and-library-boundaries) for the package and responsibility map.
 
-Use `src/res/` for distributed resources. The [Portfolio guide](../../doc/portfolio/README.md#where-the-sources-live) maps `bundle/`, `corpus/` and `skeleton/` to their purposes. Under `corpus/cognition/`, `agent/<use-case-domain>/<name>/` contains reusable profiles and `capability/` contains the knowledge and behavior they compose. Its indexes group contracts by the work they perform. Keep adopted project roles in `.ai4x/agent/<role>/`. A versioned Corpus release identifies the capabilities admitted for product use.
+Use `src/res/` for distributed resources. The [Portfolio guide](../../doc/portfolio/README.md#where-the-sources-live) maps `bundle/`, `corpus/` and `skeleton/` to their purposes. Under `corpus/cognition/`, `agent/<use-case-domain>/<name>/` contains reusable profiles and `capability/` contains the knowledge and behavior they compose. Its indexes group contracts by the work they perform. Keep adopted project roles in `.ai4x/agent/<role>/`. A versioned Corpus release identifies the cognitive and technological capabilities admitted for selection.
 
 Keep `corpus/schema/` separate because several consumers can use the same artifact formats. Place reusable check packs in `corpus/assurance/<pack>/` and adoption rules in `corpus/governance/`. When moving resources, update active links and preserve paths bound to historical revisions. Run `make verify` to check the tracked roots, licenses and [profile sources](../../doc/portfolio/agent/README.md). [Resource layout decision #246](https://github.com/normenmueller/ai4X/issues/246)
 
@@ -74,7 +74,7 @@ The former domain markers mixed operations, models and shipped resources. Use th
 | `activation` | Library operations for `spawn plan` and `spawn apply` |
 | `check` | Read-only coherence checks for `doctor` |
 | `assurance` | The library checks and issues receipts. Resources supply assurance packs. |
-| `corpus` | The library selects and validates entries from the distributed Corpus. |
+| `corpus` | The library resolves references and checks them against the exact Corpus release. The curator selects capabilities for the need. |
 | `bundle` | Resources supply bundles. Add assembly logic when a use case needs it. |
 | `adapters/codex`, `adapters/github` | Library adapters for Codex and GitHub Copilot, respectively, as described below |
 
@@ -87,6 +87,8 @@ At review, check that another Haskell caller can execute the operation without a
 Use the first implemented use case to settle module signatures and Cabal package boundaries. Decide then whether operations or adapters warrant separate packages. Review the Cabal exports and imports to verify that each public interface exposes the capability its caller needs and keeps implementation modules private.
 
 ## Host facades
+
+For [a change of host](need-to-capability.md#changing-hosts), verify that the accepted operating model survives the move and activation stays under human control.
 
 Apply the same canonical behavior and acceptance cases to every supported AI host. Codex CLI enters through `AGENTS.md` and GitHub Copilot CLI through `.github/copilot-instructions.md`. Each adapter may use its host's native mechanisms. For each shared behavior under review, verify the expected outcome independently on every supported host and identify the host and version in its evidence. If evidence is missing on any host, keep shared acceptance open. Apply the same criteria when adding a host such as Kiro. [Host decision in #106](https://github.com/normenmueller/ai4X/issues/106)
 

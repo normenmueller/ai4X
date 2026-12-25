@@ -16,7 +16,7 @@ You don’t need to be an expert in curation. You can start with a problem, even
 | --- | --- | --- |
 | Scouting | Describe your situation. Refine the need with ai4X and confirm it when it captures what you want to achieve. | Asks what matters and how you’ll recognize success. Reflects your answers back so you can correct or refine them. |
 | Curation | Ask for a proposal. You can request changes, reject it or accept it. | Curates an Agentic Constellation for your confirmed need. It explains the choices, identifies gaps and revises the proposal on request. |
-| Activation | Decide whether and when to authorize activation in your chosen environment. | Prepares the accepted constellation for that environment and applies the plan only with your authorization. |
+| Activation | Decide whether, when and where to activate the constellation. | Prepares the accepted constellation for that environment and applies the plan only with your authorization. |
 
 Accepting a proposal leaves the team inactive. After activation, the agents carry out the work in your chosen [agent host](../runtime-activation/README.md). Here, curation gives you a team ready to review the pitches. The team then produces the assessments you use to decide which pitches deserve a second look.
 
@@ -24,7 +24,7 @@ Accepting a proposal leaves the team inactive. After activation, the agents carr
 
 **Need → Capability** is the design principle. To compare claims across pitches, a reviewer needs to find the evidence behind each claim and judge whether the figures are comparable.
 
-ai4X considers cognitive and technological capabilities together. A tool can extract figures from a pitch. A reviewer needs the judgment to tell what those figures measure and whether they support the claim.
+ai4X considers cognitive and technological capabilities from the same [corpus](../../portfolio/capability/README.md). A tool can extract figures from a pitch. A reviewer needs the judgment to tell what those figures measure and whether they support the claim.
 
 The same reviewers can work together in two different ways, depending on your need.
 
@@ -54,6 +54,8 @@ Start with the left column, **Human Authority**. Read down to follow the decisio
 2. **Curation.** Review the proposed team and workflow. If the reviewers can see each other’s work too soon, ask for a change before accepting the proposal.
 3. **Spawning.** Accepting the proposal leaves the team inactive. You decide whether and when to authorize activation on the chosen host.
 
+The constellation tree shows what the work requires. The proposal identifies the capabilities selected for each role. The library checks those selections against the exact corpus release. A separate [host check](../runtime-activation/README.md#changing-hosts) establishes whether the reviewers can use the extraction tool and keep their assessments independent.
+
 Read across the other three columns to see what informs those decisions. The AI interprets your need and explains its choices. The ai4X library checks formal rules. Versioned records preserve the proposal and the evidence behind each check.
 
 [![Architecture poster showing the human decisions, AI proposals, formal checks and versioned records across the three stages.](need-to-capability.png)](need-to-capability.png?raw=true)
@@ -64,8 +66,8 @@ Read across the other three columns to see what informs those decisions. The AI 
 
 See the [product identity and review guidance](../../../.ai4x/context/need-to-capability.md#product-identity) for how to apply these distinctions when designing or reviewing ai4X.
 
-The [user journey](user-journey.md) follows a user through scouting, curation and activation. It also explores direct access to an expert through `ask`. Commands and paths in the journey describe the proposed experience.
+The [user journey](user-journey.md) starts with a request for a dashboard. Follow it through need discovery, a choice between one specialist and a team, and a decision about activation.
 
-The [design scenario](design-scenario.md) asks how one project would use both VS Code with Copilot and Codex CLI. Follow the [need specification](need-specification/README.md) for the inputs to curation and [runtime activation](../runtime-activation/README.md) for the choice of host.
+See [runtime activation](../runtime-activation/README.md) for a change of host. The [earlier design scenario](design-scenario.md) and [research model](need-specification/README.md) explore configuration and need specification.
 
 The [use cases](../../use-cases/README.md) follow the people who use these capabilities in their work.
