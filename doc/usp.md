@@ -2,35 +2,41 @@
 
 ## From a human need to a complete Agentic Constellation
 
-Suppose you need two independent assessments of a pitch. Even two excellent reviewers can influence each other if one sees the other’s verdict too soon.
+You may already know what you need, or you may discover it together with ai4X. Once you confirm your need, you can ask ai4X for a proposal.
 
-ai4X curates the capabilities, the team and its operating model around your confirmed need.
+ai4X combines cognitive and technological capabilities to create specialized AI agents. Sometimes **one specialist** is enough. When the work calls for several, ai4X assembles an **agent team**.
 
-| Part of the proposal | How the team would review the pitch |
-| --- | --- |
-| Cognitive capabilities and tools | A tool extracts figures. Each reviewer judges whether the figures support the claims. |
-| Cognitive Agent Team | Two agents review the pitch. A third compares their findings. |
-| Collaboration | Neither reviewer sees the other’s assessment before submitting their own. |
-| Work management | The comparison starts only after both assessments arrive. |
-| Governance | You decide whether to pursue the pitch. |
-
-[Change the need](system-design/need-to-capability/README.md#from-a-confirmed-need-to-a-proposal) and the same reviewers may need to work together differently.
+The **operating model** defines how work proceeds, how agents collaborate and who makes each decision.
 
 ## Typed separation of responsibilities
 
-A proposal that lets reviewers share drafts can pass every formal check if the rules omit independence.
-
-> **Formal correctness must never be mistaken for semantic correctness or human approval.**
-
-- **AI** interprets your need, explains each selection or exclusion and flags gaps.
-- **Dhall** defines typed inputs. **Haskell** restricts domain values to the allowed alternatives, gives each phase a distinct type and enforces its rules.
-- **Deterministic checks** record evidence for the exact proposal and Corpus release. They verify that every candidate has exactly one decision linked to a reason. You judge whether the reason is sound.
+- **AI** interprets your need and explains why each candidate capability was selected or excluded.
+- **Dhall** defines typed inputs. **Haskell** gives each phase a distinct type and enforces the allowed values and transitions.
+- **Deterministic checks** record evidence for the exact proposal and Corpus release. Each candidate must have exactly one decision linked to a reason.
 - **You** confirm the need, decide whether to accept the proposal and authorize activation separately.
 
-### What the types protect
+> [!IMPORTANT]
+> **Formal correctness must never be mistaken for semantic correctness or human approval.**
 
-Saving a configuration requires `AcceptedCuration`. `VerifiedCuration` has the wrong type, even when every check passes.
+## Bring Your Own Agent (`#byoa`)
 
-ai4X turns the saved configuration into an activation plan for your chosen host. Identical inputs produce identical plans. Generating the plan leaves the team inactive.
+You can take your entire Agentic Constellation to another compatible AI host or platform. **Roles, collaboration rules, workflow and decision rights stay intact.**
+
+From the same saved configuration, ai4X generates an activation plan for the new host. Identical inputs produce identical plans. You decide whether and when to activate your constellation there.
+
+<details>
+<summary>Example · Two independent assessments of a pitch</summary>
+
+You need two independent assessments of a pitch. ai4X proposes two reviewers and a coordinator who compares their findings.
+
+If the rules omit independence, a proposal that lets reviewers share drafts can pass every formal check. You ask for a revision so neither reviewer sees the other’s assessment before submitting their own.
+
+For the next pitch, you activate the accepted constellation on another compatible host.
+
+Your reviewers still work independently. The coordinator still waits for both assessments. And you still decide whether to pursue the pitch.
+
+[Explore the pitch review](system-design/need-to-capability/README.md#from-a-confirmed-need-to-a-proposal)
+
+</details>
 
 [How verification works](../.ai4x/context/curation.md#non-negotiable-invariants) · [Dhall and Haskell](../.ai4x/context/need-to-capability.md#formal-boundary)

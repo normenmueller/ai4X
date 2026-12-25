@@ -44,37 +44,43 @@ Ultimately, I want to give you the clarity to understand what you need and the m
 
 With **ai4X**, I provide you with a tool that helps you discover what you actually need. You can start by describing your situation in your own words.
 
-Once you confirm your need, you can ask ai4X to put together a team of AI agents tailored to that need.
+Once you confirm your need, you can ask ai4X to propose a specialist AI agent or a team of agents to meet it.
 
-Guided by the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle, ai4X selects the cognitive and technological capabilities required, defines how the agents collaborate, organizes their workflow, and establishes who decides what.
+Guided by the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle, ai4X combines the cognitive and technological capabilities each role requires. It defines how the work proceeds, how agents collaborate and who decides what.
 
 I call this combination of capabilities, agents, and their way of working an **Agentic Constellation**.
 
 You can review the proposal, request changes, reject it, or accept it. **You decide whether, when, and where to activate your constellation.**
 
-You can take your Agentic Constellation with you and bring it to any compatible AI host or platform of your choice, including one you already use.[^byoa]
+You can take your Agentic Constellation with you and bring it to any compatible AI host or platform of your choice[^byoa], including one you already use.
 
-ai4X curates your constellation. Once you activate it, the agents carry out the work in your chosen environment. You judge whether the result meets your need.
+Once you activate your constellation, the agents get to work in your chosen environment. You judge whether the result meets your need.
 
-**[What sets ai4X apart](doc/usp.md)**
+# Benefits
 
-# Design Principles
+- **[Get the expertise you need.](doc/usp.md#from-a-human-need-to-a-complete-agentic-constellation)** You don’t have to design an agent or assemble a team yourself.
+- **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Understand what has been verified and what still requires your judgment.
+- **[Take your constellation with you.](doc/usp.md#bring-your-own-agent-byoa)** Switch between compatible hosts and platforms without redefining roles, workflows or decision rights.
+
+# Principles
 
 > **Treat *it* as people!**
 
 Give agents a clear brief, ask them to explain their reasoning, and review their work. People make the final decision.
 
-- **Need-first:** describe the outcome before selecting implementation.
-- **Capability-based**: compose each agent's role from the cognitive capabilities the need calls for.
-- **Agentic-first:** make context discoverable, bounded, and executable by AI agents.
-- **Human-approvable:** make intent, effects, evidence, and decisions understandable to people.
+These seven Design Principles guide the development of ai4X.
+
+- **Need-first** — Describe the desired outcome before choosing an implementation.
+- **Capability-based** — Equip each agent with the cognitive and technological capabilities its role requires.
+- **Agentic-first** — Make context discoverable, bounded, and executable by AI agents.
+- **Human-approvable** — Make intent, effects, evidence, and decisions understandable to people.
 - **Lean governance** — Make decision rights explicit and match the effort of review and verification to the risk of the work. ([PMI definition](https://www.pmi.org/disciplined-agile/process/governance))
-- **Host-independent:** keep project and agent declarations separate from host adapters.
-- **Self-applicable:** apply the Need → Capability design principle to the development of ai4X itself.
+- **Host-independent** — Keep project and agent declarations separate from host adapters.
+- **Self-applicable** — Apply the Need → Capability design principle to the development of ai4X itself.
 
 <p align="center">Instructions: agentic-facing · Design: agentic-first · Review: human-approvable</p>
 
-# Explore ai4X
+# Explore
 
 - [Install the ai4X CLI](INSTALL.md)
 - [Browse the documentation](doc/README.md)
