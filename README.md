@@ -58,17 +58,19 @@ Once you activate your constellation, the agents get to work in your chosen envi
 
 # Benefits
 
-- **[Get the expertise you need.](doc/usp.md#from-a-human-need-to-a-complete-agentic-constellation)** You don’t have to design an agent or assemble a team yourself.
-- **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Understand what has been verified and what still requires your judgment.
-- **[Take your constellation with you.](doc/usp.md#bring-your-own-agent-byoa)** Switch between compatible hosts and platforms without redefining roles, workflows or decision rights.
+- **[Get clear on what you really need.](doc/usp.md#from-a-human-need-to-a-complete-agentic-constellation)** ai4X helps you articulate *what* you want to achieve before deciding *how* to achieve it. At your request, ai4X selects a specialist or assembles a team with the right expertise.
+- **[Make informed decisions.](doc/usp.md#typed-separation-of-responsibilities)** Understand the reasoning behind each recommendation, what has been verified and where your judgment matters.
+- **[Take your team with you.](doc/usp.md#bring-your-own-agent-byoa)** Change where you work without having to redefine who does what, how you work together or who makes the decisions.
 
 # Principles
 
 > **Treat *it* as people!**
 
-Give agents a clear brief, ask them to explain their reasoning, and review their work. People make the final decision.
+Whether you call it an AI agent or an assistant, I treat it as I would a colleague. And I’ve yet to meet a colleague who never makes mistakes.
 
-These seven Design Principles guide the development of ai4X.
+*Handle it!*
+
+These seven Design Principles are my way of doing just that in ai4X.
 
 - **Need-first** — Describe the desired outcome before choosing an implementation.
 - **Capability-based** — Equip each agent with the cognitive and technological capabilities its role requires.
