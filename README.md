@@ -22,13 +22,23 @@ I believe that understanding a need is the starting point for determining which 
 
 ## How
 
+<!-- ED note: Clarity -->
+
 I start by enabling you to understand what you want to achieve, why it matters to you, and how you would recognize that your need has been met.
 
 **Sometimes the first insight is realizing what you actually need.** That alone may be enough.
 
-You don’t need to be an expert in curation. Once you confirm your need, you can ask for an *Agentic Constellation*. The proposal explains which cognitive and technological capabilities would meet your need and why. It also shows what it takes to use each tool well and judge its results.
+<!-- ED note: Guidance -->
 
-You can question any choice, ask for changes, or reject the proposal. If you accept it, you can reproduce the agreed setup and decide whether and when to activate it.
+If you want to go further, the next question is surprisingly simple. *What does it take to meet that need?*
+
+I make explicit which cognitive and technological capabilities are needed and why. This includes understanding what a tool can do, what it takes to use it well, and how to judge its results.
+
+<!-- ED note: Empowerment -->
+
+By making the reasoning behind each choice accessible to you, I enable you to question it, challenge it, and judge for yourself whether it serves your need.
+
+Ultimately, I want to give you the clarity to understand what you need and the means to meet it.
 
 ## What
 
