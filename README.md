@@ -36,7 +36,7 @@ I make explicit which cognitive and technological capabilities are needed and wh
 
 <!-- ED note: Empowerment -->
 
-By making the reasoning behind each choice accessible to you, I enable you to question it, challenge it, and judge for yourself whether it serves your need.
+By explaining why each capability is recommended, I enable you to question the reasoning and judge for yourself whether that capability would help you achieve your goal.
 
 Ultimately, I want to give you the clarity to understand what you need and the means to meet it.
 
