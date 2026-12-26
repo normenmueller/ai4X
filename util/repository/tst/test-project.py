@@ -79,6 +79,10 @@ def delivery(status="In review"):
                                      "closer": {"id": "pull"}, "createdAt": "2026-12-26T22:06:00Z"}]},
                  move={"nodes": [{"id": status, "project": {"id": "project"}, "status": status,
                                   "actor": {"login": p.AGENT}, "createdAt": "2026-12-26T21:59:59Z"}]})
+    move = story["move"]["nodes"][0]
+    move["previousStatus"] = "In progress"
+    if status == "Done":
+        move.update(previousStatus="In review", createdAt="2026-12-26T22:06:01Z")
     pr = dict(number=269, id="pull", state="MERGED", mergedBy=actor, baseRefName="trunk", body="Closes #248",
               isCrossRepository=False, lastEditedAt=None, manual=dict(nodes=[], pageInfo=dict(hasNextPage=False)),
               mergedAt="2026-12-26T22:05:58Z", headRefOid=HEAD,
@@ -111,6 +115,17 @@ class Delivery(unittest.TestCase):
         self.exercise([delivery()], apply=False)
         self.exercise([delivery(), OPTIONS, delivery(), UPDATED, delivery("Done")], 1)
         self.exercise([delivery("Done")])
+
+    def test_done_must_follow_closure_and_match_our_write(self):
+        for change in ({"createdAt": "2026-12-26T21:59:59Z"}, {"previousStatus": "Inbox"}):
+            early = delivery("Done")
+            early["repository"]["issue"]["move"]["nodes"][0].update(change)
+            self.exercise([early], refused=True)
+            self.exercise([delivery(), OPTIONS, delivery(), UPDATED, early], 1, refused=True)
+        for change in ({"actor": {"login": p.PO}}, {"id": "In review"}):
+            other = delivery("Done")
+            other["repository"]["issue"]["move"]["nodes"][0].update(change)
+            self.exercise([delivery(), OPTIONS, delivery(), UPDATED, other], 1, refused=True)
 
     def test_refuse_before_write(self):
         for target, key, value in [

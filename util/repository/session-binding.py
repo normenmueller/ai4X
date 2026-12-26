@@ -134,6 +134,9 @@ def select(matches):
 
 
 BOARD_FIELDS = """
+lastClosure:timelineItems(last:1, itemTypes:[CLOSED_EVENT]) {
+  nodes { ... on ClosedEvent { stateReason } }
+}
 projectItems(first:100, includeArchived:true) {
   pageInfo { hasNextPage }
   nodes {
@@ -150,7 +153,7 @@ query($owner:String!, $repo:String!, $number:Int!) {
   repository(owner:$owner, name:$repo) {
     nameWithOwner
     issue(number:$number) {
-      number title state body url
+      number title state stateReason body url
       labels(first:100) { nodes { name } }
       comments(last:3) { pageInfo { hasPreviousPage } nodes { body } }
       """ + BOARD_FIELDS + """
@@ -201,12 +204,23 @@ def board_status(binding, issue):
     return items[0]["status"]["name"]
 
 
-def open_issue_context(status):
-    # A pending idea can return from rejection with obsolete instructions.
-    if status == "Inbox":
-        return {"next": "Inbox. The PO decides admission. Ignore prior approvals and instructions."}
+def open_issue_context(status, issue):
+    # Reopening and routing are separate events. Old notes can outlive both.
     if status == "Done":
         return {"gap": "Open Issue marked Done. Verify disposition with the PO."}
+    reason = issue["stateReason"]
+    require(reason in (None, "REOPENED"), "inconsistent open Issue reason")
+    closed = issue["lastClosure"]["nodes"]
+    if closed or reason == "REOPENED":
+        require(len(closed) == 1, "missing closure before reopening")
+        prior = closed[0]["stateReason"]
+        if prior == "COMPLETED":
+            return {"gap": "Reopened delivery in Inbox. Verify disposition with the PO."} if status == "Inbox" else {}
+        require(prior == "NOT_PLANNED", "unknown closure before reopening")
+        if status != "Inbox":
+            return {"next": "Reopened after rejection. Verify fresh admission before relying on this status."}
+    if status == "Inbox":
+        return {"next": "Inbox. The PO decides admission. Ignore prior approvals and instructions."}
     return {}
 
 
@@ -220,8 +234,7 @@ def work_fact(binding, number, item):
             reason = item["stateReason"]
             fact.update(state=item["state"], status=status, reason=reason)
             if item["state"] == "OPEN":
-                require(reason in (None, "REOPENED"), "inconsistent open Issue reason")
-                fact.update(open_issue_context(status))
+                fact.update(open_issue_context(status, item))
             elif reason == "NOT_PLANNED":
                 fact["outcome"] = "declined"
                 if status != "Inbox":
@@ -297,7 +310,7 @@ def handoff(binding, actor, sources):
     if refs:
         packet["work"] = resolve_work(binding, actor, [int(n) for n in refs])
         blocked = {str(item["number"]) for item in packet["work"]
-                   if "gap" in item or item["state"] != "OPEN" or item.get("status") == "Inbox"}
+                   if "gap" in item or item["state"] != "OPEN" or "next" in item}
     # Discard the whole affected instruction, preserving independent decisions.
     packet["focus_notes"] = [line for line, group in zip(focus, targets) if blocked.isdisjoint(group)]
     if blocked:
@@ -331,7 +344,7 @@ def checkpoint(binding, route, actor):
     if route == SIGNAL:
         require(any(label["name"] == SIGNAL for label in issue["labels"]["nodes"]),
                 f"Issue #{number} lost the signal")
-    context = open_issue_context(result["status"])
+    context = open_issue_context(result["status"], issue)
     if context:
         return dict(result, **context)
     active = handoff(binding, actor, [issue["body"], *reversed(bodies)])

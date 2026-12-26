@@ -24,6 +24,7 @@ ITEM = dict(id="item", createdAt=ADDED["createdAt"], isArchived=False, project=B
 
 
 SUMMARY = "## PO TL;DR\n\nYou can prioritize ideas without reading the technical details.\n\n## Scope\nprivate-context"
+RENDERED = '<h2 dir="auto">PO TL;DR</h2><p>You can prioritize ideas.</p><h2>Scope</h2>'
 BOT = dict(__typename="Bot", login="github-project-automation", id="bot")
 AGENT = dict(__typename="User", login="gertrud-ai4x")
 JOINED = dict(ADDED, actor=BOT, createdAt="2026-12-27T10:00:00Z")
@@ -41,6 +42,7 @@ def page(events=(ADDED, MOVE), cursor=None, item=ITEM, **changes):
                  projectItems=dict(nodes=[item], pageInfo=dict(hasNextPage=False)),
                  timelineItems=dict(nodes=list(events), pageInfo=dict(hasPreviousPage=cursor is not None,
                                                                     startCursor=cursor)))
+    issue["bodyHTML"] = RENDERED
     issue.update(changes)
     return dict(data=dict(viewer=dict(login="gertrud-ai4x"),
                           repository=dict(nameWithOwner="normenmueller/ai4X", issue=issue)))
@@ -139,10 +141,18 @@ class ReadyTests(unittest.TestCase):
         delegated = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY)
         delegated["data"]["viewer"]["login"] = "normenmueller"
         self.assertEqual(self.run_check(delegated, admission=True)[0], 2)
-        for body in ("", "## PO TL;DR", "## PO TL;DR\n\n<!-- comment -->\n## Scope\nDetails",
-                     "Intro\n" + SUMMARY, SUMMARY + "\n## PO TL;DR\nAgain", "## Scope\nA proposal"):
-            bad = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=body)
+        for body, html in [
+            ("", ""), ("## PO TL;DR", "<h2>PO TL;DR</h2>"),
+            ("## PO TL;DR\n\n<!-- comment -->\n## Scope\nDetails", "<h2>PO TL;DR</h2><h2>Scope</h2>Details"),
+            ("Intro\n" + SUMMARY, "<p>Intro</p>" + RENDERED), ("## Scope\nA proposal", "<h2>Scope</h2>A proposal"),
+            (SUMMARY + "\n## PO TL;DR\nAgain", RENDERED + "<h2>PO TL;DR</h2>Again"),
+            (SUMMARY + "\n\nPO TL;DR\n--------", RENDERED + "<h2>PO TL;DR</h2>"),
+        ]:
+            bad = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=body, bodyHTML=html)
             self.assertEqual(self.run_check(bad, admission=True)[0], 1)
+        example = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY + "\n```\n## PO TL;DR\n```",
+                       bodyHTML=RENDERED + "<pre><code>## PO TL;DR</code></pre>")
+        self.assertEqual(self.run_check(example, example, admission=True)[0], 0)
         changed = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY + " revised")
         self.assertEqual(self.run_check(admitted, changed, admission=True)[0], 2)
 

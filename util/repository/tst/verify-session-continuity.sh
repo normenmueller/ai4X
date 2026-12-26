@@ -468,13 +468,15 @@ env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
 
 
 def check(directory, expected_calls, error=None, *, number=17, signals=None, mode="normal",
-          body="Checkpoint", comments=(), work=None, status="In progress"):
+          body="Checkpoint", comments=(), work=None, status="In progress", previous=None):
     calls.write_text("")
     board = {"number": 4 if mode == "wrong board" else 3, "owner": {"login": "normenmueller"}}
     if mode == "wrong owner":
         board["owner"]["login"] = "other"
     item = {"project": board, "isArchived": False, "status": {"name": " " if mode == "blank" else status}}
     issue = {"number": number, "state": "CLOSED" if mode == "closed" else "OPEN",
+             "stateReason": "REOPENED" if previous else None,
+             "lastClosure": {"nodes": [{"stateReason": previous}] if previous else []},
              "title": "Sample", "url": "https://example.invalid", "body": body,
              "comments": {"nodes": [{"body": c} for c in comments], "pageInfo": {"hasPreviousPage": True}}, "labels": {"nodes": [] if mode == "lost" else [{"name": "signal:cold-start"}]},
              "projectItems": {"nodes": [item], "pageInfo": {"hasNextPage": False}}}
@@ -560,7 +562,7 @@ assert "gap" in check(root, lookup, body=header + "**Current focus.** #214748364
 assert "work" not in check(root, lookup, body=header + "**Current focus.** `#999` [#999](https://example.org/999)")["issue"]
 now = check(root, lookup, number=106, body=corrected, comments=(old_comment,))["issue"]
 assert "selects the next focus" in json.dumps(now) and "#233" not in json.dumps(now)
-opened = dict(story, state="OPEN", stateReason=None,
+opened = dict(story, state="OPEN", stateReason=None, lastClosure={"nodes": []},
               projectItems=dict(story["projectItems"], nodes=[dict(done, status={"name": "In review"})]))
 live = dict(pr, prState="OPEN", merged=False, mergeCommit=None)
 current = replay("## Outcome\n#999", opened, live, (old_comment, stale))
@@ -585,7 +587,8 @@ for reason in (None, "REOPENED", "UNKNOWN"):
 assert "gap" in replay(idea, dict(story, projectItems=inbox))["work"][0]
 
 # A delayed Done or a missing status cannot revive the instruction on reopen.
-reopened = dict(declined, state="OPEN", stateReason="REOPENED")
+reopened = dict(declined, state="OPEN", stateReason="REOPENED",
+                lastClosure={"nodes": [{"stateReason": "NOT_PLANNED"}]})
 for status in (done["status"], None, {"name": ""}):
     delayed = dict(reopened, projectItems=dict(inbox, nodes=[dict(done, status=status)]))
     partial = replay(idea + independent, delayed)
@@ -598,7 +601,18 @@ for reason in (None, "REOPENED"):
 assert pending == replay(idea + independent, reopened)
 assert replay(idea, reopened)["focus_notes"] == []
 assert "PO" in replay(decision, reopened, live)["gap"]  # Mixed Inbox and active PR.
-assert replay(stale, dict(opened, stateReason="REOPENED"), live)["focus_notes"]
+delivered = dict(opened, stateReason="REOPENED", lastClosure={"nodes": [{"stateReason": "COMPLETED"}]})
+assert replay(stale, delivered, live)["focus_notes"]
+assert "gap" in replay(idea, dict(delivered, projectItems=inbox))["work"][0]
+for closure in ({"nodes": []}, {"nodes": [{"stateReason": None}]}):
+    assert "gap" in replay(idea, dict(reopened, lastClosure=closure))["work"][0]
+for stage in ("Backlog", "Ready"):
+    again = dict(reopened, projectItems=dict(inbox, nodes=[dict(done, status={"name": stage})]))
+    result = replay(idea + independent, again)
+    assert "fresh admission" in result["work"][0]["next"] and "previous approval" not in json.dumps(result)
+    assert result["focus_notes"] == ["The PO selects the next focus."]
+    direct = check(root, lookup, number=106, body=idea, status=stage, previous="NOT_PLANNED")["issue"]
+    assert "fresh admission" in direct["next"] and "previous approval" not in json.dumps(direct)
 for missing in (None, dict(story, number=99), dict(story, projectItems={"nodes": []})):
     partial = replay(stale, missing, error="w264" if missing is None else None)
     assert "gap" in partial["work"][0] and partial["work"][1]["state"] == "MERGED"

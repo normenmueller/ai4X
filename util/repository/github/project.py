@@ -1,5 +1,6 @@
 """Check ai4X project routing independently of saved views. Default to read-only."""
 import argparse
+from datetime import datetime
 import json
 import os
 from pathlib import Path
@@ -135,7 +136,7 @@ query($owner:String!, $repo:String!, $number:Int!, $pr:Int!) {
       }
       move:timelineItems(last:1, itemTypes:[PROJECT_V2_ITEM_STATUS_CHANGED_EVENT]) {
         nodes { ... on ProjectV2ItemStatusChangedEvent {
-          id createdAt project { id } status actor { login }
+          id createdAt project { id } previousStatus status actor { login }
         } }
       }
     }
@@ -165,7 +166,11 @@ mutation($project:ID!, $item:ID!, $field:ID!, $option:String!) {
 """
 
 
-def completion(number, pr, reviewed):
+def time_of(node, field="createdAt"):
+    return datetime.strptime(node[field], "%Y-%m-%dT%H:%M:%SZ")
+
+
+def completion(number, pr, reviewed, *, after_write=False):
     repo = read(DELIVERY, number=number, pr=pr)
     issue, pull = repo["issue"], repo["pullRequest"]
     require(issue["number"] == number and pull["number"] == pr and issue["id"] and pull["id"],
@@ -193,20 +198,25 @@ def completion(number, pr, reviewed):
     keyword = rf"^(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[ \t]+#{number}[ \t]*\r?$"
     manual = pull["manual"]
     require(manual["pageInfo"]["hasNextPage"] is False and {"id": issue["id"]} not in manual["nodes"]
-            and (pull["lastEditedAt"] is None or pull["lastEditedAt"] <= pull["mergedAt"])
+            and (pull["lastEditedAt"] is None or time_of(pull, "lastEditedAt") <= time_of(pull, "mergedAt"))
             and re.search(keyword, pull["body"], re.M | re.I) and
             {"id": issue["id"]} in pull["closingIssuesReferences"]["nodes"], "missing closing instruction")
     close, = issue["closure"]["nodes"]
     require(close["__typename"] == "ClosedEvent" and close["stateReason"] == "COMPLETED"
             and close["actor"]["login"] == PO
-            and close["closer"] == {"id": pull["id"]} and close["createdAt"] >= pull["mergedAt"],
+            and close["closer"] == {"id": pull["id"]} and time_of(close) >= time_of(pull, "mergedAt"),
             "latest closure does not match the PO merge")
     move, = issue["move"]["nodes"]
     require(move["project"]["id"] == item["project"]["id"] and move["status"] == status
-            and item["createdAt"] <= move["createdAt"], "changed project membership or status")
+            and time_of(item) <= time_of(move), "changed project membership or status")
     if status == "In review":
-        require(move["actor"]["login"] == AGENT and move["createdAt"] < pull["mergedAt"],
-                "missing handoff before merge")
+        require(move["actor"]["login"] == AGENT and move["previousStatus"] == "In progress"
+                and time_of(move) < time_of(pull, "mergedAt"), "missing handoff before merge")
+    else:
+        require(move["previousStatus"] == "In review" and time_of(move) >= time_of(close),
+                "Done does not follow the verified closure")
+        if after_write:
+            require(move["actor"]["login"] == AGENT, "another actor recorded Done")
     return (item["project"]["id"], item["id"], issue["id"], merge["oid"], close["id"], move["id"], status)
 
 
@@ -229,8 +239,9 @@ def complete(number, pr, reviewed, apply):
         require(result["updateProjectV2ItemFieldValue"]["projectV2Item"]["id"] == item, "unexpected update")
     finally:
         # Even a timeout can follow a committed write. Never retry a mutation here.
-        current = completion(number, pr, reviewed)
-        require(current[:5] == evidence[:5] and current[-1] == "Done", "unconfirmed update, inspect live state")
+        current = completion(number, pr, reviewed, after_write=True)
+        require(current[:5] == evidence[:5] and current[5] and current[5] != evidence[5]
+                and current[-1] == "Done", "unconfirmed update, inspect live state")
     return f"#{number} verified Done after #{pr}."
 
 

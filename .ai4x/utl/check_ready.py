@@ -6,6 +6,7 @@ import re
 import subprocess
 import sys
 from datetime import datetime, timedelta
+from html.parser import HTMLParser
 
 import check_policy as policy
 
@@ -16,7 +17,7 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
   repository(owner:$owner, name:$repo) {
     nameWithOwner
     issue(number:$number) {
-      id number state body
+      id number state body bodyHTML
       labels(first:100) { pageInfo { hasNextPage } nodes { name } }
       projectItems(first:100, includeArchived:true) {
         pageInfo { hasNextPage }
@@ -131,7 +132,8 @@ def lookup(binding, actors, number, before, target):
     need(isinstance(status, str) and status.strip(), "missing item status")
     identity = identifier(issue), identifier(item["project"]), identifier(item)
     need(len(set(identity)) == 3, "conflicting Issue, project or item IDs")
-    return (*identity, timestamp(item), status, item.get("creator"), issue.get("body")), issue["timelineItems"]
+    body = (issue.get("body"), summary_sections(issue.get("bodyHTML")))
+    return (*identity, timestamp(item), status, item.get("creator"), body), issue["timelineItems"]
 
 
 def check_membership(joined, creator, added, initial, reserved_ids):
@@ -162,16 +164,49 @@ def personal(event, *logins):
         raise Refused("automated transition")
 
 
+class Sections(HTMLParser):
+    """Use GitHub's rendering to distinguish headings from comments and example code."""
+
+    def __init__(self):
+        super().__init__()
+        self.headings = []
+        self.in_heading = False
+        self.has_text = False
+
+    def handle_starttag(self, tag, attrs):
+        if re.fullmatch("h[1-6]", tag):
+            self.headings.append("")
+            self.in_heading = True
+
+    def handle_endtag(self, tag):
+        if re.fullmatch("h[1-6]", tag):
+            self.in_heading = False
+
+    def handle_data(self, data):
+        if self.in_heading:
+            self.headings[-1] += data
+        elif len(self.headings) == 1 and re.search(r"\w", data):
+            self.has_text = True
+
+
+def summary_sections(html):
+    if not isinstance(html, str):
+        return None
+    parser = Sections()
+    parser.feed(html)
+    parser.close()
+    return tuple(" ".join(h.lower().split()) for h in parser.headings), parser.has_text
+
+
 def check_summary(body):
     # Structure only. The PO and agent assess clarity, benefit and outcome.
-    need(isinstance(body, str), "missing Issue body")
-    lines = body.strip("\r\n").splitlines()
-    markers = [i for i, line in enumerate(lines)
-               if re.fullmatch(r" {0,3}#{1,6}\s+PO TL;DR(?:\s+#+)?\s*", line, re.I)]
-    if markers != [0] or lines[0].rstrip() != "## PO TL;DR":
+    source, sections = body
+    need(isinstance(source, str) and sections is not None, "missing Issue body or rendering")
+    headings, has_text = sections
+    if (source.strip("\r\n").partition("\n")[0].rstrip() != "## PO TL;DR"
+            or headings[:1] != ("po tl;dr",) or headings.count("po tl;dr") != 1):
         raise Refused("expected one initial ## PO TL;DR section")
-    section = re.split(r"^ {0,3}#{1,6}(?:\s|$)", "\n".join(lines[1:]), maxsplit=1, flags=re.M)[0]
-    if not re.search(r"\w", re.sub(r"<!--.*?(?:-->|\Z)", "", section, flags=re.S)):
+    if not has_text:
         raise Refused("empty PO TL;DR")
 
 
