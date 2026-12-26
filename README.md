@@ -50,7 +50,7 @@ Guided by the **[Need → Capability](doc/system-design/need-to-capability/READM
 
 I call this combination of capabilities, agents, and their way of working an [**Agentic Constellation**](.ai4x/context/domain-language.md#agentic-constellation).
 
-You can review the proposal, request changes, reject it, or accept it. **You decide whether, when, and where to activate your constellation.**
+You can review the proposed Agentic Constellation, request changes, reject it, or accept it. **You decide whether, when, and where to activate your constellation.**
 
 You can take your Agentic Constellation with you and bring it to any compatible AI host or platform of your choice[^byoa], including one you already use.
 

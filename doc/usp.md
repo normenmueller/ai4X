@@ -10,11 +10,11 @@ The **operating model** defines how work proceeds, how agents collaborate and wh
 
 ## Typed separation of responsibilities
 
-When you review a proposal, you may wonder what ai4X has already checked and what still calls for your judgment.
+When you review the proposed Agentic Constellation, you may wonder what ai4X has already checked and what still calls for your judgment.
 
 **AI** interprets your need and explains why each candidate capability was selected or excluded. **You** decide whether to accept the proposal and, separately, whether to authorize activation.
 
-ai4X uses strong, static typing to keep verification and approval separate. **Dhall** is a total language for declarative inputs such as workflow rules. Its well-typed expressions always finish evaluating. **Haskell** models each phase with a distinct, closed domain type. Even if a proposal passes every check, ai4X can save it as your project configuration only after you accept it.
+ai4X uses strong, static typing to keep verification and approval separate. **Dhall** is a total language for declarative inputs such as workflow rules. Its well-typed expressions always finish evaluating. **Haskell** models each phase with a distinct, closed domain type. Even if a proposal passes every check, ai4X can save it as your project configuration only after you accept it. ([How verification works](../.ai4x/context/curation.md#non-negotiable-invariants) · [Dhall and Haskell](../.ai4x/context/need-to-capability.md#formal-boundary))
 
 Haskell’s pure functions check invariants deterministically. Given the same proposal and corpus release, they produce the same evidence, including whether each candidate has exactly one decision linked to a reason.
 
@@ -31,8 +31,10 @@ You can take your entire Agentic Constellation to another compatible AI host or 
 
 From the same saved configuration, ai4X generates an activation plan for the new host. Identical inputs produce identical plans. You decide whether and when to [activate your constellation there](system-design/runtime-activation/README.md#changing-hosts).
 
+## One example, all three benefits
+
 <details>
-<summary>Example · Two independent assessments of a pitch</summary>
+<summary>Two independent assessments of a pitch</summary>
 
 You need two independent assessments of a pitch. ai4X proposes two reviewers and a coordinator who compares their findings.
 
@@ -47,5 +49,3 @@ Your reviewers still work independently. The coordinator still waits for both as
 [Explore the pitch review](system-design/need-to-capability/README.md#from-a-confirmed-need-to-a-proposal)
 
 </details>
-
-[How verification works](../.ai4x/context/curation.md#non-negotiable-invariants) · [Dhall and Haskell](../.ai4x/context/need-to-capability.md#formal-boundary)
