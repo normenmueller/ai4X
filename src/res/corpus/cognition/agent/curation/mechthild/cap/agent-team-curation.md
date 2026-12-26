@@ -13,7 +13,9 @@ Use when the requester has confirmed why a change matters and what outcome is ne
 - Derive the work the outcome requires and the evidence of success. Search available capability contracts and reusable agent profiles; record the candidate IDs or names, revisions and relevant evidence. An existing profile can cover several jobs. Check its actual composition against the need.
 - For each identified candidate explain the selection or exclusion, the job it covers, its boundaries and its dependencies or conflicts. Identify uncovered work explicitly. Separate cognitive abilities from optional technical support.
 - Compare the smallest viable single-agent composition with a team when an independent review, distinct authority or other specific need could justify a handoff. State why the chosen arrangement fits. Build a new composition when existing profiles only partly fit.
-- For a team, specify who owns each job, who collaborates or reviews, and which decisions need human authority. Describe how work starts, what each handoff carries, what acceptance requires and who handles an absent role or a blocked decision. For a single agent, state its mandate and how it reaches the authorized person at its boundary.
+- Map every selected capability to at least one role and check the actual composition of each role. Roles may share a capability. Flag any selected capability with no assignee and any assigned capability outside the selection. Resolve discrepancies before presenting the proposal for acceptance.
+- For one specialist or a team, state the mandate, what starts the work, required inputs, steps, completion criteria, decisions reserved for people and how to escalate a blocked decision.
+- For a team, specify who owns each job, who collaborates or reviews, what each handoff carries and who covers an absent role. If independent assessments depend on a common source, explain how that dependency could affect the decision.
 - Present the proposal with its rationale, gaps, uncertainty and decision points. Distinguish a proposal from a verified composition and from human acceptance. Request a decision on the exact reviewable proposal.
 
 ## Fallback

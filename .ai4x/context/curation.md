@@ -19,7 +19,7 @@ CandidateDecisions<Complete>
 ├─ source CapabilityCandidates<Identified>
 ├─ exactly one disposition for every source Candidate
 ├─ rationale reference for every disposition
-└─ every required Cognitive Job covered or recorded as an explicit gap
+└─ every required Cognitive Job and tool dependency covered or recorded as a gap
 
 CurationRationale<Authored>
 ├─ authoritative selection and non-selection rationale entries
@@ -34,8 +34,8 @@ CurationProposal<Draft>
 └─ CurationRationale<Authored>
 
 AgenticConstellation<Draft>
-├─ selected cognitive Capabilities
-├─ Cognitive Agent Team
+├─ selected cognitive and technological capabilities assigned to roles
+├─ one specialist or an Agent Team
 └─ Operating Model
    ├─ Collaboration Model
    ├─ Work Management Model
@@ -64,6 +64,16 @@ AcceptedCuration
 ```
 
 `ReviewExplanation<Authored>` presents rationale, evidence, gaps, uncertainty, and review questions. It may clarify existing semantics but cannot change them.
+
+### Capability selection and role composition
+
+Derive the capabilities from the confirmed need before choosing roles. Propose one specialist when sufficient. Add roles only for a reason, such as independent review. For one specialist or a team, specify the mandate, trigger, inputs, work steps, completion criteria, decision rights and escalation path. A team also needs explicit coordination and handoffs.
+
+Scout both cognitive and technological capabilities in the same released [Capability Corpus](domain-language.md). For each candidate, record one decision and its rationale. For a tool, identify the job it serves, the judgment needed to use it and assess its results, and any unverified prerequisites.
+
+Verify both kinds against the bound release. Check tool availability and permissions separately on the [target host](need-to-capability.md#changing-hosts). [#221](https://github.com/normenmueller/ai4X/issues/221) explores contract representation and host configuration.
+
+**Review test.** If the draft selects an extractor, assigning it to neither reviewer fails verification. Both reviewers may share it. Assigning an excluded tool fails even if the draft lists the correct selection. Assess whether each assignment serves its job separately.
 
 ## Functional contracts and ownership
 
@@ -100,16 +110,15 @@ persistCuration :
             ProjectConfiguration<Persisted>
 ```
 
-When a required Cognitive Job is uncovered, the curator records the gap and its consequence. For example, a Draft can propose an evidence-gathering team and ask the owner to resolve a missing presentation capability. If the curator cannot construct and justify a coherent Draft for the validated intent, it returns `CurationBlocked` with the reasons. This is a cognitive judgment. The deterministic verifier checks that every required job has coverage or an explicit gap.
+When a required Cognitive Job or tool dependency is uncovered, the curator records the gap and its consequence. For example, a Draft can propose an evidence-gathering team and ask the owner to resolve a missing presentation capability. If the curator cannot construct and justify a coherent Draft for the validated intent, it returns `CurationBlocked` with the reasons. This is a cognitive judgment. The verifier checks coverage of the identified jobs and tool dependencies. An empty gap list cannot establish that the original assessment identified every need.
 
 ## Non-negotiable invariants
 
 1. Every source Candidate is exactly once `Selected` or `NotSelected`.
 2. Every disposition refers to one entry in the authoritative authored
    rationale.
-3. Selected decisions correspond exactly to the selected cognitive
-   Capabilities in the Draft Constellation.
-4. Every required Cognitive Job is covered or visible as an explicit gap.
+3. The capabilities marked `Selected`, the draft selection and the union of capabilities assigned across all proposed roles must match exactly. Every selected capability has at least one role. Roles may share a capability without adding another candidate decision.
+4. Every required Cognitive Job and tool dependency is covered or visible as an explicit gap.
 5. Rationale owns cognitive judgment; `CurationTrace` owns deterministic
    verification facts. Neither duplicates the other.
 6. Only `verifyCuration` constructs opaque `VerifiedCuration`, binding the exact

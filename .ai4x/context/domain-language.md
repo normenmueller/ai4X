@@ -1,12 +1,10 @@
 # Domain Language
 
-- **Agentic Cognition Engineering (ACE):** the discipline of turning human
-  intent into fit-for-purpose Agentic Constellations while keeping semantic
-  judgment cognitive and formal invariants, evidence, and projections
-  deterministic.
+## Needs and capabilities
+
 - **Need:** the outcome or problem that motivates work.
-- **Capability:** reusable knowledge or behavior that may satisfy part of a Need.
-  Detecting a contradiction between two sources is a cognitive Capability.
+- **Capability:** an ability that helps meet a Need. Extracting figures with a tool is a technological capability. Judging whether the figures support a claim is a cognitive capability.
+- **Capability Corpus:** the versioned collection of cognitive and technological capabilities. A release identifies the contracts admitted for selection. Tool access on a particular host requires separate evidence.
 - **Governance rule:** specifies what an agent must do under stated conditions.
   For example, a review rule may require reporting an unresolved material
   contradiction as a blocker. Once adopted, that rule applies to whoever
@@ -17,23 +15,23 @@
 - **Candidate Decisions:** the complete Curation disposition of one identified
   Candidate set. Every Candidate is selected or not selected exactly once,
   refers to one authoritative rationale entry, and contributes to explicit
-  Cognitive Job coverage or a recorded gap.
-- **Agent:** a reusable composition of selected Capabilities.
-- **Cognitive Agent Team:** a team composed only of AI Agents. Humans may
-  participate in the surrounding collaboration but are not members of the
-  Cognitive Agent Team.
+  coverage of the required work or a recorded gap.
 - **Portfolio:** the governed reusable solution space available for curation. It
-  may include cognitive Capabilities; Collaboration, Work Management, and
+  may include cognitive and technological capabilities; Collaboration, Work Management, and
   Governance Models; Assurance Packs and deterministic controls; operational
   tools; and integrations or adapters. Portfolio membership does not imply
   project fitness, selection, composition, or activation.
-- **Agentic Constellation:** a coherent composition of selected Capabilities,
-  a Cognitive Agent Team, and an Operating Model comprising Collaboration, Work
-  Management, and Governance Models; it is curated for a concrete Need from
-  the Portfolio and remains inert until explicitly activated.
-- **Operating Model:** the Collaboration, Work Management, and Governance
-  Models within an Agentic Constellation; not a synonym for ai4X or for the
-  whole Constellation.
+
+## Agentic Constellation
+
+An **Agentic Constellation** is one specialist AI agent or an Agent Team equipped to address a confirmed Need. It includes the cognitive and technological capabilities assigned to each role and the Operating Model that guides the work. Accepting a proposal leaves the constellation inactive. Activation requires separate human authorization.
+
+- **Agent:** a reusable composition of selected Capabilities.
+- **Agent Team:** two or more AI agents working together. People may participate in the surrounding collaboration and retain their decision rights.
+- **Operating Model:** the Collaboration, Work Management and Governance Models that define how work proceeds, how agents collaborate and who decides what.
+
+## Curation
+
 - **Curation Proposal:** a phase-indexed package. In `<Draft>`, it binds the
   validated Project Intent and identified Capability Candidates to complete
   Candidate decisions, an `AgenticConstellation<Draft>`, and authored
@@ -46,6 +44,9 @@
 - **Accepted Curation:** the exact `CurationProposal<Reviewable>`, its unchanged
   Constellation phase-promoted to `AgenticConstellation<Curated>`, and recorded
   human acceptance. It is no longer a proposal.
+
+## Project work
+
 - **Participant:** an Agent or human acting in a concrete collaboration.
 - **Assignment:** bounded work with explicit context, ownership, and authority.
 - **Project Memory:** the canonical, progressively loadable project context under `.ai4x/`.

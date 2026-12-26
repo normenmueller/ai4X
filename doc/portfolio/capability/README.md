@@ -1,8 +1,17 @@
 # Capability corpus
 
-What cognitive work can an agent draw on, and how can authors describe it precisely?
+Which abilities would a reviewer need to compare two pitches?
 
-Each capability in the [corpus](../../../src/res/corpus/cognition/capability/) describes a reusable unit of work. For example, [strategic fit evaluation](../../../src/res/corpus/cognition/capability/strategy/portfolio/strategic-fit.md) helps assess whether an initiative fits a strategy. Different agents can use that same ability.
+The ai4X corpus contains both cognitive and technological capabilities.
+
+- **Technological capabilities** — A document extraction tool can retrieve figures and their source passages.
+- **Cognitive capabilities** — A reviewer can judge whether the figures refer to comparable measures and support the claim.
+
+ai4X explains why each candidate is selected or excluded. A tool can extract “12” correctly even when one pitch counts free trials and the other counts paying customers. The reviewer needs both abilities.
+
+## Exploring cognitive capabilities
+
+The [cognitive inventory](../../../src/res/corpus/cognition/capability/) groups reusable judgments by the work they support. For example, [strategic fit evaluation](../../../src/res/corpus/cognition/capability/strategy/portfolio/strategic-fit.md) helps assess whether an initiative fits a strategy.
 
 The [classification guide](classification.md) explains how to find capabilities by the result a project needs.
 

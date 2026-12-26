@@ -1,6 +1,6 @@
 # Finding capabilities by the work they perform
 
-Local review implementation for the Product Owner. Explore the [six result areas](../../../src/res/corpus/cognition/capability/README.md) to find individual capability contracts.
+Explore the [six result areas](../../../src/res/corpus/cognition/capability/README.md) to find cognitive capability contracts. The [corpus overview](README.md) explains how they work alongside technological capabilities.
 
 ## First question at the top level
 
