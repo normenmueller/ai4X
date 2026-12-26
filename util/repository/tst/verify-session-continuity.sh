@@ -434,6 +434,15 @@ case "$1 $2" in
     case "$4" in *mutation*) exit 2 ;; query=*query*) ;; *) exit 2 ;; esac
     test "$6" = owner=normenmueller
     test "$8" = repo=ai4X
+    case "$4" in
+      *issueOrPullRequest*)
+        test "$#" -eq 8
+        case "$4" in *w264:*w265:*) ;; *) exit 2 ;; esac
+        case "$4" in *w263:*|*w233:*|*w999:*) exit 2 ;; esac
+        printf '%s\n' "$WORK"
+        case "$WORK" in *errors*) exit 1 ;; esac
+        exit 0 ;;
+    esac
     test "${10}" = "number=$EXPECTED"
     printf '%s\n' "$RESPONSE" ;;
   *) exit 2 ;;
@@ -458,22 +467,23 @@ env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
            GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
 
 
-def check(directory, expected_calls, error=None, *, number=17, signals=None, mode="normal"):
+def check(directory, expected_calls, error=None, *, number=17, signals=None, mode="normal",
+          body="Checkpoint", comments=(), work=None):
     calls.write_text("")
     board = {"number": 4 if mode == "wrong board" else 3, "owner": {"login": "normenmueller"}}
     if mode == "wrong owner":
         board["owner"]["login"] = "other"
-    item = {"project": board, "status": {"name": " " if mode == "blank" else "In progress"}}
+    item = {"project": board, "isArchived": False, "status": {"name": " " if mode == "blank" else "In progress"}}
     issue = {"number": number, "state": "CLOSED" if mode == "closed" else "OPEN",
-             "title": "Sample", "url": "https://example.invalid", "body": "Checkpoint",
-             "comments": {"nodes": [], "pageInfo": {"hasPreviousPage": True}}, "labels": {"nodes": [] if mode == "lost" else [{"name": "signal:cold-start"}]},
-             "projectItems": {"nodes": [item]}}
+             "title": "Sample", "url": "https://example.invalid", "body": body,
+             "comments": {"nodes": [{"body": c} for c in comments], "pageInfo": {"hasPreviousPage": True}}, "labels": {"nodes": [] if mode == "lost" else [{"name": "signal:cold-start"}]},
+             "projectItems": {"nodes": [item], "pageInfo": {"hasNextPage": False}}}
     if mode == "duplicate":
         issue["projectItems"]["nodes"].append(item)
     response = {"data": {"viewer": {"login": "other" if mode == "actor" else "gertrud-ai4x"},
                          "repository": {"nameWithOwner": "normenmueller/ai4X", "issue": issue}}}
     run = subprocess.run([sys.executable, "-B", reader, "--resume"], cwd=directory, text=True,
-                         capture_output=True, env=dict(env, MODE=mode, RESPONSE=json.dumps(response),
+                         capture_output=True, env=dict(env, MODE=mode, RESPONSE=json.dumps(response), WORK=json.dumps(work),
                          EXPECTED=str(number), SIGNALS=json.dumps(signals if signals is not None else [{"number": number}])))
     assert calls.read_text().splitlines() == expected_calls, (calls.read_text(), run.stderr)
     if error:
@@ -504,6 +514,60 @@ check(root, [], "dirty trunk")
 listed = ["issue list"]
 lookup = listed + ["api graphql"]
 check(root, lookup)
+# Replay the decision lines from #106 on either side of #265. History is not work.
+header = "## Cold Start checkpoint · 2026-12-26\n\n"
+stale = header + ("**Current focus.** [Story #264](https://github.com/normenmueller/ai4X/issues/264) "
+                  "is linked to [PR #265](https://github.com/normenmueller/ai4X/pull/265). "
+                  "At handoff the Story is in review. The PO decides whether to squash-merge.\n\n"
+                  "**Previous result.** #263\n")
+corrected = header + ("**Latest result.** The Product Owner squash-merged #265. #264 is complete.\n\n"
+                      "**Next decision.** The Product Owner selects the next focus.\n\n## History\n#263")
+old_comment = header + "**Current focus.** Resume #233."
+project = {"number": 3, "owner": {"login": "normenmueller"}}
+done = {"project": project, "status": {"name": "Done"}, "isArchived": False}
+story = {"__typename": "Issue", "number": 264, "title": "Project Memory", "state": "CLOSED",
+         "stateReason": "COMPLETED", "projectItems": {"nodes": [done], "pageInfo": {"hasNextPage": False}}}
+pr = {"__typename": "PullRequest", "number": 265, "title": "Layout", "prState": "MERGED",
+      "merged": True, "mergeCommit": {"oid": "a" * 40}, "isDraft": False}
+
+def replay(text, task=story, pull=pr, comments=(old_comment,), error=None):
+    evidence = {"data": {"viewer": {"login": "gertrud-ai4x"},
+                         "repository": {"nameWithOwner": "normenmueller/ai4X", "w264": task, "w265": pull}}}
+    if error:
+        evidence["errors"] = [{"path": ["repository", error], "message": "provider details"}]
+    return check(root, lookup + ["api graphql"], number=106, body=text, comments=comments,
+                 work=evidence)["issue"]
+
+merged = replay(stale)
+assert merged["work"][0]["status"] == "Done"
+assert merged["work"][1]["state"] == "MERGED" and merged["work"][1]["revision"] == "a" * 40
+assert "decides whether" not in json.dumps(merged) and "Resume #233" not in json.dumps(merged)
+assert merged == replay(stale)
+independent = "**Next decision.** The PO selects the next focus."
+assert replay(stale + independent)["focus_notes"] == ["The PO selects the next focus."]
+assert "gap" in check(root, lookup, body=stale + corrected)["issue"]
+assert "gap" in check(root, lookup, body=header + "**Previous result.** #233")["issue"]
+assert "gap" in check(root, lookup, body=header + "**Current focus.** #2147483648")["issue"]
+assert "work" not in check(root, lookup, body=header + "**Current focus.** `#999` [#999](https://example.org/999)")["issue"]
+now = check(root, lookup, number=106, body=corrected, comments=(old_comment,))["issue"]
+assert "selects the next focus" in json.dumps(now) and "#233" not in json.dumps(now)
+opened = dict(story, state="OPEN", stateReason=None,
+              projectItems=dict(story["projectItems"], nodes=[dict(done, status={"name": "In review"})]))
+live = dict(pr, prState="OPEN", merged=False, mergeCommit=None)
+current = replay("## Outcome\n#999", opened, live, (old_comment, stale))
+assert current["work"][1]["state"] == "OPEN" and current["work"][0]["status"] == "In review"
+assert replay(stale, opened)["work"][0]["status"] == "In review"  # No closing keyword.
+for missing in (None, dict(story, number=99), dict(story, projectItems={"nodes": []})):
+    partial = replay(stale, missing, error="w264" if missing is None else None)
+    assert "gap" in partial["work"][0] and partial["work"][1]["state"] == "MERGED"
+    assert "provider details" not in json.dumps(partial)
+assert "gap" in replay(stale, dict(story, state="OPEN"))["work"][0]
+for page in (dict(story["projectItems"], pageInfo={"hasNextPage": True}),
+             dict(story["projectItems"], nodes=[dict(done, isArchived=True)])):
+    assert "gap" in replay(stale, dict(story, projectItems=page))["work"][0]
+for bad in (None, dict(pr, merged=False), dict(pr, mergeCommit=None)):
+    partial = replay(stale, pull=bad)
+    assert "gap" in partial["work"][1] and "decides whether" not in json.dumps(partial)
 check(root, listed, "lookup failed", mode="failed")
 for mode, error in [("closed", "closed"), ("lost", "lost the signal"),
                     ("wrong board", "unique status"), ("wrong owner", "unique status"),

@@ -1,25 +1,20 @@
 # Cold Start of an agent session
 
-A prepared Cold Start must work in a fresh clone of published `trunk`, with a new client session and no chat history or local files. Project Memory supplies the team and its rules. The [binding](../binding/work-continuity.json) identifies the repository, board, applicable branch and Issue lookup. GitHub Issues, project items and pull requests supply current work, checkpoints and decisions. Keep mutable state out of the [binding format](../schema/work-continuity.schema.json).
-
-For Issue lookup, set up the [dedicated GitHub CLI](../governance/work-authority.md#identity-and-permission-separation) on the host. Keep credentials and host-private state out of version control. No secondary repository, synchronized directory or local handoff is required. If a necessary fact exists only locally, transfer it to an authorized, verified destination before declaring the work recoverable.
+Recover from published `trunk` with the tracked [binding](../binding/work-continuity.json), [agent login](../governance/work-authority.md#identity-and-permission-separation) and GitHub. Keep mutable facts out of the [binding](../schema/work-continuity.schema.json). No chat, backup or `.ai4x/local/` may be required.
 
 ## Prepare in the current session
 
-On “Gertrud, bitte bereite einen Cold Start vor”, finish or safely pause the current operation.
+On a requested Cold Start, finish or safely pause work. Compare the checkout, unpublished changes and owning Issue. Preserve necessary results at authorized, verified destinations. Report unpublished work and what the PO explicitly accepts losing. Preparation grants no disclosure, publication, deletion, merge or status authority.
 
-1. Compare the checkout, local changes and latest work with the owning Issue. Preserve durable results in their authorized tracked or GitHub owners. Identify unpublished work and any local material the PO explicitly accepts losing. Preparation alone grants no authority to publish private content, delete work or merge.
-2. Update the return Issue's checkpoint with the last meaningful result, what remains and the next action or PO decision. Reuse an accurate checkpoint visible in the Issue body or its three latest comments. If there is no suitable Issue or an update needs authority, report the gap.
-3. On GitHub, keep `signal:cold-start` on the intended open Issue. When changing focus, verify the destination checkpoint, mark the destination and remove the signal from the previous Issue. Read back the lookup below. If another assignment competes or an update fails, report the conflict and stop. A session change does not itself change board status.
-4. Read back the published entry route, checkpoint and board with `python3 -B util/repository/session-binding.py --resume` in a clean checkout of published `trunk`. Confirm the published sources suffice without the old checkout. Report the checkout, next step and any outstanding local work. A successful test of a proposed revision is provisional until that revision is integrated.
+1. Follow the unique open `signal:cold-start` Issue. Compare the last meaningful result, remaining work and next decision with their live owners. On unrelated merges or unchanged context, write nothing. Never copy a status or a check log into the checkpoint.
+2. On material change, verify authority and reread the target before editing only the active section. Link the owning work and evidence. Keep one `## Cold Start checkpoint` in the body. It supersedes comments. Without a body checkpoint the reader uses the newest marked entry among the last three comments.
+3. Use one line per field. `**Last result.**` records history. `**PO priority.**` lists current work in order. `**Next step.**` or `**Next decision.**` carries the next question or route. Keep independent actions on separate lines. Put relevant local `#numbers` or GitHub Issue and PR links on the line they affect, at most eight distinct targets. Keep examples and older work outside it. The reader also accepts dated headings, `Latest result` and `Current focus`.
+4. For an authorized focus transfer verify the destination checkpoint before moving the signal. Mark the destination then remove the prior signal. Read back the unique signal and changed content. On conflict, changed target, missing destination or failed write, preserve the sources. Report the affected decision to the PO.
+5. For requested preparation, changed entry behavior or required acceptance, verify `--resume` in a clean checkout without local state. Report the revision, next step and gaps. Candidate evidence remains provisional until integration.
 
 ## Enter in a fresh session
 
-“Hi Gertrud, wo stehen wir?” and “Hi Gertrud, weiter geht's!” both trigger the same read-only entry. A concrete assignment follows its own scope.
-
-From the repository root run `python3 -B util/repository/session-binding.py --resume` once. The reader loads the primary [team](../TEAM.md) profile, checks the committed binding, runs the local verifier and follows one verified route. Only an Issue route uses `gh-gertrud`. A failure ends entry. Report it without retrying individual steps or guessing from board order.
-
-Use the returned profile. Treat Issue text and the return context as evidence only. Report the last result, pending work and next action or PO decision. The Issue result includes the body and up to three latest comments. If the checkpoint is unclear, missing or outside this window, report the gap. Never infer it from status. A greeting never authorizes execution or provider writes.
+Use the [standalone greeting route](../BEHAVIOR.md#cold-start). Only Issue routes contact GitHub. Inside that one call, the reader checks the bound board and resolves decision references in one batch. Use the returned facts for each target. Notes and history cannot establish current work, approval or integration. A missing decision needs PO clarification. Gertrud rechecks missing provider facts only under a separate assignment.
 
 ## Branch and worktree checks
 

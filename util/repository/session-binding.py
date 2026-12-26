@@ -133,6 +133,17 @@ def select(matches):
     return candidate["number"]
 
 
+BOARD_FIELDS = """
+projectItems(first:100, includeArchived:true) {
+  pageInfo { hasNextPage }
+  nodes {
+    isArchived
+    project { number owner { ... on User { login } ... on Organization { login } } }
+    status:fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
+  }
+}
+"""
+
 ISSUE_QUERY = """
 query($owner:String!, $repo:String!, $number:Int!) {
   viewer { login }
@@ -142,10 +153,7 @@ query($owner:String!, $repo:String!, $number:Int!) {
       number title state body url
       labels(first:100) { nodes { name } }
       comments(last:3) { pageInfo { hasPreviousPage } nodes { body } }
-      projectItems(first:100) { nodes {
-        project { number owner { ... on User { login } ... on Organization { login } } }
-        status:fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
-      } }
+      """ + BOARD_FIELDS + """
     }
   }
 }
@@ -157,8 +165,121 @@ def github(*args):
     for key in ("GH_TOKEN", "GITHUB_TOKEN", "GH_HOST"):
         env.pop(key, None)
     response = subprocess.run(["gh-gertrud", *args], env=env, capture_output=True, timeout=30)
-    require(response.returncode == 0, "GitHub lookup failed, check gh-gertrud access")
+    if response.returncode:
+        # gh also exits nonzero for partial GraphQL data. Accept only scoped field errors below.
+        if args[:2] == ("api", "graphql") and response.stdout:
+            partial = decode(response.stdout)
+            if partial.get("data") and partial.get("errors"):
+                return partial
+        raise ValueError("GitHub lookup failed, check gh-gertrud access")
     return decode(response.stdout)
+
+
+def lookup(repo, actor, query, *variables, aliases=()):
+    owner, name = repo.split("/")
+    result = github("api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner,
+                    "-f", "repo=" + name, *variables)
+    data = result["data"]
+    require(data["viewer"]["login"] == actor, "unexpected GitHub identity")
+    repository = data["repository"]
+    require(repository["nameWithOwner"] == repo, "repository changed")
+    for error in result.get("errors", []):
+        path = error.get("path", [])
+        require(len(path) >= 2 and path[0] == "repository" and path[1] in aliases,
+                "incomplete GitHub response")
+        repository[path[1]] = None
+    return repository
+
+
+def board_status(binding, issue):
+    board = {"number": binding["project_number"], "owner": {"login": binding["project_owner"]}}
+    page = issue["projectItems"]
+    items = [item for item in page["nodes"] if item["project"] == board and item["isArchived"] is False]
+    require(page["pageInfo"]["hasNextPage"] is False and len(items) == 1
+            and items[0]["status"] and items[0]["status"]["name"].strip(),
+            f"Issue #{issue['number']} has no unique status on the bound project")
+    return items[0]["status"]["name"]
+
+
+def work_fact(binding, number, item):
+    try:
+        require(item and item["number"] == number, "missing or changed target")
+        fact = {"number": number, "title": item["title"], "kind": item["__typename"]}
+        if fact["kind"] == "Issue":
+            require(item["state"] in ("OPEN", "CLOSED"), "unknown Issue state")
+            status = board_status(binding, item)
+            fact.update(state=item["state"], status=status, reason=item["stateReason"])
+            if (item["state"] == "CLOSED") != (status == "Done"):
+                fact["gap"] = "Issue and board disagree. Verify disposition with the PO."
+        else:
+            state = item["prState"]
+            require(fact["kind"] == "PullRequest" and state in ("MERGED", "OPEN", "CLOSED")
+                    and item["merged"] is (state == "MERGED"), "inconsistent PR state")
+            fact.update(state=state, draft=item["isDraft"])
+            if item["merged"]:
+                oid = item["mergeCommit"]["oid"]
+                require(re.fullmatch("[0-9a-f]{40}", oid), "missing merge revision")
+                fact["revision"] = oid
+        return fact
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {"number": number, "gap": "Gertrud must verify this target before relying on it."}
+
+
+def resolve_work(binding, actor, numbers):
+    # Interpolate only validated integers. Never follow URLs or recurse into linked text.
+    aliases = [f"w{number}" for number in numbers]
+    fields = "\n".join(f"{key}:issueOrPullRequest(number:{number}) {{ ...Work }}"
+                       for key, number in zip(aliases, numbers))
+    query = """
+    query($owner:String!, $repo:String!) {
+      viewer { login }
+      repository(owner:$owner, name:$repo) { nameWithOwner """ + fields + """ }
+    }
+    fragment Work on IssueOrPullRequest {
+      __typename
+      ... on Issue { number title state stateReason """ + BOARD_FIELDS + """ }
+      ... on PullRequest { number title prState:state merged mergeCommit { oid } isDraft }
+    }
+    """
+    repo = lookup(binding["repository"], actor, query, aliases=aliases)
+    return [work_fact(binding, number, repo.get(key)) for key, number in zip(aliases, numbers)]
+
+
+def handoff(binding, actor, sources):
+    for text in sources:
+        parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", text, flags=re.M)
+        if len(parts) > 1:
+            break
+    if len(parts) != 2:
+        return {"gap": "Missing or competing checkpoints. Ask the PO to identify the return point."}
+    block = re.split(r"^#{1,2} ", parts[1], maxsplit=1, flags=re.M)[0]
+    fields = re.findall(r"^(?:- )?\*\*(Last result|Latest result|Current focus|PO priority|Next step|Next decision)"
+                        r"\.\*\* (.+)$", block, re.M)
+    history = [line for key, line in fields if key.endswith("result")]
+    focus = [line for key, line in fields if not key.endswith("result")]
+    if not focus or len(history) > 1 or len(fields) != len(dict(fields)):
+        return {"gap": "Unclear checkpoint. Confirm the current focus with the PO."}
+
+    packet = {"last_result_note": next(iter(history), None)}
+    repo = re.escape(binding["repository"])
+    local = rf"https://github\.com/{repo}/(?:issues|pull)/([1-9][0-9]*)\b"
+    pattern = rf"{local}|(?<![\w/])#([1-9][0-9]*)\b"
+    def references(line):
+        line = re.sub(r"`[^`]*`|\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line)
+        return [a or b for a, b in re.findall(pattern, line)]
+
+    targets = [references(line) for line in focus]
+    refs = dict.fromkeys(n for group in targets for n in group)
+    if len(refs) > 8 or any(len(n) > 10 or int(n) > 2147483647 for n in refs):
+        return dict(packet, gap="Ask the PO to narrow the checkpoint to valid, decision-relevant references.")
+    blocked = set()
+    if refs:
+        packet["work"] = resolve_work(binding, actor, [int(n) for n in refs])
+        blocked = {str(item["number"]) for item in packet["work"]
+                   if "gap" in item or item["state"] != "OPEN"}
+    # Discard the whole affected instruction, preserving independent decisions.
+    packet["focus_notes"] = [line for line, group in zip(focus, targets) if blocked.isdisjoint(group)]
+    return packet
 
 
 def checkpoint(binding, route, actor):
@@ -169,28 +290,19 @@ def checkpoint(binding, route, actor):
     else:
         number = int(route.removeprefix("#"))
 
-    owner, name = repo.split("/")
-    result = github("api", "graphql", "-f", "query=" + ISSUE_QUERY, "-f", "owner=" + owner,
-                    "-f", "repo=" + name, "-F", f"number={number}")
-    require(not result.get("errors"), "incomplete GitHub response")
-    data = result["data"]
-    require(data["viewer"]["login"] == actor, "unexpected GitHub identity")
-    repository = data["repository"]
-    require(repository["nameWithOwner"] == repo, "repository changed")
-    issue = repository["issue"]
+    issue = lookup(repo, actor, ISSUE_QUERY, "-F", f"number={number}")["issue"]
     require(issue and issue["number"] == number and issue["state"] == "OPEN",
             f"Issue #{number} missing, changed or closed")
+    comments = issue["comments"]
+    result = {"number": number, "title": issue["title"], "url": issue["url"],
+              "status": board_status(binding, issue),
+              "older_comments_omitted": comments["pageInfo"]["hasPreviousPage"]}
+    bodies = [comment["body"] for comment in comments["nodes"]]
     if route == SIGNAL:
         require(any(label["name"] == SIGNAL for label in issue["labels"]["nodes"]),
                 f"Issue #{number} lost the signal")
-    board = {"number": binding["project_number"], "owner": {"login": binding["project_owner"]}}
-    items = [item for item in issue["projectItems"]["nodes"] if item["project"] == board]
-    require(len(items) == 1 and items[0]["status"] and items[0]["status"]["name"].strip(),
-            f"Issue #{number} has no unique status on the bound project")
-    return {"number": number, "title": issue["title"], "url": issue["url"],
-            "status": items[0]["status"]["name"], "body": issue["body"],
-            "older_comments_omitted": issue["comments"]["pageInfo"]["hasPreviousPage"],
-            "latest_comments": [comment["body"] for comment in issue["comments"]["nodes"]]}
+        return dict(result, **handoff(binding, actor, [issue["body"], *reversed(bodies)]))
+    return dict(result, body=issue["body"], latest_comments=bodies)
 
 
 def resume(root):

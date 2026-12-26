@@ -102,6 +102,50 @@ def handoff(branch, number):
     print(f"{pr['url']} {head} | required verify and reported checks passed; PO review and squash merge remain separate")
 
 
+def retirement(branch, number, reviewed):
+    """Check the routine squash case. This command never deletes anything."""
+    query = """
+    query($owner:String!, $name:String!, $number:Int!, $branch:String!, $ref:String!) {
+      viewer { login }
+      repository(owner:$owner, name:$name) {
+        nameWithOwner
+        trunk:ref(qualifiedName:"refs/heads/trunk") { target { oid } }
+        topic:ref(qualifiedName:$ref) { target { oid } }
+        pullRequests(states:OPEN, headRefName:$branch, first:1) { nodes { number } }
+        pullRequest(number:$number) {
+          state isCrossRepository baseRefName headRefName headRefOid
+          mergedBy { login } mergeCommit { oid }
+        }
+      }
+    }
+    """
+    owner, name = REPOSITORY.split("/")
+    result = json.loads(run("gh-gertrud", "api", "graphql", "-f", "query=" + query, "-f", "owner=" + owner,
+                            "-f", "name=" + name, "-F", f"number={number}", "-f", "branch=" + branch,
+                            "-f", "ref=refs/heads/" + branch))
+    policy = Path(__file__).resolve().parents[2] / ".ai4x/governance/work-authority.json"
+    actors = json.loads(policy.read_text())["actors"]
+    require(not result.get("errors") and result["data"]["viewer"]["login"] == actors["primary agent"],
+            "Incomplete response or unexpected GitHub identity")
+    repo = result["data"]["repository"]
+    pr = repo["pullRequest"]
+    require(repo["nameWithOwner"] == REPOSITORY and pr and pr["state"] == "MERGED"
+            and pr["isCrossRepository"] is False and pr["baseRefName"] == "trunk"
+            and pr["headRefName"] == branch and pr["headRefOid"] == reviewed
+            and pr["mergedBy"] and pr["mergedBy"]["login"] == actors["Product Owner"]
+            and pr["mergeCommit"], "Cannot establish PO merge of the reviewed PR")
+    require(repo["pullRequests"]["nodes"] == [], "An open PR needs this branch")
+    require(repo["topic"] is None or repo["topic"]["target"]["oid"] == reviewed, "Remote tip changed")
+    merged = pr["mergeCommit"]["oid"]
+    run("git", "merge-base", "--is-ancestor", merged, repo["trunk"]["target"]["oid"])
+    require(run("git", "rev-parse", reviewed + "^{tree}") == run("git", "rev-parse", merged + "^{tree}"),
+            "Integrated tree differs. Preserve the branch pending verification of the actual changes.")
+    require(run("git", "rev-parse", "HEAD") == reviewed, "Local tip changed")
+    require(not run("git", "status", "--porcelain", "--untracked-files=all", "--ignored"),
+            "Preserve and inspect local work including ignored files")
+    return merged
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     stages = parser.add_subparsers(dest="stage", required=True)
@@ -111,9 +155,16 @@ def main():
     ready = stages.add_parser("handoff", help="verify local HEAD, open PR and required live GitHub checks")
     ready.add_argument("branch")
     ready.add_argument("number", type=int, nargs="?", help="optional known PR; otherwise find it by branch")
+    retire = stages.add_parser("retirement", help="check routine squash preservation without deleting anything")
+    retire.add_argument("branch")
+    retire.add_argument("number", type=int)
+    retire.add_argument("reviewed", help="full reviewed PR head SHA")
     args = parser.parse_args()
     worktree(args.branch)
-    if args.stage == "handoff":
+    if args.stage == "retirement":
+        merged = retirement(args.branch, args.number, args.reviewed)
+        print(f"Matching tips, tree and clean worktree for {merged}. Verify checks and removal authority separately.")
+    elif args.stage == "handoff":
         handoff(args.branch, str(args.number) if args.number is not None else None)
     else:
         if args.new:
@@ -124,5 +175,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (GateError, OSError, ValueError, KeyError) as error:
+    except (GateError, OSError, ValueError, KeyError, TypeError) as error:
         sys.exit(f"Delivery check failed: {error}")

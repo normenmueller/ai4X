@@ -1,7 +1,8 @@
 """Exercise checkout placement with real Git and handoff decisions with provider fixtures."""
 
-import os
 import importlib.util
+import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -83,6 +84,48 @@ class HandoffTests(unittest.TestCase):
         candidates = '[{"number":4,"isCrossRepository":true},{"number":5,"isCrossRepository":false}]'
         with patch.object(delivery, "run", return_value=candidates):
             self.assertEqual(delivery.open_pr_number("doc/example"), "5")
+
+    def test_retirement_requires_preserved_work_and_matching_tips(self):
+        head, merge = "a" * 40, "b" * 40
+        pr = dict(self.pr, state="MERGED", headRefOid=head, mergedBy={"login": "normenmueller"},
+                  mergeCommit={"oid": merge})
+        repo = {"nameWithOwner": delivery.REPOSITORY, "pullRequest": pr,
+                "pullRequests": {"nodes": []}, "topic": {"target": {"oid": head}},
+                "trunk": {"target": {"oid": merge}}}
+
+        def probe(source, local=head, status="", tree="tree"):
+            def fake(*args):
+                if args[0] == "gh-gertrud":
+                    return json.dumps({"data": {"repository": source, "viewer": {"login": "gertrud-ai4x"}}})
+                if args[1] == "status":
+                    self.assertIn("--ignored", args)
+                    self.assertIn("--untracked-files=all", args)
+                    return status
+                if args[1] == "rev-parse":
+                    if args[-1] == "HEAD":
+                        return local
+                    return tree if args[-1].startswith(merge) else "tree"
+                if args[1] == "merge-base":
+                    return ""
+                self.fail(args)
+            with patch.object(delivery, "run", side_effect=fake):
+                return delivery.retirement("doc/example", 17, head)
+
+        self.assertEqual(probe(repo), merge)
+        self.assertEqual(probe(dict(repo, topic=None)), merge)
+        for changed in (dict(pr, state="OPEN"), dict(pr, headRefOid=merge), dict(pr, mergedBy=None),
+                        dict(pr, mergedBy={"login": "another"}), dict(pr, headRefName="doc/other"),
+                        dict(pr, baseRefName="other"), dict(pr, isCrossRepository=True)):
+            with self.assertRaises(delivery.GateError):
+                probe(dict(repo, pullRequest=changed))
+        for changed in (dict(repo, topic={"target": {"oid": merge}}),
+                        dict(repo, pullRequests={"nodes": [{"number": 44}]})):
+            with self.assertRaises(delivery.GateError):
+                probe(changed)
+        for change in (dict(local=merge), dict(tree="different"), dict(status="!! ignored"),
+                       dict(status="?? untracked"), dict(status="M  staged")):
+            with self.assertRaises(delivery.GateError):
+                probe(repo, **change)
 
     def test_all_required_checks(self):
         good = {"name": "verify", "bucket": "pass"}

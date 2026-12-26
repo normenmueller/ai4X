@@ -2,19 +2,7 @@
 
 `.ai4x/` is the canonical, host-independent Project Memory. `src/` owns product implementation, `doc/` human-readable documentation and durable evidence, and `util/` repository tooling. Agent entry files for individual hosts and any shared skill facades carry discovery metadata and route to the owning instructions in `.ai4x/`. Keep role definitions, capability composition and work authority in Project Memory. Use `.ai4x/utl/` for checks specific to the project’s local contracts.
 
-Authority is split by fact kind:
-
-- current explicit Product Owner instructions own current mutation authority;
-- tracked `.ai4x/` and tracked architecture own durable behavior and semantics;
-- GitHub Issues, the project board, and Pull Requests own mutable work and
-  lifecycle state;
-- the observed worktree is state to preserve, never an instruction to discard;
-- `.ai4x/local/` contains working and continuity material only; it is never
-  semantic or governance authority;
-- historical recovery material records earlier exercises. A Cold Start uses tracked
-  Project Memory and the relevant GitHub Issues.
-
-On disagreement, use the owner for that fact kind. Preserve local changes and fail closed to the Product Owner when authority or the owning work is ambiguous.
+Use the [decision and evidence sources](#recording-architecture-decisions) for product claims. For permission to act, check the current PO decision and [work authority](../governance/work-authority.md). GitHub owns lifecycle state. Preserve the observed worktree. Keep `.ai4x/local/` disposable. Historical recovery material describes past exercises.
 
 The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. Follow [team routing](../TEAM.md) and [work authority](../governance/work-authority.md) to their structured rules.
 
@@ -51,7 +39,18 @@ Apply the [format and validation decision](hybrid-project-memory.md) when changi
 
 ## Recording architecture decisions
 
-When the PO adopts an architecture decision that governs future work, record it in the owning tracked Project Memory section. State when the rule applies, what the agent must do, why it matters and how the PO can verify the outcome. Link the section from the applicable task entry. Cite the decision Issue when one exists. Keep proposals, work status and run results in their respective owners. For a recurring human question, add a short example under `doc/` and link to the rule.
+Keep reusable knowledge in a discoverable, versioned source for each claim. Link it from the task entry. Follow the [knowledge decision](https://github.com/normenmueller/ai4X/issues/248#issuecomment-8101750317).
+
+| Claim | Owner and check |
+| --- | --- |
+| Adopted design | In the owning Project Memory section, record trigger, action, rationale, material alternatives and how to verify the result. Link the decision Issue if available. |
+| Open or deferred choice | In its Issue, preserve the proposal, reason, decision owner, approval state and trigger for reconsideration. |
+| Approved wording | Use the designated publication for its exact wording, such as [the differentiators](../../doc/usp.md). Describe intended design separately from version support. |
+| Supported behavior and limits | Check the implementation, tests and observed results for the same revision. For CLI claims compare the [parser](../../src/cli/src/lib/AI4X/CLI/Options.hs), [tests](../../src/cli/tst/Main.hs) and actual invocation. Help alone cannot establish support. |
+
+Derive guides from verified sources within disclosure limits. Omit internal deliberations. On conflict, preserve the sources, identify the gap and its owner, and withhold only the affected claim or action. Repeat affected checks when the evidence changes.
+
+For portfolio discovery, follow the project bindings and inventory to [Mechthild’s mandate](../../src/res/corpus/cognition/agent/curation/mechthild/ROLE.md) and [pinned composition](../../src/res/corpus/cognition/agent/curation/mechthild/cap/cap.compose.json). A pin establishes provenance. Require separate admission evidence for a release. The [deferred manifest question](https://github.com/normenmueller/ai4X/issues/248) belongs to the PO if a client needs an exact offered set of revisions beyond inventory discovery.
 
 ## Haskell client and library boundaries
 
@@ -64,7 +63,7 @@ When the PO adopts an architecture decision that governs future work, record it 
 | `decl/` | `ai4x-declaration-protocol` | Declaration formats and codecs |
 | `gen/` | `ai4x-generation` | Read and validate an accepted Generation |
 
-The former domain markers mixed operations, models and shipped resources. Use the following responsibilities to place new work. Choose concrete modules when a caller needs them.
+The former domain markers mixed operations, models and shipped resources. Use the following design targets to place new work. Check [version support](#recording-architecture-decisions) separately. Choose concrete modules when a caller needs them.
 
 | Former marker | Responsibility |
 | --- | --- |
