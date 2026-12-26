@@ -28,4 +28,6 @@ ceremony.
 
 The board uses `Backlog`, `Refinement`, `Ready`, `In progress`, `Paused`, `In review` and `Done`.
 
+[Assignees](.ai4x/governance/work-authority.md#assign-responsibility) show who is responsible. The Product Owner joins at Refinement. Gertrud joins when implementation starts. Existing assignees stay on the Issue. Assignment alone grants no approval.
+
 Only the Product Owner moves an Issue to `Ready`. Moving a Story personally from `Refinement` to `Ready` authorizes its agreed implementation through `In review`. Gertrud [verifies the transition](.ai4x/governance/work-authority.md#atomic-work-unit-authority) and moves the Story to `In progress` when work begins. No second approval is needed to start. The Product Owner retains acceptance and merge authority.
