@@ -23,26 +23,40 @@ ITEM = dict(id="item", createdAt=ADDED["createdAt"], isArchived=False, project=B
             fieldValueByName=dict(name="Ready"))
 
 
+SUMMARY = "## PO TL;DR\n\nYou can prioritize ideas without reading the technical details.\n\n## Scope\nprivate-context"
+RENDERED = '<h2 dir="auto">PO TL;DR</h2><p>You can prioritize ideas.</p><h2>Scope</h2>'
+BOT = dict(__typename="Bot", login="github-project-automation", id="bot")
+AGENT = dict(__typename="User", login="gertrud-ai4x")
+JOINED = dict(ADDED, actor=BOT, createdAt="2026-12-27T10:00:00Z")
+INBOX = dict(MOVE, id="inbox", actor=BOT, previousStatus="", status="Inbox", createdAt=JOINED["createdAt"])
+ADMIT = dict(MOVE, id="admit", previousStatus="Inbox", status="Backlog", createdAt="2026-12-27T10:05:00Z")
+REFINE = dict(MOVE, id="refine", previousStatus="Backlog", status="Refinement", createdAt="2026-12-27T10:06:00Z")
+READY = dict(MOVE, createdAt="2026-12-27T10:08:00Z")
+DELAYED = dict(ITEM, createdAt="2026-12-27T09:59:59Z", creator=BOT)
+BACKLOG = dict(DELAYED, fieldValueByName=dict(name="Backlog"))
+
+
 def page(events=(ADDED, MOVE), cursor=None, item=ITEM, **changes):
     issue = dict(id="issue", number=256, state="OPEN",
                  labels=dict(nodes=[dict(name="level:story")], pageInfo=dict(hasNextPage=False)),
                  projectItems=dict(nodes=[item], pageInfo=dict(hasNextPage=False)),
                  timelineItems=dict(nodes=list(events), pageInfo=dict(hasPreviousPage=cursor is not None,
                                                                     startCursor=cursor)))
+    issue["bodyHTML"] = RENDERED
     issue.update(changes)
     return dict(data=dict(viewer=dict(login="gertrud-ai4x"),
                           repository=dict(nameWithOwner="normenmueller/ai4X", issue=issue)))
 
 
 class ReadyTests(unittest.TestCase):
-    def run_check(self, *pages, number="256"):
+    def run_check(self, *pages, number="256", admission=False):
         output = io.StringIO()
         responses = [p if isinstance(p, BaseException) else subprocess.CompletedProcess(
             [], 0, json.dumps(p).encode() if isinstance(p, dict) else p, b"private-error") for p in pages]
         with patch.dict(os.environ, GH_TOKEN="private-token", GITHUB_TOKEN="private-token",
                         GH_HOST="elsewhere"), patch.object(subprocess, "run", side_effect=responses) as run:
             with contextlib.redirect_stdout(output), contextlib.redirect_stderr(output):
-                code = ready.main([number])
+                code = ready.main(["--admission", number] if admission else [number])
         for args, kwargs in run.call_args_list:
             self.assertEqual(args[0], ["gh-gertrud", "api", "graphql", "--input", "-"])
             self.assertTrue(json.loads(kwargs["input"])["query"].strip().startswith("query"))
@@ -110,6 +124,128 @@ class ReadyTests(unittest.TestCase):
         for change in (dict(actor=bot), dict(wasAutomated=True)):
             bad = page([added, initial, refine, dict(MOVE, **change)], item=item)
             self.assertEqual(self.run_check(bad)[0], 1)
+
+    def test_admission_any_issue_with_verified_summary_and_delayed_inbox(self):
+        admitted = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY,
+                        labels=dict(nodes=[], pageInfo=dict(hasNextPage=False)))
+        for _ in range(2):
+            code, out, _ = self.run_check(admitted, admitted, admission=True)
+            self.assertEqual(code, 0, out)
+            self.assertEqual(json.loads(out)["event"], "admit")
+        self.assertNotEqual(self.run_check(admitted)[0], 0)  # No Story start.
+        for change in (dict(actor=BOT), dict(actor=AGENT), dict(wasAutomated=True),
+                       dict(previousStatus=""), dict(previousStatus="Refinement")):
+            bad = page([JOINED, INBOX, dict(ADMIT, **change)], item=BACKLOG, body=SUMMARY)
+            with self.subTest(change=change):
+                self.assertEqual(self.run_check(bad, admission=True)[0], 1)
+        delegated = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY)
+        delegated["data"]["viewer"]["login"] = "normenmueller"
+        self.assertEqual(self.run_check(delegated, admission=True)[0], 2)
+        for body, html in [
+            ("", ""), ("## PO TL;DR", "<h2>PO TL;DR</h2>"),
+            ("## PO TL;DR\n\n<!-- comment -->\n## Scope\nDetails", "<h2>PO TL;DR</h2><h2>Scope</h2>Details"),
+            ("Intro\n" + SUMMARY, "<p>Intro</p>" + RENDERED), ("## Scope\nA proposal", "<h2>Scope</h2>A proposal"),
+            (SUMMARY + "\n## PO TL;DR\nAgain", RENDERED + "<h2>PO TL;DR</h2>Again"),
+            (SUMMARY + "\n\nPO TL;DR\n--------", RENDERED + "<h2>PO TL;DR</h2>"),
+        ]:
+            bad = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=body, bodyHTML=html)
+            self.assertEqual(self.run_check(bad, admission=True)[0], 1)
+        example = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY + "\n```\n## PO TL;DR\n```",
+                       bodyHTML=RENDERED + "<pre><code>## PO TL;DR</code></pre>")
+        self.assertEqual(self.run_check(example, example, admission=True)[0], 0)
+        changed = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY + " revised")
+        self.assertEqual(self.run_check(admitted, changed, admission=True)[0], 2)
+
+    def test_ready_checks_the_latest_admission_and_personal_start_separately(self):
+        def story(*events, body=SUMMARY):
+            return page([JOINED, INBOX, *events], item=DELAYED, body=body)
+
+        valid = story(ADMIT, REFINE, READY)
+        self.assertEqual(self.run_check(valid, valid)[0], 0)
+        returned = dict(INBOX, previousStatus="Backlog", id="returned", createdAt="2026-12-27T10:05:10Z")
+        invalid = dict(ADMIT, id="other", actor=AGENT, createdAt="2026-12-27T10:05:20Z")
+        for bad in (story(ADMIT, REFINE, READY, body=""),
+                    story(dict(REFINE, previousStatus="Inbox"), READY),
+                    story(dict(ADMIT, actor=BOT), REFINE, READY),
+                    story(dict(ADMIT, wasAutomated=True), REFINE, READY),
+                    story(ADMIT, returned, invalid, REFINE, READY),
+                    story(ADMIT, REFINE, dict(READY, actor=AGENT)),
+                    story(ADMIT, REFINE, dict(READY, wasAutomated=True))):
+            self.assertEqual(self.run_check(bad, bad)[0], 1)
+        # A misrouted new item cannot claim the legacy Backlog exception.
+        direct = page([JOINED, dict(INBOX, status="Backlog"), REFINE, READY], item=DELAYED, body=SUMMARY)
+        self.assertEqual(self.run_check(direct, direct)[0], 2)
+        bad_bot = page([JOINED, dict(INBOX, actor=AGENT), ADMIT, REFINE, READY], item=DELAYED, body=SUMMARY)
+        self.assertEqual(self.run_check(bad_bot, bad_bot)[0], 2)
+
+    def test_reopening_does_not_restore_decisions(self):
+        reopened = dict(__typename="ReopenedEvent", id="reopen", createdAt="2026-12-27T11:00:00Z")
+        events = [JOINED, INBOX, ADMIT]
+        bad = page(events + [reopened], item=BACKLOG, body=SUMMARY)
+        self.assertEqual(self.run_check(bad, admission=True)[0], 2)
+        stale = page(events + [REFINE, READY, reopened], item=DELAYED, body=SUMMARY)
+        self.assertEqual(self.run_check(stale)[0], 2)
+        closed = dict(__typename="ClosedEvent", id="close", createdAt="2026-12-27T10:20:00Z",
+                      stateReason="NOT_PLANNED")
+        fresh = page([JOINED, INBOX, closed, reopened, dict(ADMIT, createdAt="2026-12-27T12:00:00Z")],
+                     item=BACKLOG, body=SUMMARY)
+        self.assertEqual(self.run_check(fresh, fresh, admission=True)[0], 0)
+
+        # A later Ready move cannot revive admission to a rejected Issue.
+        again = dict(REFINE, createdAt="2026-12-27T12:10:00Z")
+        latest = dict(READY, createdAt="2026-12-27T12:15:00Z")
+        for prior in ([closed, reopened], [reopened], [dict(closed, stateReason=None), reopened]):
+            inconsistent = page(events + prior + [again, latest], item=DELAYED, body=SUMMARY)
+            self.assertEqual(self.run_check(inconsistent, inconsistent)[0], 2)
+        delivered = page(events + [dict(closed, stateReason="COMPLETED"), reopened, again, latest],
+                         item=DELAYED, body=SUMMARY)
+        self.assertEqual(self.run_check(delivered, delivered)[0], 0)
+
+    def test_initial_status_can_precede_add_only_in_the_same_second(self):
+        previous = page([INBOX], item=BACKLOG, body=SUMMARY)
+        current = page([JOINED, ADMIT], "before", item=BACKLOG, body=SUMMARY)
+        code, out, _ = self.run_check(current, previous, current, previous, admission=True)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(out)["membership"], "add")
+        for change in (dict(status="Backlog"), dict(previousStatus="Paused"),
+                       dict(createdAt="2026-12-27T09:59:58Z"), dict(createdAt="2026-12-27T10:00:01Z")):
+            wrong = page([dict(INBOX, **change)], item=BACKLOG, body=SUMMARY)
+            self.assertEqual(self.run_check(current, wrong, admission=True)[0], 2)
+        missing = page([JOINED, ADMIT], item=dict(BACKLOG, createdAt=JOINED["createdAt"]), body=SUMMARY)
+        self.assertEqual(self.run_check(missing, missing, admission=True)[0], 2)
+        bad = page([JOINED, INBOX, ADMIT, REFINE, READY],
+                   item=dict(DELAYED, createdAt="2026-12-28T10:00:00Z"), body=SUMMARY)
+        self.assertEqual(self.run_check(bad, bad)[0], 2)
+
+    def test_only_confirmed_migrations_bridge_a_cleared_status(self):
+        initial = dict(INBOX, id="initial", status="Backlog", createdAt=ADDED["createdAt"])
+        restored = dict(INBOX, actor=AGENT)
+        for row in ready.configuration()[1]["inbox_migration"]:
+            clear = dict(MOVE, id=row["cleared"], previousStatus="Backlog", status="")
+            member = dict(ITEM, id=row["item"])
+
+            def run(cleared=clear, restore=restored, item=member, issue=row["issue"], number=row["number"],
+                    admission=True):
+                events = [ADDED, initial, cleared, restore, ADMIT]
+                if admission:
+                    item = dict(item, fieldValueByName=dict(name="Backlog"))
+                else:
+                    events.extend([REFINE, READY])
+                case = page(events, item=item, number=number, id=issue, body=SUMMARY)
+                return self.run_check(case, case, number=str(number), admission=admission)[0]
+
+            with self.subTest(row=row):
+                self.assertEqual(run(), 0)
+                self.assertEqual(run(admission=False), 0)
+                self.assertNotEqual(run(item=dict(member, id="changed")), 0)
+                self.assertNotEqual(run(issue="changed"), 0)
+                self.assertNotEqual(run(number=99), 0)
+                self.assertNotEqual(run(cleared=dict(clear, id="other")), 0)
+                self.assertNotEqual(run(cleared=dict(clear, actor=AGENT)), 0)
+                self.assertNotEqual(run(restore=dict(restored, actor=BOT)), 0)
+                missing = page([ADDED, restored, ADMIT, REFINE, READY], id=row["issue"],
+                               item=member, number=row["number"], body=SUMMARY)
+                self.assertEqual(self.run_check(missing, missing, number=str(row["number"]))[0], 2)
 
     def test_wrong_decision_or_later_move(self):
         for change in (dict(previousStatus="Backlog"), dict(wasAutomated=True),

@@ -29,7 +29,7 @@ Keep purpose, judgment and recovery in Markdown. Store machine-consumed conditio
 
 ## 3. Check a decision against the event
 
-The [personal Ready transition](../governance/work-authority.md#atomic-work-unit-authority) is the first case. Build the project validator under `.ai4x/utl/` and extend it when a concrete task needs another check. Keep it read-only. Distinguish three questions.
+Apply this to [admission](../governance/work-authority.md#capture-and-admit-an-issue) and [Ready](../governance/work-authority.md#start-a-story). Build the project validator under `.ai4x/utl/` and extend it when a concrete task needs another check. Keep it read-only. Distinguish three questions.
 
 1. **What does the rule require?** Resolve the allowed transition, actor role, manual action and required evidence from project policy. Reject unsupported moves, duplicate keys and malformed inputs.
 2. **What happened?** Resolve the evidence against the provider. Match the repository, open Issue, board and item. Compare the current status with the latest applicable status event, including its actor, origin, previous stage and destination. A plausible reference can point to an invented or superseded decision.

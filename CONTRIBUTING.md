@@ -4,6 +4,8 @@ Thank you for contributing to ai4X.
 
 ## How a request becomes a contribution
 
+Have an idea? Describe the need in a new Issue. The Product Owner [reviews ideas in the Inbox](GOVERNANCE.md#board). A brief description is enough to get started.
+
 For a question, Gertrud checks the source and answers. For a change, she checks scope, risk and [authority](.ai4x/governance/work-authority.md#risk-paths) first. The Product Owner (PO) decides whether a Story is ready. If authority is unclear, Gertrud pauses the affected action.
 
 ```mermaid
@@ -52,7 +54,7 @@ See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/st
 
 ## After a merge
 
-Verify the PO’s merge, the integrated revision, required checks and any linked Story. A closing keyword should leave the Story closed and Done. Otherwise it stays open and In review until the PO decides. Reuse a passing result only when the procedure and tested inputs match. Required checks on `trunk` still run.
+Verify the PO’s merge, the integrated revision, required checks and any linked Story. Use a separate line such as `Closes #123` in the implementation PR description to close the Story on merge. The [integration check](.ai4x/governance/work-authority.md#merge-release-and-retire-a-branch) verifies the completed closure before recording Done. Without that instruction the Story stays open in review until the PO decides. Reuse a passing result only when the procedure and tested inputs match. Required checks on `trunk` still run.
 
 Update the [handoff](.ai4x/operation/session-continuity.md#prepare-in-the-current-session) only when the next person or agent needs different information. Check that the change is preserved and local work is safe before [retiring a branch](.ai4x/governance/work-authority.md#merge-release-and-retire-a-branch).
 

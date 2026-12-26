@@ -468,13 +468,15 @@ env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
 
 
 def check(directory, expected_calls, error=None, *, number=17, signals=None, mode="normal",
-          body="Checkpoint", comments=(), work=None):
+          body="Checkpoint", comments=(), work=None, status="In progress", previous=None):
     calls.write_text("")
     board = {"number": 4 if mode == "wrong board" else 3, "owner": {"login": "normenmueller"}}
     if mode == "wrong owner":
         board["owner"]["login"] = "other"
-    item = {"project": board, "isArchived": False, "status": {"name": " " if mode == "blank" else "In progress"}}
+    item = {"project": board, "isArchived": False, "status": {"name": " " if mode == "blank" else status}}
     issue = {"number": number, "state": "CLOSED" if mode == "closed" else "OPEN",
+             "stateReason": "REOPENED" if previous else None,
+             "lastClosure": {"nodes": [{"stateReason": previous}] if previous else []},
              "title": "Sample", "url": "https://example.invalid", "body": body,
              "comments": {"nodes": [{"body": c} for c in comments], "pageInfo": {"hasPreviousPage": True}}, "labels": {"nodes": [] if mode == "lost" else [{"name": "signal:cold-start"}]},
              "projectItems": {"nodes": [item], "pageInfo": {"hasNextPage": False}}}
@@ -494,7 +496,7 @@ def check(directory, expected_calls, error=None, *, number=17, signals=None, mod
         assert data["read_only"] and data["profile"].startswith("# Principal adviser")
         if expected_calls:
             assert data["issue"]["older_comments_omitted"]
-            assert data["issue"]["number"] == number and data["issue"]["status"] == "In progress"
+            assert data["issue"]["number"] == number and data["issue"]["status"] == status
         else:
             assert "no Issue required" in data["assignment"] and "issue" not in data
             assert "check the links" in data["return_context"]
@@ -560,7 +562,7 @@ assert "gap" in check(root, lookup, body=header + "**Current focus.** #214748364
 assert "work" not in check(root, lookup, body=header + "**Current focus.** `#999` [#999](https://example.org/999)")["issue"]
 now = check(root, lookup, number=106, body=corrected, comments=(old_comment,))["issue"]
 assert "selects the next focus" in json.dumps(now) and "#233" not in json.dumps(now)
-opened = dict(story, state="OPEN", stateReason=None,
+opened = dict(story, state="OPEN", stateReason=None, lastClosure={"nodes": []},
               projectItems=dict(story["projectItems"], nodes=[dict(done, status={"name": "In review"})]))
 live = dict(pr, prState="OPEN", merged=False, mergeCommit=None)
 current = replay("## Outcome\n#999", opened, live, (old_comment, stale))
@@ -571,6 +573,46 @@ mixed = replay(decision, opened)
 assert evidence_link in mixed["links"] and "PO" in mixed["gap"]
 assert replay(stale + "**Next step.** Read #264.\n**Next step.** Check #265.", opened)["focus_notes"] == ["Read #264."]
 assert replay(stale, opened)["work"][0]["status"] == "In review"  # No closing keyword.
+# A closed Issue can be a declined idea (#101), not a delivery (#248).
+inbox = dict(story["projectItems"], nodes=[dict(done, status={"name": "Inbox"})])
+declined = dict(story, stateReason="NOT_PLANNED", projectItems=inbox)
+idea = header + "**Next step.** Start #264 using the previous approval.\n"
+rejected = replay(idea, declined)
+assert rejected["work"][0]["outcome"] == "declined" and "gap" not in rejected["work"][0]
+assert not rejected["focus_notes"] and rejected == replay(idea, declined)
+legacy_done = replay(idea, dict(story, stateReason="NOT_PLANNED"))["work"][0]
+assert legacy_done["outcome"] == "declined" and "gap" in legacy_done
+for reason in (None, "REOPENED", "UNKNOWN"):
+    assert "gap" in replay(idea, dict(story, stateReason=reason))["work"][0]
+assert "gap" in replay(idea, dict(story, projectItems=inbox))["work"][0]
+
+# A delayed Done or a missing status cannot revive the instruction on reopen.
+reopened = dict(declined, state="OPEN", stateReason="REOPENED",
+                lastClosure={"nodes": [{"stateReason": "NOT_PLANNED"}]})
+for status in (done["status"], None, {"name": ""}):
+    delayed = dict(reopened, projectItems=dict(inbox, nodes=[dict(done, status=status)]))
+    partial = replay(idea + independent, delayed)
+    assert "gap" in partial["work"][0] and partial["focus_notes"] == ["The PO selects the next focus."]
+for reason in (None, "REOPENED"):
+    pending = replay(idea + independent, dict(reopened, stateReason=reason))
+    assert pending["focus_notes"] == ["The PO selects the next focus."]
+    assert "Inbox" in pending["work"][0]["next"] and "gap" not in pending["work"][0]
+    assert "previous approval" not in json.dumps(pending)
+assert pending == replay(idea + independent, reopened)
+assert replay(idea, reopened)["focus_notes"] == []
+assert "PO" in replay(decision, reopened, live)["gap"]  # Mixed Inbox and active PR.
+delivered = dict(opened, stateReason="REOPENED", lastClosure={"nodes": [{"stateReason": "COMPLETED"}]})
+assert replay(stale, delivered, live)["focus_notes"]
+assert "gap" in replay(idea, dict(delivered, projectItems=inbox))["work"][0]
+for closure in ({"nodes": []}, {"nodes": [{"stateReason": None}]}):
+    assert "gap" in replay(idea, dict(reopened, lastClosure=closure))["work"][0]
+for stage in ("Backlog", "Ready"):
+    again = dict(reopened, projectItems=dict(inbox, nodes=[dict(done, status={"name": stage})]))
+    result = replay(idea + independent, again)
+    assert "fresh admission" in result["work"][0]["next"] and "previous approval" not in json.dumps(result)
+    assert result["focus_notes"] == ["The PO selects the next focus."]
+    direct = check(root, lookup, number=106, body=idea, status=stage, previous="NOT_PLANNED")["issue"]
+    assert "fresh admission" in direct["next"] and "previous approval" not in json.dumps(direct)
 for missing in (None, dict(story, number=99), dict(story, projectItems={"nodes": []})):
     partial = replay(stale, missing, error="w264" if missing is None else None)
     assert "gap" in partial["work"][0] and partial["work"][1]["state"] == "MERGED"
@@ -607,6 +649,11 @@ commit("#188")
 check(other, [], "dormant")
 subprocess.run(["git", "switch", "-qc", branch], cwd=other, check=True)
 check(other, ["api graphql"], number=188, mode="lost")
+for directory, expected_calls in [(other, ["api graphql"]), (root, lookup)]:
+    direct = check(directory, expected_calls, number=188, body=idea, status="Inbox")["issue"]
+    assert "Inbox" in direct["next"] and "previous approval" not in json.dumps(direct)
+    conflict = check(directory, expected_calls, number=188, body=idea, status="Done")["issue"]
+    assert "gap" in conflict and "previous approval" not in json.dumps(conflict)
 bound = check(other, ["api graphql", "api graphql"], number=188, mode="lost", body=stale,
               work={"data": {"viewer": {"login": "gertrud-ai4x"},
                              "repository": {"nameWithOwner": "normenmueller/ai4X", "w264": story, "w265": pr}}})

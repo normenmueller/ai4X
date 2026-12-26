@@ -1,6 +1,6 @@
 # ai4X Work Authority
 
-The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. The transition list covers Stories from Refinement onward. A missing transition grants no authority. GitHub owns live decisions.
+The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. The transition list covers admission and Story delivery. A missing transition grants no authority. GitHub owns live decisions.
 
 ## Independent dimensions
 
@@ -27,6 +27,10 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
 
+### Capture and admit an Issue
+
+Apply [Issue intake](../operation/issue-intake.md) for capture, deferral, rejection and admission. Only a personal PO move from Inbox to Backlog admits an idea. Verify it and the first `## PO TL;DR` before refinement. Admission never authorizes implementation.
+
 ### Assign responsibility
 
 For every Issue entering `Refinement`, add the Product Owner. At the actual `Ready` → `In progress` start, add Gertrud alongside the PO. Use the [policy actors](work-authority.json). Add only missing assignees and preserve everyone already assigned. Read back the assignments. Report any mismatch separately. An assignment never grants approval or changes status.
@@ -50,7 +54,7 @@ For v0.1, integrate each accepted Story directly into `trunk` across milestones.
 After a reported merge, verify only the affected work. Preserve sources on missing, conflicting or changed evidence. Name the gap and decision owner, hold the dependent effect and repeat only affected checks.
 
 1. Verify the PO as merger, base, reviewed PR head, squash revision on published `trunk` and actual integrated tree. Confirm required results. Reuse a result only for the same procedure and tested inputs. Follow [CI integration](#verify-haskell-changes). Skip duplicate local checks. Fast-forward only a clean checkout.
-2. Check the linked implementation Story and live board. With a closing keyword expect closed and `Done`. Otherwise expect open and `In review` pending a separate PO decision. Report discrepancies. A reference in an unrelated PR changes no Story.
+2. Check the linked implementation Story and live board. For an explicit closing line (use `Closes #NUMBER` in the PR body), run `python3 -B util/repository/github/project.py complete NUMBER PR REVIEWED_HEAD` on trusted `trunk`. After the separately approved Inbox rollout, include `--apply` to reconcile a verified `COMPLETED` closure from `In review` to `Done` during this check. Read back the result. On failure check both live records before any retry. Without a closing keyword expect open and `In review` pending a separate PO decision. Report discrepancies. An unrelated PR, a link, a status or closure alone grants no authority.
 3. Apply [checkpoint maintenance](../operation/session-continuity.md#prepare-in-the-current-session) only if the active return changes. Test clean recovery on request, on relevant entry changes or when acceptance requires it.
 4. The PO authorizes retirement of matching local and remote topic branches after verified integration. In the registered topic worktree, use `python3 -B util/repository/verify-delivery.py retirement <branch> <PR> <reviewed-head-sha>` after fetching published `trunk`. It checks routine squash preservation, tips, open PRs and local work without deleting anything. If the integrated tree differs, verify preservation of the actual changes separately. Recheck active worktrees. Before removing a particular worktree, confirm its removal authority, registration, path, branch and absence of work to preserve, including staged, tracked, untracked and ignored files. Keep uncertain or moved targets intact.
 5. Retire only unused branches. Bind local and remote deletion to the verified tips and confirm remaining refs. After worktree removal, use `rmdir` for empty grouping directories. Stop at a nonempty directory or the worktrees’ parent.
@@ -116,7 +120,9 @@ Apply the existing documentation-only classification and release checks.
 
 ## Identity and permission separation
 
-For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before an authorized GitHub write, verify the authenticated login against the primary agent in the policy. Stop if the login differs or cannot be verified. For Issue lookup and agent work, provide an executable `gh-gertrud` on the host's `PATH` using GitHub CLI with a dedicated configuration.
+Use the dedicated agent account. The sole PO connection exception is [one requested idea capture](../operation/issue-intake.md#delegated-capture). It supplies no PO decision.
+
+For agent-authored commits set Gertrud’s Git author and committer identity for that operation. Read back both identities on the resulting commit before publication. Before any other authorized GitHub write, verify the authenticated login against the primary agent in the policy. Stop if the login differs or cannot be verified. For agent lookup and delivery, provide an executable `gh-gertrud` on the host's `PATH` using GitHub CLI with a dedicated configuration.
 
 ```sh
 #!/bin/sh

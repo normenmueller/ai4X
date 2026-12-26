@@ -14,7 +14,7 @@ On a requested Cold Start, finish or safely pause work. Compare the checkout, un
 
 ## Enter in a fresh session
 
-Use the [standalone greeting route](../BEHAVIOR.md#cold-start). Only Issue routes contact GitHub. Inside that call, the reader checks the bound board and resolves marked checkpoint references in one batch. Unmarked direct Issues return ordinary context only. Use the returned facts for each target. Notes and history cannot establish current work, approval or integration. For mixed targets, check the remaining decision with the PO. Once all targets are closed and no independent decision remains, the PO selects the next focus. Gertrud rechecks missing provider facts only under a separate assignment.
+Use the [standalone greeting route](../BEHAVIOR.md#cold-start). Only Issue routes contact GitHub. Inside that call, the reader checks the bound board and resolves marked checkpoint references in one batch. Unmarked direct Issues return ordinary context only. Use the returned facts for each target. Notes and history cannot establish current work, approval or integration. For Inbox, return to [triage](../governance/work-authority.md#capture-and-admit-an-issue) and ignore prior approvals or instructions. Exclude `NOT_PLANNED` from delivery even with historical `Done`. Report conflicting status and respect independent decisions. For mixed targets, check the remaining decision with the PO. Once all targets are closed and no independent decision remains, the PO selects the next focus. Gertrud rechecks missing provider facts only under a separate assignment.
 
 ## Branch and worktree checks
 

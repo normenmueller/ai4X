@@ -11,11 +11,21 @@
     "Protected": "explicit PO authority for each protected effect"
   },
   "reserved": {
+    "Backlog": "Product Owner",
     "Ready": "Product Owner",
     "Merge": "Product Owner",
     "Done": "Product Owner"
   },
   "transitions": [
+    {
+      "from": "Inbox",
+      "to": "Backlog",
+      "actor": "Product Owner",
+      "manual": true,
+      "authorizes": [
+        "backlog admission"
+      ]
+    },
     {
       "from": "Refinement",
       "to": "Ready",
@@ -53,6 +63,33 @@
       "to": "Done",
       "actor": "Product Owner",
       "automatic_effect": "PO squash merge with explicit closing keyword"
+    }
+  ],
+  "inbox_required_after": "2026-12-26T22:40:17Z",
+  "inbox_migration": [
+    {
+      "number": 96,
+      "issue": "I_kwDORqJTSM8AAAABL_fuDw",
+      "item": "PVTI_lAHOAAaKIM4BVbONzg1zrMA",
+      "cleared": "PVTISC_lADORqJTSM8AAAABL_fuD88AAAAJgUq8Og"
+    },
+    {
+      "number": 103,
+      "issue": "I_kwDORqJTSM8AAAABMGjqVQ",
+      "item": "PVTI_lAHOAAaKIM4BVbONzg16OAM",
+      "cleared": "PVTISC_lADORqJTSM8AAAABMGjqVc8AAAAJgUuHTA"
+    },
+    {
+      "number": 105,
+      "issue": "I_kwDORqJTSM8AAAABMGjtRg",
+      "item": "PVTI_lAHOAAaKIM4BVbONzg16OCg",
+      "cleared": "PVTISC_lADORqJTSM8AAAABMGjtRs8AAAAJgUx71Q"
+    },
+    {
+      "number": 179,
+      "issue": "I_kwDORqJTSM8AAAABN60jUw",
+      "item": "PVTI_lAHOAAaKIM4BVbONzg3ro4c",
+      "cleared": "PVTISC_lADORqJTSM8AAAABN60jU88AAAAJgUd7kw"
     }
   ]
 }
