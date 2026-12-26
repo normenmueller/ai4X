@@ -44,6 +44,8 @@ Ultimately, I want to give you the clarity to understand what you need and the m
 
 With **ai4X**, I provide you with a tool that helps you discover what you actually need. You can start by describing your situation in your own words.
 
+<a name="agentic-constellation"></a>
+
 Once you confirm your need, you can ask ai4X to propose a specialist AI agent or a team of agents to meet it.
 
 Guided by the **[Need → Capability](doc/system-design/need-to-capability/README.md)** design principle, ai4X combines the cognitive and technological capabilities each role requires. It defines how the work proceeds, how agents collaborate and who decides what.
