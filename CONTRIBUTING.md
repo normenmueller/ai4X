@@ -4,26 +4,26 @@ Thank you for contributing to ai4X.
 
 ## How a request becomes a contribution
 
+For a question, Gertrud checks the source and answers. For a change, she checks scope, risk and [authority](.ai4x/governance/work-authority.md#risk-paths) first. The Product Owner (PO) decides whether a Story is ready. If authority is unclear, Gertrud pauses the affected action.
+
 ```mermaid
 flowchart TD
-    A["Gertrud identifies the requested outcome"] --> B{"What does the request need?"}
-    B -->|Explanation| C["Answer from the source responsible for the topic"]
-    B -->|Change| D["Check scope, risk and authority"]
-    D --> E{"Is this change authorized?"}
-    E -->|No| F["Return the decision to nemron"]
-    F -->|Scope or approval updated| D
-    E -->|Yes| G["Gertrud carries out the change with specialist help when needed"]
-    G --> H["Run the checks for this change"]
-    H --> I{"Does the change require independent review?"}
-    I -->|Yes| J["An independent reviewer assesses the change"]
-    J -->|Material findings| G
-    J -->|Material findings resolved and checks pass| P["Publish the authorized topic and open or reuse its PR against trunk"]
-    I -->|No| P
-    P --> Q["Verify the PR head and required GitHub checks"]
-    Q --> K["Hand the checked PR to nemron for review and squash merge"]
+    A{"What authorizes the change?"}
+    A -->|Implementation Story| B["Verify the PO's personal move to Ready"]
+    B -->|Verified at start| C["Move to In progress and implement"]
+    C --> D["Open a linked draft PR at the first reviewable commit"]
+    D --> E["Run checks and independent review"]
+    E -->|Material findings| F["Correct the draft and repeat affected checks"]
+    F --> E
+    E -->|Passed| G["Mark the PR ready and verify handoff"]
+    G --> H["Move the Story to In review"]
+    A -->|Direct request within scope| I["Make the change and run the required checks and review"]
+    I --> J["Publish or reuse the PR and verify handoff"]
+    H --> K["The PO reviews and decides whether to squash merge"]
+    J --> K
 ```
 
-[Team routing](.ai4x/TEAM.md) defines specialist and independent review triggers. [Work authority](.ai4x/governance/work-authority.md) defines what each approval covers and reserves the merge into `trunk` for the Product Owner.
+The [team rules](.ai4x/TEAM.md) identify when specialists or independent reviewers are needed. A Story stays in progress during technical review. The PO decides whether to accept the result.
 
 ## Before changing code
 
@@ -37,7 +37,7 @@ python -m pip install -r util/repository/requirements.txt
 
 See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/structured-data.md) for the format choices and verification commands.
 
-1. Read `.ai4x/BEHAVIOR.md` and `.ai4x/CONTEXT.md`.
+1. Follow the [project entry](AGENTS.md) to find your role and the relevant sources.
 2. Confirm the intended outcome and acceptance criteria. Follow [work authority](.ai4x/governance/work-authority.md#risk-paths) to determine when a Ready Issue is required.
 3. Load only the context, source, tests, and documentation needed for the change.
 
@@ -48,10 +48,15 @@ See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/st
 - Add tests in proportion to behavior and risk.
 - For changes confined to [CI’s documentation paths](.github/workflows/verify.yml), run `make structure-check licensing-check` and `git diff --check`. For technical, mixed or uncertain changes, run `make verify`. Exercise any changed entry behavior according to the [Cold Start rule](.ai4x/governance/cold-start-verification.md).
 - Use clear Conventional Commit messages and squash merge.
-- Update documentation when a public contract changes.
+- When a public contract changes, update its guide. Distinguish the design from behavior verified for a particular version. Link to the [source for each claim](.ai4x/context/architecture.md#recording-architecture-decisions).
 
-Repository checks and evidence support human review; they do not replace it.
-See [GOVERNANCE.md](GOVERNANCE.md) for the lean decision and board model.
+## After a merge
+
+Verify the PO’s merge, the integrated revision, required checks and any linked Story. A closing keyword should leave the Story closed and Done. Otherwise it stays open and In review until the PO decides. Reuse a passing result only when the procedure and tested inputs match. Required checks on `trunk` still run.
+
+Update the [handoff](.ai4x/operation/session-continuity.md#prepare-in-the-current-session) only when the next person or agent needs different information. Check that the change is preserved and local work is safe before [retiring a branch](.ai4x/governance/work-authority.md#merge-release-and-retire-a-branch).
+
+See [Governance](GOVERNANCE.md) for board decisions and responsibilities.
 
 ## Licensing
 

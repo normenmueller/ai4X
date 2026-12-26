@@ -35,18 +35,7 @@ Immediately before starting, run `python -B .ai4x/utl/check_ready.py NUMBER` fro
 
 For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story assigned to Gertrud in the current Epic’s Focus order. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
 
-```text
-implementation
--> capability-matched co-authoring when triggered
--> for implementation Stories, publish the first reviewable commit and open its linked draft PR
--> independent review when required
--> corrections within the same scope
--> verification
--> publish the verified revision and follow PR checks
--> In review
-```
-
-The Ready Issue covers only the declared work through `In review`. Apply the exact effects named in a narrower PO instruction. A request to inspect or verify locally authorizes reading and reporting. Editing or committing the result requires authority for that additional effect. Correct a rejected review within the same scope. Scope expansion, releases, destructive actions and other protected effects need their own exact authority.
+Follow [delivery](#deliver-a-repository-change) and the [review gate](#apply-lifecycle-decisions) through `In review`. Correct rejected work within scope. Honor narrower instructions. Scope expansion and separate protected effects require their own authority.
 
 ### Merge, release and retire a branch
 
@@ -54,11 +43,13 @@ The PO personally performs the squash merge into `trunk`. Hand the reviewed revi
 
 For v0.1, integrate each accepted Story directly into `trunk` across milestones. Milestones group work for planning and can contribute to the same release. A release requires a separate PO decision identifying the version and the tested commit on `trunk`. Tag that exact commit and publish the approved release under the PO’s release authorization.
 
-The PO’s standing instruction authorizes retirement of the matching local and remote topic branches after a verified merge. Confirm their tips match the merged PR head, the work is preserved in `trunk`, and no open PR, active worktree or local changes need the branch. Delete only the verified revisions and confirm the remaining refs. Preserve the branch if a check is inconclusive.
+After a reported merge, verify only the affected work. Preserve sources on missing, conflicting or changed evidence. Name the gap and decision owner, hold the dependent effect and repeat only affected checks.
 
-Before retiring a worktree, confirm its registered path and branch, the merged PR head, and that its tracked, untracked and ignored contents contain no work that needs preserving. Confirm authority to remove that particular worktree. Leave unexpected content or a moved ref intact. For remote retirement, bind deletion to the verified expected tip. Verify preservation against the actual squash result on published `trunk`.
-
-After removing a local worktree, use `rmdir` to remove any empty grouping directories left by its branch name (for example, `chore/` or `feat/`). Stop at the first nonempty directory or the directory that holds the worktrees.
+1. Verify the PO as merger, base, reviewed PR head, squash revision on published `trunk` and actual integrated tree. Confirm required results. Reuse a result only for the same procedure and tested inputs. Follow [CI integration](#verify-haskell-changes). Skip duplicate local checks. Fast-forward only a clean checkout.
+2. Check the linked implementation Story and live board. With a closing keyword expect closed and `Done`. Otherwise expect open and `In review` pending a separate PO decision. Report discrepancies. A reference in an unrelated PR changes no Story.
+3. Apply [checkpoint maintenance](../operation/session-continuity.md#prepare-in-the-current-session) only if the active return changes. Test clean recovery on request, on relevant entry changes or when acceptance requires it.
+4. The PO authorizes retirement of matching local and remote topic branches after verified integration. In the registered topic worktree, use `python3 -B util/repository/verify-delivery.py retirement <branch> <PR> <reviewed-head-sha>` after fetching published `trunk`. It checks routine squash preservation, tips, open PRs and local work without deleting anything. If the integrated tree differs, verify preservation of the actual changes separately. Recheck active worktrees. Before removing a particular worktree, confirm its removal authority, registration, path, branch and absence of work to preserve, including staged, tracked, untracked and ignored files. Keep uncertain or moved targets intact.
+5. Retire only unused branches. Bind local and remote deletion to the verified tips and confirm remaining refs. After worktree removal, use `rmdir` for empty grouping directories. Stop at a nonempty directory or the worktrees’ parent.
 
 ## Work envelope and exact effects
 
@@ -113,27 +104,11 @@ Apply the existing documentation-only classification and release checks.
 
 ### Apply lifecycle decisions
 
-- GitHub Issues and the board own work state. Keep each Issue on the board and reflect the authorized stage reached when work starts, pauses, resumes, enters review or completes. Correct stale status only within your authority. Never set `Ready`, even to repair a mismatch or relay chat approval. Follow the [PO transition rule](#atomic-work-unit-authority). Read back Issue state and board status before reporting a transition. Report any mismatch.
-- Require human approval for product and governance decisions. Only the PO decides `In review -> Done`. Automation may execute it only upon the PO’s squash merge with an explicit Issue closing keyword.
-- Without a closing keyword, a merged implementation remains open in
-  `In review` until the Product Owner separately decides Issue closure and
-  `Done`. Verify the Issue and Project effects after every merge.
-- Review every implementation Story independently before merge, resolve every
-  material finding, and rerun the proportionate verification gates. Keep the
-  Story `In progress` during implementation, local verification, and independent
-  technical review. Move it to `In review` only when its focused pull request is
-  published with explicit authority, all Issue-required verification is green,
-  and it is ready for Product Owner review. Acceptance evidence shows how checks cover the Story criteria. PO acceptance remains a separate decision.
-- Use the [independent reviewer criteria](../TEAM.md#independent-reviewer) for findings, evidence and residual risks.
-- When selecting the first Story of an Epic, move both to `Refinement`. Clarify the Epic outcome and its contribution to the milestone, and refine the selected Story's acceptance criteria. Pull subsequent Stories into refinement as their turn approaches.
-- Each implementation Story has its own linked PR against `trunk`. Keep it in draft during implementation and technical review, then mark it ready for review at the Story’s existing `In review` gate. The parent Epic tracks the integrated outcome across these PRs.
-- When the first Story starts, also move its Epic to `In progress`. The Epic tracks the overall work while its Stories pass through their own review and acceptance gates. A milestone may ship while the Epic continues into a later release.
-- After all Stories of an Epic are merged and `Done`, review the integrated Epic
-  against its acceptance criteria and dependency boundaries before requesting
-  Epic `Done`. Do not defer Story-level review until that final Epic review.
-- Keep Issue titles outcome-focused. Native relationships and `level:*` labels own structural level, so do not prefix titles with `Epic:` or `Story:`.
-- Do not publish, merge, close, delete, rewrite, or force-push without authority covering that exact effect.
-- Repository administration bypass and force-push capability remain available to the Product Owner for emergencies. They are not normal delivery paths.
+- GitHub Issues and the board own work state. Keep each Issue on the board. Read back both after an authorized transition, including pause and resume. Report mismatches and correct only within authority. Never set `Ready`, including repairs or relayed approval. Apply the [start rule](#start-a-story). Capturing an idea or automatic Backlog placement supplies no PO approval.
+- Keep titles outcome-focused. Use native relationships and `level:*` labels for structure. Omit `Epic:` and `Story:` title prefixes. Refine the Epic outcome and milestone contribution with its first Story, moving both to `Refinement`. Refine subsequent Stories as their turn approaches. Move the Epic to `In progress` when its first Story starts.
+- Keep each implementation Story `In progress` with its own linked draft PR through [independent review](../TEAM.md#independent-reviewer). Resolve material findings and repeat affected checks and review. When all required checks pass and evidence covers the acceptance criteria, mark the PR ready, verify handoff and move the Story to `In review` for PO review.
+- Require human product and governance decisions. Only the PO decides `Done`. Automation may apply it only on a PO squash merge with an explicit closing keyword. [Verify integration](#merge-release-and-retire-a-branch). Review the integrated Epic against its criteria and dependencies once every Story is merged and `Done` before requesting Epic completion.
+- Verify authority for each publication, merge, closure, deletion, rewrite or force-push. Administration bypass and force-push are reserved for PO emergencies.
 
 ## Identity and permission separation
 
