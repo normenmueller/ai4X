@@ -201,6 +201,15 @@ def board_status(binding, issue):
     return items[0]["status"]["name"]
 
 
+def open_issue_context(status):
+    # A pending idea can return from rejection with obsolete instructions.
+    if status == "Inbox":
+        return {"next": "Inbox. The PO decides admission. Ignore prior approvals and instructions."}
+    if status == "Done":
+        return {"gap": "Open Issue marked Done. Verify disposition with the PO."}
+    return {}
+
+
 def work_fact(binding, number, item):
     try:
         require(item and item["number"] == number, "missing or changed target")
@@ -208,9 +217,17 @@ def work_fact(binding, number, item):
         if fact["kind"] == "Issue":
             require(item["state"] in ("OPEN", "CLOSED"), "unknown Issue state")
             status = board_status(binding, item)
-            fact.update(state=item["state"], status=status, reason=item["stateReason"])
-            if (item["state"] == "CLOSED") != (status == "Done"):
-                fact["gap"] = "Issue and board disagree. Verify disposition with the PO."
+            reason = item["stateReason"]
+            fact.update(state=item["state"], status=status, reason=reason)
+            if item["state"] == "OPEN":
+                require(reason in (None, "REOPENED"), "inconsistent open Issue reason")
+                fact.update(open_issue_context(status))
+            elif reason == "NOT_PLANNED":
+                fact["outcome"] = "declined"
+                if status != "Inbox":
+                    fact["gap"] = "Declined Issue outside Inbox. Exclude it from delivery."
+            elif reason != "COMPLETED" or status != "Done":
+                fact["gap"] = "Verify the closing reason and project status with the PO."
         else:
             state = item["prState"]
             require(fact["kind"] == "PullRequest" and state in ("MERGED", "OPEN", "CLOSED")
@@ -280,11 +297,11 @@ def handoff(binding, actor, sources):
     if refs:
         packet["work"] = resolve_work(binding, actor, [int(n) for n in refs])
         blocked = {str(item["number"]) for item in packet["work"]
-                   if "gap" in item or item["state"] != "OPEN"}
+                   if "gap" in item or item["state"] != "OPEN" or item.get("status") == "Inbox"}
     # Discard the whole affected instruction, preserving independent decisions.
     packet["focus_notes"] = [line for line, group in zip(focus, targets) if blocked.isdisjoint(group)]
     if blocked:
-        # Keep pointers even when an instruction mixing live and closed work is unsafe to repeat.
+        # Keep pointers even when a mixed instruction is unsafe to repeat.
         packet["links"] = list(dict.fromkeys(re.findall(rf"https://github\.com/{repo}/[^\s)]+",
                                                       "\n".join(focus), re.I)))
         if any(blocked.intersection(group) and set(group) - blocked for group in targets):
@@ -314,6 +331,9 @@ def checkpoint(binding, route, actor):
     if route == SIGNAL:
         require(any(label["name"] == SIGNAL for label in issue["labels"]["nodes"]),
                 f"Issue #{number} lost the signal")
+    context = open_issue_context(result["status"])
+    if context:
+        return dict(result, **context)
     active = handoff(binding, actor, [issue["body"], *reversed(bodies)])
     if active is not None:
         return dict(result, **active)

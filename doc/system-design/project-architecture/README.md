@@ -26,7 +26,7 @@ For [Story #256](https://github.com/normenmueller/ai4X/issues/256), GitHub recor
 
 The reader checks the open Story and board, then follows the latest status event back to the current membership. Removing and adding an Issue creates a new membership. A previous decision cannot carry over. The reader pages through history and stops if labels or board memberships exceed its single page of 100 each. A positive result requires two matching observations of the board item and its status history back to the latest addition. GitHub reports the acting account and whether a workflow automated the move. Those fields cannot prove who operated an account. Stop if delegation is known or the evidence is unclear.
 
-GitHub can record the board item and its addition in different seconds. The reader accepts a one-second delay only when the same GitHub project bot created the item, added it and set its first status to Backlog. The addition and initial status must share a timestamp. This cross-check concerns board membership only. The personal Ready decision still requires its own evidence.
+GitHub can record the board item and its addition in different seconds. The reader accepts a one-second delay only when the same GitHub project bot created the item, added it and set its first status to Inbox or, historically, Backlog. The addition and initial status must share a timestamp. This cross-check concerns board membership only. The personal Ready decision still requires its own evidence.
 
 | Exit | Result | Next action |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ GitHub can record the board item and its addition in different seconds. The read
 | 1 | Observed state or transition fails the rule | Leave the Story untouched. |
 | 2 | Invalid input, missing access, incomplete or conflicting evidence | Report the gap and stop. |
 
-The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B util/repository/tst/test-ready.py` in the same environment.
+For an Issue admitted from Inbox, the reader also checks the [earlier admission](../../../.ai4x/governance/work-authority.md#capture-and-admit-an-issue) and the structure of its PO summary. People assess whether that summary explains the outcome. The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B util/repository/tst/test-ready.py` in the same environment.
 
 ## What can a version do?
 

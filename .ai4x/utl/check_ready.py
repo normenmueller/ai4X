@@ -1,4 +1,4 @@
-"""Read-only evidence for a Story start. Run with python -B check_ready.py NUMBER."""
+"""Read-only PO evidence. Run python -B check_ready.py [--admission] NUMBER."""
 import json
 import os
 from pathlib import Path
@@ -16,7 +16,7 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
   repository(owner:$owner, name:$repo) {
     nameWithOwner
     issue(number:$number) {
-      id number state
+      id number state body
       labels(first:100) { pageInfo { hasNextPage } nodes { name } }
       projectItems(first:100, includeArchived:true) {
         pageInfo { hasNextPage }
@@ -27,11 +27,14 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
         }
       }
       timelineItems(last:50, before:$before, itemTypes:[
-        ADDED_TO_PROJECT_V2_EVENT, REMOVED_FROM_PROJECT_V2_EVENT, PROJECT_V2_ITEM_STATUS_CHANGED_EVENT
+        ADDED_TO_PROJECT_V2_EVENT, REMOVED_FROM_PROJECT_V2_EVENT, PROJECT_V2_ITEM_STATUS_CHANGED_EVENT,
+        CLOSED_EVENT, REOPENED_EVENT
       ]) {
         pageInfo { hasPreviousPage startCursor }
         nodes {
           __typename
+          ... on ReopenedEvent { id createdAt }
+          ... on ClosedEvent { id createdAt stateReason }
           ... on AddedToProjectV2Event {
             id createdAt project { id } actor { __typename login ... on Bot { id } }
           }
@@ -83,13 +86,12 @@ def configuration():
 
     authority = read("governance/work-authority.json")
     policy.check_authority(authority)
-    rule = next(move for move in authority["transitions"] if move["to"] == "Ready")
     binding = read("binding/work-continuity.json")
     need(type(binding["project_number"]) is int, "invalid board number")
-    return binding, authority["actors"], rule
+    return binding, authority
 
 
-def lookup(binding, actors, number, before):
+def lookup(binding, actors, number, before, target):
     owner, repo = binding["repository"].split("/")
     variables = dict(owner=owner, repo=repo, number=number, before=before)
     env = os.environ.copy()
@@ -108,12 +110,13 @@ def lookup(binding, actors, number, before):
     issue = repo["issue"]
     need(issue and type(issue["number"]) is int and issue["number"] == number, "missing or wrong Issue")
     if issue["state"] == "CLOSED":
-        raise Refused("Story closed")
+        raise Refused("Issue closed")
     need(issue["state"] == "OPEN", "missing Issue state")
     for field in ("labels", "projectItems"):
         need(issue[field]["pageInfo"]["hasNextPage"] is False, "incomplete labels or project membership")
-    levels = [v["name"] for v in issue["labels"]["nodes"] if v["name"].startswith("level:")]
-    need(levels == ["level:story"], "expected one Story label")
+    if target == "Ready":
+        levels = [v["name"] for v in issue["labels"]["nodes"] if v["name"].startswith("level:")]
+        need(levels == ["level:story"], "expected one Story label")
     matches = []
     for item in issue["projectItems"]["nodes"]:
         project = item["project"]
@@ -123,11 +126,12 @@ def lookup(binding, actors, number, before):
             matches.append(item)
     need(len(matches) == 1 and matches[0]["isArchived"] is False, "no unique active board item")
     item = matches[0]
-    status = item["fieldValueByName"]["name"]
+    field = item["fieldValueByName"]
+    status = field and field["name"]
     need(isinstance(status, str) and status.strip(), "missing item status")
     identity = identifier(issue), identifier(item["project"]), identifier(item)
     need(len(set(identity)) == 3, "conflicting Issue, project or item IDs")
-    return (*identity, timestamp(item), status, item.get("creator")), issue["timelineItems"]
+    return (*identity, timestamp(item), status, item.get("creator"), issue.get("body")), issue["timelineItems"]
 
 
 def check_membership(joined, creator, added, initial, reserved_ids):
@@ -137,7 +141,8 @@ def check_membership(joined, creator, added, initial, reserved_ids):
         return
     # The project bot can publish both creation events in the next clock second.
     need(delay == timedelta(seconds=1) and initial["createdAt"] == added["createdAt"]
-         and initial["previousStatus"] == "" and initial["status"] == "Backlog",
+         and type(initial["wasAutomated"]) is bool
+         and initial["previousStatus"] == "" and initial["status"] in ("Inbox", "Backlog"),
          "unverified membership timing")
     need(isinstance(creator, dict) and creator.get("__typename") == "Bot"
          and creator.get("login") == "github-project-automation"
@@ -146,19 +151,78 @@ def check_membership(joined, creator, added, initial, reserved_ids):
     need(identifier(creator) not in reserved_ids, "conflicting membership creator ID")
 
 
-def observe(binding, actors, rule, number):
-    # Work backwards only to the current membership. Never fall back to an older Ready event.
-    current = latest = before = previous_time = None
+def personal(event, *logins):
+    actor = event["actor"]
+    need(actor and isinstance(actor["login"], str) and actor["login"].strip()
+         and isinstance(actor["__typename"], str) and actor["__typename"]
+         and type(event["wasAutomated"]) is bool, "missing actor or automation evidence")
+    if actor["__typename"] != "User" or actor["login"] not in logins:
+        raise Refused("unexpected decision owner")
+    if event["wasAutomated"]:
+        raise Refused("automated transition")
+
+
+def check_summary(body):
+    # Structure only. The PO and agent assess clarity, benefit and outcome.
+    need(isinstance(body, str), "missing Issue body")
+    lines = body.strip("\r\n").splitlines()
+    markers = [i for i, line in enumerate(lines)
+               if re.fullmatch(r" {0,3}#{1,6}\s+PO TL;DR(?:\s+#+)?\s*", line, re.I)]
+    if markers != [0] or lines[0].rstrip() != "## PO TL;DR":
+        raise Refused("expected one initial ## PO TL;DR section")
+    section = re.split(r"^ {0,3}#{1,6}(?:\s|$)", "\n".join(lines[1:]), maxsplit=1, flags=re.M)[0]
+    if not re.search(r"\w", re.sub(r"<!--.*?(?:-->|\Z)", "", section, flags=re.S)):
+        raise Refused("empty PO TL;DR")
+
+
+def check_clear(authority, number, issue, item, cleared, restored):
+    # Only the exact PO-cleared entries may bridge an otherwise invalid blank status.
+    owner = authority["actors"]["Product Owner"]
+    need(dict(number=number, issue=issue, item=item, cleared=cleared["id"]) in authority["inbox_migration"]
+         and cleared["previousStatus"] == "Backlog" and restored["status"] == "Inbox"
+         and timestamp(cleared) < timestamp(restored), "unverified blank status history")
+    personal(cleared, owner)
+    personal(restored, *authority["actors"].values())
+
+
+def check_admission(authority, history, lifecycle, legacy, body):
+    # Newest first. Only the latest exit from Inbox may establish admission.
+    index = next((i for i, move in enumerate(history) if move["previousStatus"] == "Inbox"), None)
+    need(len(lifecycle) % 2 == 0, "missing closure before reopening")
+    for reopen, closed in zip(lifecycle[::2], lifecycle[1::2]):
+        need(closed["stateReason"] in ("NOT_PLANNED", "COMPLETED"), "unknown closure reason")
+        if closed["stateReason"] == "NOT_PLANNED":
+            need(index is not None and timestamp(history[index]) > timestamp(reopen),
+                 "new admission required after rejection")
+    if index is None:
+        need(legacy, "missing admission for new membership")
+        return None
+    admission = history[index]
+    if admission["status"] != "Backlog":
+        raise Refused("unexpected exit from Inbox")
+    need(index + 1 < len(history) and timestamp(history[index + 1]) < timestamp(admission),
+         "missing or ambiguous Inbox entry")
+    personal(admission, authority["actors"]["Product Owner"])
+    check_summary(body)
+    return admission["id"]
+
+
+def observe(binding, authority, number, target):
+    # Work backwards only to the current membership. Never reuse a superseded decision.
+    actors = authority["actors"]
+    rule = next(move for move in authority["transitions"] if move["to"] == target)
+    current = latest = before = previous_time = pending_add = None
+    cutoff = datetime.strptime(authority["inbox_required_after"], "%Y-%m-%dT%H:%M:%SZ")
     expected_status = rule["to"]
     cursors, events = set(), set()
-    history = []
+    history, lifecycle = [], []
     while True:
-        snapshot, timeline = lookup(binding, actors, number, before)
+        snapshot, timeline = lookup(binding, actors, number, before, target)
         need(current is None or current == snapshot, "board changed during pagination")
         current = snapshot
-        issue_id, project_id, item_id, joined, status, creator = current
+        issue_id, project_id, item_id, joined, status, creator, body = current
         if status != rule["to"]:
-            raise Refused("Story is not Ready")
+            raise Refused(f"Issue is not in {target}")
         page = timeline["pageInfo"]
         need(type(page["hasPreviousPage"]) is bool and timeline["nodes"], "missing project history")
         for event in reversed(timeline["nodes"]):
@@ -166,39 +230,57 @@ def observe(binding, actors, rule, number):
             need(event_id not in events and event_id not in (issue_id, project_id, item_id),
                  "conflicting history event ID")
             events.add(event_id)
-            if identifier(event["project"]) != project_id:
+            kind = event["__typename"]
+            if kind not in ("ReopenedEvent", "ClosedEvent") and identifier(event["project"]) != project_id:
                 continue
             when = timestamp(event)
             need(previous_time is None or when <= previous_time, "unordered history")
             if latest is not None:
                 need(when < timestamp(latest), "ambiguous timing of latest move")
             previous_time = when
-            kind = event["__typename"]
-            if kind == "AddedToProjectV2Event":
+            if kind in ("ReopenedEvent", "ClosedEvent"):
+                need(latest is not None and not pending_add, "decision predates reopening or membership")
+                need(kind == ("ReopenedEvent" if len(lifecycle) % 2 == 0 else "ClosedEvent"),
+                     "inconsistent closure history")
+                lifecycle.append(event)
+                continue
+            if pending_add:
+                # The initial status can precede the same-second add event in the timeline.
+                need(kind == "ProjectV2ItemStatusChangedEvent" and when == timestamp(pending_add)
+                     and event["previousStatus"] == "" and event["status"] == expected_status,
+                     "missing initial status in current membership")
+                history.append(event)
+            elif kind == "AddedToProjectV2Event":
                 need(latest is not None, "no matching transition in current membership")
-                check_membership(joined, creator, event, history[-1],
+                pending_add = event
+                if expected_status and (joined >= cutoff or expected_status == "Inbox"):
+                    continue
+            if pending_add:
+                check_membership(joined, creator, pending_add, history[-1],
                                  events | {issue_id, project_id, item_id})
+                for entry in authority["inbox_migration"]:
+                    if entry["item"] == item_id:
+                        need(any(e["id"] == entry["cleared"] and e["status"] == "" for e in history),
+                             "missing confirmed status clearance")
+                admission = check_admission(authority, history, lifecycle, joined < cutoff, body)
                 evidence = dict(repository=binding["repository"], number=number, issue=issue_id,
-                                project=project_id, item=item_id, membership=event_id, **latest)
-                return evidence, current, event, history
+                                project=project_id, item=item_id, membership=pending_add["id"], **latest)
+                if admission:
+                    evidence["admission"] = admission
+                return evidence, current, pending_add, history, lifecycle
             need(kind == "ProjectV2ItemStatusChangedEvent", "missing or conflicting board membership")
-            need(event["status"] == expected_status and expected_status, "inconsistent status history")
+            need(event["status"] == expected_status, "inconsistent status history")
+            if expected_status == "":
+                check_clear(authority, number, issue_id, item_id, event, history[-1])
             history.append(event)
             expected_status = event["previousStatus"]
             need(isinstance(expected_status, str), "invalid previous status")
             if latest is not None:
                 continue
-            actor = event["actor"]
-            need(actor and isinstance(actor["login"], str) and actor["login"].strip()
-                 and isinstance(actor["__typename"], str) and actor["__typename"]
-                 and type(event["wasAutomated"]) is bool, "missing actor or automation evidence")
             if event["previousStatus"] != rule["from"]:
                 raise Refused("unexpected source status")
-            if actor["__typename"] != "User" or actor["login"] != actors[rule["actor"]]:
-                raise Refused("unexpected decision owner")
-            if rule["manual"] and event["wasAutomated"]:
-                raise Refused("automated transition")
-            latest = dict(event=event_id, createdAt=event["createdAt"], actor=actor["login"],
+            personal(event, actors[rule["actor"]])
+            latest = dict(event=event_id, createdAt=event["createdAt"], actor=event["actor"]["login"],
                           previousStatus=event["previousStatus"], status=status, wasAutomated=event["wasAutomated"])
         need(page["hasPreviousPage"], "current membership is unverified")
         before = page["startCursor"]
@@ -208,16 +290,18 @@ def observe(binding, actors, rule, number):
 
 def main(argv):
     try:
-        need(len(argv) == 1 and re.fullmatch(r"[1-9][0-9]{0,9}", argv[0]), "expected one positive Story number")
-        number = int(argv[0])
-        need(number <= 2147483647, "Story number out of range")
+        admission = argv[:1] == ["--admission"]
+        need(len(argv) == (2 if admission else 1) and re.fullmatch(r"[1-9][0-9]{0,9}", argv[-1]),
+             "expected [--admission] NUMBER")
+        number = int(argv[-1])
+        need(number <= 2147483647, "Issue number out of range")
         try:
-            settings = configuration()
+            settings = (*configuration(), number, "Backlog" if admission else "Ready")
         except (ValueError, policy.SchemaError, policy.ValidationError, OSError):
             raise Unknown("invalid policy or board binding") from None
         # Compare the full supporting history, but publish only the decision evidence.
-        observation = observe(*settings, number)
-        need(observe(*settings, number) == observation, "evidence changed on recheck")
+        observation = observe(*settings)
+        need(observe(*settings) == observation, "evidence changed on recheck")
         print(json.dumps(observation[0], sort_keys=True))
         return 0
     except Refused as exc:

@@ -79,7 +79,7 @@ class PolicyTests(unittest.TestCase):
         policy.check_authority(self.authority)
         self.assertEqual(self.authority["actors"], {"Product Owner":"normenmueller", "primary agent":"gertrud-ai4x"})
         self.assertEqual(self.authority["risk"]["Protected"], "explicit PO authority for each protected effect")
-        for name in ("Ready", "Merge", "Done"):
+        for name in ("Backlog", "Ready", "Merge", "Done"):
             bad = deepcopy(self.authority)
             bad["reserved"][name] = "primary agent"
             with self.assertRaises(ValueError):
@@ -94,6 +94,21 @@ class PolicyTests(unittest.TestCase):
             ready[field] = value
             with self.assertRaises(ValueError):
                 policy.check_authority(bad)
+
+    def test_backlog_admission_and_inbox_migration(self):
+        for key, value in (("actor", "primary agent"), ("manual", False),
+                           ("from", "Refinement"), ("authorizes", ["implementation"])):
+            bad = deepcopy(self.authority)
+            next(m for m in bad["transitions"] if m["to"] == "Backlog")[key] = value
+            with self.assertRaises(ValueError):
+                policy.check_authority(bad)
+        migration = self.authority["inbox_migration"]
+        for invalid in (migration[:-1], [dict(migration[0], number=0)] + migration[1:],
+                        [dict(migration[0], item=migration[1]["item"])] + migration[1:]):
+            with self.assertRaises(ValueError):
+                policy.check_authority(dict(self.authority, inbox_migration=invalid))
+        with self.assertRaises(ValueError):
+            policy.check_authority(dict(self.authority, inbox_required_after="2026-02-30T00:00:00Z"))
 
     def test_transition_shapes_and_prerequisites(self):
         schema = policy.load(MEMORY / "schema/work-authority.schema.json")

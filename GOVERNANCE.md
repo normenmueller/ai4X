@@ -4,8 +4,8 @@ ai4X uses lean, risk-based repository governance.
 
 ## Standard path
 
-1. Capture meaningful work in a GitHub Issue with a clear outcome and acceptance criteria.
-2. Refine only until the work is understandable and safely executable.
+1. Capture an idea in a GitHub Issue. A short description is enough.
+2. On admission, summarize the benefit. Define the outcome and acceptance criteria during refinement.
 3. Follow the [Story authorization rule](#board). Obtain fresh Product Owner approval for a change in scope or product intent.
 4. Deliver one focused change on a short-lived topic branch.
 5. Require proportionate tests, green repository checks, and human review.
@@ -26,7 +26,11 @@ ceremony.
 
 ## Board
 
-The board uses `Backlog`, `Refinement`, `Ready`, `In progress`, `Paused`, `In review` and `Done`.
+In the **Backlog** view, the Product Owner reviews ideas in **Inbox** and moves the ones to pursue into **Backlog**. Each newly admitted Issue starts with **PO TL;DR**. In one to three sentences, explain who needs what and how success will help them. Keep technical details below.
+
+A question or a reason to revisit can stay in Inbox. Rejected ideas close as *not planned* and return to Inbox if reopened. They never count as delivered. See the [intake rules](.ai4x/governance/work-authority.md#capture-and-admit-an-issue).
+
+**Overview** shows open work from Inbox through review. **Focus** combines v0.1 Backlog Stories with all work in Refinement, Ready, In progress, Paused and In review. The [planned views](https://github.com/normenmueller/ai4X/issues/266#target-views) require a separate rollout decision.
 
 [Assignees](.ai4x/governance/work-authority.md#assign-responsibility) show who is responsible. The Product Owner joins at Refinement. Gertrud joins when implementation starts. Existing assignees stay on the Issue. Assignment alone grants no approval.
 

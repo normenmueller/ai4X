@@ -3,6 +3,7 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -64,16 +65,26 @@ def check_authority(policy):
     accounts = policy["actors"]
     require(len({login.casefold() for login in accounts.values()}) == len(accounts),
             "owner and agent must be distinct")
+    datetime.strptime(policy["inbox_required_after"], "%Y-%m-%dT%H:%M:%SZ")
+    migration = policy["inbox_migration"]
+    require(sorted(entry["number"] for entry in migration) == [96, 103, 105, 179],
+            "unexpected Inbox migration scope")
+    ids = [row[field] for row in migration for field in ("item", "issue", "cleared")]
+    require(len(set(ids)) == len(ids), "ambiguous Inbox migration identity")
     moves = policy["transitions"]
     by_target = {move["to"]: move for move in moves}
     require(len(by_target) == len(moves) and set(by_target) ==
-            {"Ready", "In progress", "In review", "Done"}, "ambiguous or missing transition")
+            {"Backlog", "Ready", "In progress", "In review", "Done"}, "ambiguous or missing transition")
     stage = "Refinement"
     for target in ("Ready", "In progress", "In review", "Done"):
         rule = by_target[target]
         expected = policy["reserved"].get(target, "primary agent")
         require(rule["from"] == stage and rule["actor"] == expected, f"invalid move to {target}")
         stage = target
+    admission = by_target["Backlog"]
+    require(admission["from"] == "Inbox" and admission["actor"] == policy["reserved"]["Backlog"]
+            and admission.get("manual") is True and admission.get("authorizes") == ["backlog admission"],
+            "personal Inbox admission required")
     require(by_target["Ready"].get("manual") is True and
             by_target["Ready"].get("authorizes") == ["implementation"], "personal Ready move required")
     for target, conditions in (

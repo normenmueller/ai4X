@@ -77,7 +77,7 @@ These eight Design Principles are my way of doing just that in ai4X.
 - **Agentic-first** — Make context discoverable, bounded, and executable by AI agents.
 - **Human-approvable** — Explain the reasons, evidence and risks so people can challenge recommendations, request changes and decide for themselves.
 - **Typed separation of responsibilities** — Keep AI judgment, formal verification and human authority distinct throughout curation and project work.
-- **Lean governance**[^pmi] — Make decision rights and responsibilities explicit and match review and verification to the risk of the work.
+- **Lean governance**[^pmi][^lean-governance] — Make decision rights and responsibilities explicit and match review and verification to the risk of the work.
 - **Host-independent** — Reproduce the team’s roles, collaboration rules, workflow and decision rights on any compatible host.
 - **Self-applicable** — Apply the Need → Capability design principle to the development of ai4X itself.
 
@@ -99,3 +99,4 @@ The license overview and [REUSE.toml](./REUSE.toml) identify the license for eac
 [^byoa]: That’s what I call *Bring Your Own Agent* (`#byoa`).
 
 [^pmi]: [PMI definition](https://www.pmi.org/disciplined-agile/process/governance)
+[^lean-governance]: For me, lean governance means minimizing the effort spent on verification while maximizing the reliability of decisions.

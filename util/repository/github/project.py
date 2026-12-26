@@ -31,7 +31,13 @@ query($owner:String!, $repo:String!, $after:String) {
     nameWithOwner
     issues(states:OPEN, first:50, after:$after, orderBy:{field:CREATED_AT,direction:ASC}) {
       totalCount pageInfo { hasNextPage endCursor }
-      nodes { number """ + MEMBERSHIP + """ }
+      nodes { number """ + MEMBERSHIP + """
+        move:timelineItems(last:1, itemTypes:[PROJECT_V2_ITEM_STATUS_CHANGED_EVENT]) {
+          nodes { ... on ProjectV2ItemStatusChangedEvent {
+            project { id } previousStatus status actor { __typename login } wasAutomated
+          } }
+        }
+      }
     }
   }
 }
@@ -91,7 +97,15 @@ def audit():
             require(number not in seen, "duplicate Issue in audit")
             seen.add(number)
             try:
-                status = membership(issue)["status"]["name"]
+                item = membership(issue)
+                status = item["status"]["name"]
+                if status == "Backlog" and item["createdAt"] >= POLICY["inbox_required_after"]:
+                    # Detect the old auto-add rule without treating this audit as admission evidence.
+                    moves = issue["move"]["nodes"]
+                    require(len(moves) == 1 and moves[0]["project"]["id"] == item["project"]["id"]
+                            and moves[0]["previousStatus"] == "Inbox" and moves[0]["status"] == status
+                            and moves[0]["actor"] == {"__typename": "User", "login": PO}
+                            and moves[0]["wasAutomated"] is False, "verify unexpected Backlog routing")
                 require(status in ("Inbox", "Backlog", "Refinement", "Ready", "In progress", "Paused", "In review"),
                         f"unexpected status {status!r} on open Issue")
             except Conflict as exc:
@@ -105,13 +119,135 @@ def audit():
     return f"{total} open Issues have a project status. No approval inferred."
 
 
+# Read the actual closing event as well as the PR. A linked PR alone can be unrelated.
+DELIVERY = """
+query($owner:String!, $repo:String!, $number:Int!, $pr:Int!) {
+  viewer { login }
+  repository(owner:$owner, name:$repo) {
+    nameWithOwner
+    issue(number:$number) {
+      id number state stateReason
+      labels(first:100) { nodes { name } pageInfo { hasNextPage } }
+      """ + MEMBERSHIP + """
+      closure:timelineItems(last:1, itemTypes:[CLOSED_EVENT,REOPENED_EVENT]) {
+        nodes { __typename ... on ClosedEvent { id createdAt stateReason actor { login }
+          closer { ... on PullRequest { id } } } }
+      }
+      move:timelineItems(last:1, itemTypes:[PROJECT_V2_ITEM_STATUS_CHANGED_EVENT]) {
+        nodes { ... on ProjectV2ItemStatusChangedEvent {
+          id createdAt project { id } status actor { login }
+        } }
+      }
+    }
+    pullRequest(number:$pr) {
+      id number body lastEditedAt state isCrossRepository baseRefName headRefOid mergedBy { login } mergedAt
+      mergeCommit { oid tree { oid } parents(first:2) { totalCount } }
+      closingIssuesReferences(first:100) { nodes { id } }
+      manual:closingIssuesReferences(first:100, userLinkedOnly:true) { nodes { id } pageInfo { hasNextPage } }
+      commits(last:1) { nodes { commit { oid tree { oid } statusCheckRollup { state } } } }
+    }
+  }
+}
+"""
+OPTIONS = """
+query($id:ID!) {
+  viewer { login }
+  node(id:$id) { ... on ProjectV2 {
+    id field(name:"Status") { ... on ProjectV2SingleSelectField { id options { id name } } }
+  } }
+}
+"""
+UPDATE = """
+mutation($project:ID!, $item:ID!, $field:ID!, $option:String!) {
+  updateProjectV2ItemFieldValue(input:{projectId:$project, itemId:$item, fieldId:$field,
+    value:{singleSelectOptionId:$option}}) { projectV2Item { id } }
+}
+"""
+
+
+def completion(number, pr, reviewed):
+    repo = read(DELIVERY, number=number, pr=pr)
+    issue, pull = repo["issue"], repo["pullRequest"]
+    require(issue["number"] == number and pull["number"] == pr and issue["id"] and pull["id"],
+            "wrong Issue or PR")
+    labels = issue["labels"]
+    require(labels["pageInfo"]["hasNextPage"] is False and
+            [x["name"] for x in labels["nodes"] if x["name"].startswith("level:")] == ["level:story"],
+            "expected one Story")
+    item = membership(issue)
+    status = item["status"]["name"]
+    require(issue["state"] == "CLOSED" and issue["stateReason"] == "COMPLETED"
+            and status in ("In review", "Done"), "expected completed Story in review or already Done")
+    require(pull["state"] == "MERGED" and pull["mergedBy"]["login"] == PO
+            and pull["isCrossRepository"] is False and pull["baseRefName"] == "trunk",
+            "expected PO merge into trunk")
+    merge = pull["mergeCommit"]
+    head, = pull["commits"]["nodes"]
+    commit = head["commit"]
+    require(re.fullmatch("[0-9a-f]{40}", reviewed) and pull["headRefOid"] == commit["oid"] == reviewed
+            and commit["statusCheckRollup"]["state"] == "SUCCESS"
+            and merge["oid"] != reviewed and merge["parents"]["totalCount"] == 1
+            and merge["tree"]["oid"] and merge["tree"] == commit["tree"],
+            "verify reviewed head, checks and squash tree")
+    # Require the explicit closing line and GitHub's resolved target, not a body substring.
+    keyword = rf"^(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)[ \t]+#{number}[ \t]*\r?$"
+    manual = pull["manual"]
+    require(manual["pageInfo"]["hasNextPage"] is False and {"id": issue["id"]} not in manual["nodes"]
+            and (pull["lastEditedAt"] is None or pull["lastEditedAt"] <= pull["mergedAt"])
+            and re.search(keyword, pull["body"], re.M | re.I) and
+            {"id": issue["id"]} in pull["closingIssuesReferences"]["nodes"], "missing closing instruction")
+    close, = issue["closure"]["nodes"]
+    require(close["__typename"] == "ClosedEvent" and close["stateReason"] == "COMPLETED"
+            and close["actor"]["login"] == PO
+            and close["closer"] == {"id": pull["id"]} and close["createdAt"] >= pull["mergedAt"],
+            "latest closure does not match the PO merge")
+    move, = issue["move"]["nodes"]
+    require(move["project"]["id"] == item["project"]["id"] and move["status"] == status
+            and item["createdAt"] <= move["createdAt"], "changed project membership or status")
+    if status == "In review":
+        require(move["actor"]["login"] == AGENT and move["createdAt"] < pull["mergedAt"],
+                "missing handoff before merge")
+    return (item["project"]["id"], item["id"], issue["id"], merge["oid"], close["id"], move["id"], status)
+
+
+def complete(number, pr, reviewed, apply):
+    evidence = completion(number, pr, reviewed)
+    project, item = evidence[:2]
+    if evidence[-1] == "Done":
+        return f"#{number} already Done. No write."
+    if not apply:
+        return f"#{number} eligible for Done after #{pr}. No write."
+    options = graphql(OPTIONS, id=project)
+    require(options["viewer"]["login"] == AGENT and options["node"]["id"] == project, "identity changed")
+    field = options["node"]["field"]
+    done, = (v["id"] for v in field["options"] if v["name"] == "Done")
+    require(any(v["name"] == "Inbox" for v in field["options"]), "Inbox rollout pending")
+    require(all(evidence) and done and field["id"] and completion(number, pr, reviewed) == evidence,
+            "delivery evidence changed before write")
+    try:
+        result = graphql(UPDATE, project=project, item=item, field=field["id"], option=done)
+        require(result["updateProjectV2ItemFieldValue"]["projectV2Item"]["id"] == item, "unexpected update")
+    finally:
+        # Even a timeout can follow a committed write. Never retry a mutation here.
+        current = completion(number, pr, reviewed)
+        require(current[:5] == evidence[:5] and current[-1] == "Done", "unconfirmed update, inspect live state")
+    return f"#{number} verified Done after #{pr}."
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("audit", help="report open Issues with routing gaps, ignoring view filters")
+    finish = commands.add_parser("complete", help="verify a PO squash merge before marking its Story Done")
+    finish.add_argument("issue", type=int)
+    finish.add_argument("pr", type=int)
+    finish.add_argument("reviewed", help="full reviewed PR head SHA")
+    finish.add_argument("--apply", action="store_true", help="apply the verified transition once")
     args = parser.parse_args()
     if args.command == "audit":
         print(audit())
+    else:
+        print(complete(args.issue, args.pr, args.reviewed, args.apply))
 
 
 if __name__ == "__main__":
