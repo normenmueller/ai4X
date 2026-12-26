@@ -97,9 +97,12 @@ class ReadyTests(unittest.TestCase):
                     page([added, initial, refine, MOVE, dict(added, id="again")], item=item)):
             with self.subTest(bad=bad):
                 self.assertEqual(self.run_check(bad, bad)[0], 2)
-        for actor in (dict(bot, __typename="User"), dict(bot, login="some-bot"), dict(bot, id="")):
-            bad = history(dict(item, creator=actor), dict(added, actor=actor), dict(initial, actor=actor))
-            self.assertEqual(self.run_check(bad, bad)[0], 2)
+        collisions = ("issue", "P1", "item", "add", "first", "refine", "event")
+        invalid = [dict(bot, __typename="User"), dict(bot, login="some-bot"), dict(bot, id="")]
+        for actor in invalid + [dict(bot, id=ref) for ref in collisions]:
+            with self.subTest(actor=actor):
+                bad = history(dict(item, creator=actor), dict(added, actor=actor), dict(initial, actor=actor))
+                self.assertEqual(self.run_check(bad, bad)[0], 2)
         changed = history(first=dict(initial, id="new"))
         self.assertEqual(self.run_check(normal, changed)[0], 2)
         changed = page([added, initial, dict(refine, id="new"), MOVE], item=item)

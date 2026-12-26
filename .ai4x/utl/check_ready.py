@@ -130,7 +130,7 @@ def lookup(binding, actors, number, before):
     return (*identity, timestamp(item), status, item.get("creator")), issue["timelineItems"]
 
 
-def check_membership(joined, creator, added, initial):
+def check_membership(joined, creator, added, initial, reserved_ids):
     # GitHub exposes the project, but no project item ID on timeline events.
     delay = timestamp(added) - joined
     if delay == timedelta(0):
@@ -143,7 +143,7 @@ def check_membership(joined, creator, added, initial):
          and creator.get("login") == "github-project-automation"
          and creator == added.get("actor") == initial.get("actor"),
          "unverified membership creator")
-    identifier(creator)
+    need(identifier(creator) not in reserved_ids, "conflicting membership creator ID")
 
 
 def observe(binding, actors, rule, number):
@@ -176,7 +176,8 @@ def observe(binding, actors, rule, number):
             kind = event["__typename"]
             if kind == "AddedToProjectV2Event":
                 need(latest is not None, "no matching transition in current membership")
-                check_membership(joined, creator, event, history[-1])
+                check_membership(joined, creator, event, history[-1],
+                                 events | {issue_id, project_id, item_id})
                 evidence = dict(repository=binding["repository"], number=number, issue=issue_id,
                                 project=project_id, item=item_id, membership=event_id, **latest)
                 return evidence, current, event, history
