@@ -30,22 +30,3 @@ With ai4X, you’re free to choose where and when you work with your team.
 You can take your entire Agentic Constellation to another compatible AI host or platform. **Roles, collaboration rules, workflow and decision rights stay intact.**
 
 From the same saved configuration, ai4X generates an activation plan for the new host. Identical inputs produce identical plans. You decide whether and when to [activate your constellation there](system-design/runtime-activation/README.md#changing-hosts).
-
-## One example, all three benefits
-
-<details>
-<summary>Two independent assessments of a pitch</summary>
-
-You need two independent assessments of a pitch. ai4X proposes two reviewers and a coordinator who compares their findings.
-
-If the rules omit independence, a proposal that lets reviewers share drafts can pass every formal check. You ask for a revision so neither reviewer sees the other’s assessment before submitting their own.
-
-After activation, the coordinator recommends pursuing the pitch based on 12 free trials. A check confirms that both assessments arrived before the comparison. You still need to know how many trial users became paying customers.
-
-For the next pitch, you activate the accepted constellation on another compatible host.
-
-Your reviewers still work independently. The coordinator still waits for both assessments. And you still decide whether to pursue the pitch.
-
-[Explore the pitch review](system-design/need-to-capability/README.md#from-a-confirmed-need-to-a-proposal)
-
-</details>

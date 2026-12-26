@@ -61,7 +61,7 @@ During curation, [verify the draft proposal](curation.md#non-negotiable-invarian
 
 If a material fact is uncertain, state what depends on it and the smallest check that could resolve it. Keep the affected conclusion provisional. In the [delivery example](../../doc/system-design/need-to-capability/user-journey.md#when-does-work-begin), report a known timestamp or mark freshness unknown. Agreement alone cannot establish that the record is current.
 
-**Review test.** In the [pitch example](../../doc/usp.md), check whether both assessments preceded the comparison. Challenge the inference that free trials demonstrate willingness to pay. Leave the decision to pursue the pitch with the person.
+**Review test.** In the [pitch example](../../doc/system-design/need-to-capability/README.md#two-independent-assessments-of-a-pitch), check whether both assessments preceded the comparison. Challenge the inference that free trials demonstrate willingness to pay. Leave the decision to pursue the pitch with the person.
 
 ### Changing hosts
 

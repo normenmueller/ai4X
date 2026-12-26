@@ -31,9 +31,15 @@ The same reviewers can work together in two different ways, depending on your ne
 - **Independent assessments.** Two reviewers record their judgments before either can see the other’s assessment. A coordinator then compares the results.
 - **Critical review.** One reviewer makes a recommendation. The second needs to see it to challenge its reasoning and identify missing evidence.
 
-Both reviewers need to evaluate evidence. What changes is who sees whose work and when. This pattern of roles and handoffs is the team’s *collaboration topology*. Once you accept the proposal, you can reproduce the agreed setup across agent hosts using its versioned declaration.
+Both reviewers need to evaluate evidence. What changes is who sees whose work and when. This pattern of roles and handoffs is the team’s *collaboration topology*.
 
-## An example of the Insight Chain
+## Two independent assessments of a pitch
+
+You want two independent assessments before deciding whether a pitch deserves a second look. ai4X proposes two reviewers and a coordinator. The proposed workflow lets the reviewers see each other’s drafts. If the rules omit independence, that workflow can pass every formal check. You ask for a revision so neither reviewer can see the other’s assessment before submitting their own.
+
+You accept the revised proposal and authorize activation. The coordinator recommends a second look based on 12 free trials. A workflow check confirms that both assessments arrived before the comparison. But do those trials tell you whether people are willing to pay?
+
+### An example of the Insight Chain
 
 The **Insight Chain** illustrates one way to learn from a review. The steps are optional. A need can arise at any one of them.
 
@@ -44,7 +50,11 @@ The **Insight Chain** illustrates one way to learn from a review. The steps are 
 | Knowledge | Your criterion is evidence of willingness to pay. Starting a free trial leaves that question open. |
 | Insight | Before comparing the pitches on this criterion, ask how many of the 12 trials converted to paid subscriptions. |
 
-Here, the need to compare like with like explains why extracting numbers alone would leave the review incomplete.
+### The next pitch
+
+For the next pitch, you activate the accepted constellation on [another compatible host](../runtime-activation/README.md#changing-hosts).
+
+Your reviewers still work independently. The coordinator still waits for both assessments. And you still decide whether to pursue the pitch.
 
 ## How to read the architecture poster
 
@@ -68,6 +78,6 @@ See the [product identity and review guidance](../../../.ai4x/context/need-to-ca
 
 The [user journey](user-journey.md) starts with a request for a dashboard. Follow it through need discovery, a choice between one specialist and a team, and a decision about activation.
 
-See [runtime activation](../runtime-activation/README.md) for a change of host. The [earlier design scenario](design-scenario.md) and [research model](need-specification/README.md) explore configuration and need specification.
+See [runtime activation](../runtime-activation/README.md) for how a versioned declaration lets you reproduce the agreed setup on another compatible host. The [earlier design scenario](design-scenario.md) and [research model](need-specification/README.md) explore configuration and need specification.
 
 The [use cases](../../use-cases/README.md) follow the people who use these capabilities in their work.
