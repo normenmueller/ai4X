@@ -5,7 +5,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import check_policy as policy
 
@@ -21,7 +21,7 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
       projectItems(first:100, includeArchived:true) {
         pageInfo { hasNextPage }
         nodes {
-          id createdAt isArchived
+          id createdAt isArchived creator { __typename login ... on Bot { id } }
           project { id number owner { ... on User { login } ... on Organization { login } } }
           fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
         }
@@ -32,10 +32,13 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
         pageInfo { hasPreviousPage startCursor }
         nodes {
           __typename
-          ... on AddedToProjectV2Event { id createdAt project { id } }
+          ... on AddedToProjectV2Event {
+            id createdAt project { id } actor { __typename login ... on Bot { id } }
+          }
           ... on RemovedFromProjectV2Event { id createdAt project { id } }
           ... on ProjectV2ItemStatusChangedEvent {
-            id createdAt project { id } actor { __typename login } previousStatus status wasAutomated
+            id createdAt project { id } actor { __typename login ... on Bot { id } }
+            previousStatus status wasAutomated
           }
         }
       }
@@ -124,7 +127,23 @@ def lookup(binding, actors, number, before):
     need(isinstance(status, str) and status.strip(), "missing item status")
     identity = identifier(issue), identifier(item["project"]), identifier(item)
     need(len(set(identity)) == 3, "conflicting Issue, project or item IDs")
-    return (*identity, timestamp(item), status), issue["timelineItems"]
+    return (*identity, timestamp(item), status, item.get("creator")), issue["timelineItems"]
+
+
+def check_membership(joined, creator, added, initial):
+    # GitHub exposes the project, but no project item ID on timeline events.
+    delay = timestamp(added) - joined
+    if delay == timedelta(0):
+        return
+    # The project bot can publish both creation events in the next clock second.
+    need(delay == timedelta(seconds=1) and initial["createdAt"] == added["createdAt"]
+         and initial["previousStatus"] == "" and initial["status"] == "Backlog",
+         "unverified membership timing")
+    need(isinstance(creator, dict) and creator.get("__typename") == "Bot"
+         and creator.get("login") == "github-project-automation"
+         and creator == added.get("actor") == initial.get("actor"),
+         "unverified membership creator")
+    identifier(creator)
 
 
 def observe(binding, actors, rule, number):
@@ -132,11 +151,12 @@ def observe(binding, actors, rule, number):
     current = latest = before = previous_time = None
     expected_status = rule["to"]
     cursors, events = set(), set()
+    history = []
     while True:
         snapshot, timeline = lookup(binding, actors, number, before)
         need(current is None or current == snapshot, "board changed during pagination")
         current = snapshot
-        issue_id, project_id, item_id, joined, status = current
+        issue_id, project_id, item_id, joined, status, creator = current
         if status != rule["to"]:
             raise Refused("Story is not Ready")
         page = timeline["pageInfo"]
@@ -155,11 +175,14 @@ def observe(binding, actors, rule, number):
             previous_time = when
             kind = event["__typename"]
             if kind == "AddedToProjectV2Event":
-                need(when == joined and latest is not None, "no matching transition in current membership")
-                return dict(repository=binding["repository"], number=number, issue=issue_id,
-                            project=project_id, item=item_id, membership=event_id, **latest)
+                need(latest is not None, "no matching transition in current membership")
+                check_membership(joined, creator, event, history[-1])
+                evidence = dict(repository=binding["repository"], number=number, issue=issue_id,
+                                project=project_id, item=item_id, membership=event_id, **latest)
+                return evidence, current, event, history
             need(kind == "ProjectV2ItemStatusChangedEvent", "missing or conflicting board membership")
             need(event["status"] == expected_status and expected_status, "inconsistent status history")
+            history.append(event)
             expected_status = event["previousStatus"]
             need(isinstance(expected_status, str), "invalid previous status")
             if latest is not None:
@@ -191,9 +214,10 @@ def main(argv):
             settings = configuration()
         except (ValueError, policy.SchemaError, policy.ValidationError, OSError):
             raise Unknown("invalid policy or board binding") from None
-        evidence = observe(*settings, number)
-        need(observe(*settings, number) == evidence, "evidence changed on recheck")
-        print(json.dumps(evidence, sort_keys=True))
+        # Compare the full supporting history, but publish only the decision evidence.
+        observation = observe(*settings, number)
+        need(observe(*settings, number) == observation, "evidence changed on recheck")
+        print(json.dumps(observation[0], sort_keys=True))
         return 0
     except Refused as exc:
         print(f"Not verified: {exc}", file=sys.stderr)

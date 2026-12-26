@@ -24,7 +24,9 @@ The [offline checker](../../../.ai4x/utl/check_policy.py) validates the [rule an
 
 For [Story #256](https://github.com/normenmueller/ai4X/issues/256), GitHub recorded the PO moving the item from Refinement to Ready at 23:50:11 UTC on 22 December 2026. Gertrud then moved it to In progress. The original decision remains in the history. Checking the Story again at that point correctly refuses a second start.
 
-The reader checks the open Story and board, then follows the latest status event back to the current membership. Removing and adding an Issue creates a new membership. A previous decision cannot carry over. The reader pages through history and stops if labels or board memberships exceed its single page of 100 each. A positive result requires two matching observations. GitHub reports the acting account and whether a workflow automated the move. Those fields cannot prove who operated an account. Stop if delegation is known or the evidence is unclear.
+The reader checks the open Story and board, then follows the latest status event back to the current membership. Removing and adding an Issue creates a new membership. A previous decision cannot carry over. The reader pages through history and stops if labels or board memberships exceed its single page of 100 each. A positive result requires two matching observations of the board item and its status history back to the latest addition. GitHub reports the acting account and whether a workflow automated the move. Those fields cannot prove who operated an account. Stop if delegation is known or the evidence is unclear.
+
+GitHub can record the board item and its addition in different seconds. The reader accepts a one-second delay only when the same GitHub project bot created the item, added it and set its first status to Backlog. The addition and initial status must share a timestamp. This cross-check concerns board membership only. The personal Ready decision still requires its own evidence.
 
 | Exit | Result | Next action |
 | --- | --- | --- |

@@ -63,6 +63,51 @@ class ReadyTests(unittest.TestCase):
                           for call in result[2]], [None, "older", None, "older"])
         self.assertEqual(self.run_check(newer, older, newer, older)[1], result[1])
 
+    def test_project_automation_can_record_membership_one_second_after_creation(self):
+        bot = dict(__typename="Bot", login="github-project-automation", id="bot")
+        item = dict(ITEM, creator=bot, createdAt="2026-12-01T09:59:59Z")
+        added = dict(ADDED, actor=bot)
+        initial = dict(MOVE, id="first", actor=bot, previousStatus="", status="Backlog",
+                       createdAt=added["createdAt"])
+        refine = dict(MOVE, id="refine", previousStatus="Backlog", status="Refinement",
+                      createdAt="2026-12-01T10:05:00Z")
+
+        def history(member=item, start=added, first=initial):
+            return page([start, first, refine, MOVE], item=member)
+
+        normal = history()
+        code, output, _ = self.run_check(normal, normal)
+        self.assertEqual(code, 0, output)
+        self.assertEqual(json.loads(output)["event"], MOVE["id"])
+        newer = page([initial, refine, MOVE], "older", item=item)
+        older = page([added], item=item)
+        self.assertEqual(self.run_check(newer, older, newer, older)[0], 0)
+
+        other = dict(bot, id="another")
+        for bad in (history(member=dict(item, createdAt="2026-12-01T09:59:58Z")),
+                    history(member=dict(item, createdAt="2026-12-01T10:00:01Z")),
+                    history(member=dict(item, creator=None)),
+                    history(start=dict(added, actor=other)),
+                    history(first=dict(initial, actor=other)),
+                    history(first=dict(initial, previousStatus="Paused")),
+                    page([added, dict(initial, status="Other"), dict(refine, previousStatus="Other"),
+                          MOVE], item=item),
+                    history(first=dict(initial, createdAt="2026-12-01T10:00:01Z")),
+                    page([added, refine, MOVE], item=item),
+                    page([added, initial, refine, MOVE, dict(added, id="again")], item=item)):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_check(bad, bad)[0], 2)
+        for actor in (dict(bot, __typename="User"), dict(bot, login="some-bot"), dict(bot, id="")):
+            bad = history(dict(item, creator=actor), dict(added, actor=actor), dict(initial, actor=actor))
+            self.assertEqual(self.run_check(bad, bad)[0], 2)
+        changed = history(first=dict(initial, id="new"))
+        self.assertEqual(self.run_check(normal, changed)[0], 2)
+        changed = page([added, initial, dict(refine, id="new"), MOVE], item=item)
+        self.assertEqual(self.run_check(normal, changed)[0], 2)
+        for change in (dict(actor=bot), dict(wasAutomated=True)):
+            bad = page([added, initial, refine, dict(MOVE, **change)], item=item)
+            self.assertEqual(self.run_check(bad)[0], 1)
+
     def test_wrong_decision_or_later_move(self):
         for change in (dict(previousStatus="Backlog"), dict(wasAutomated=True),
                        dict(actor=dict(login="gertrud-ai4x", __typename="User")),
