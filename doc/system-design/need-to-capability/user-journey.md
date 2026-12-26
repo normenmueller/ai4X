@@ -4,7 +4,9 @@
 
 ## What do you need to decide?
 
-ai4X asks what the dashboard would help you do. You want to spot orders at risk early enough to arrange a replacement shipment. By Thursday afternoon, you need to know which orders need attention and why.
+In your AI host, you tell ai4X what you have in mind. ai4X asks, “What would the dashboard help you decide?”
+
+You want to spot orders at risk early enough to arrange a replacement shipment. By Thursday afternoon, you need to know which orders need attention and why.
 
 You confirm that outcome. A report you already receive might answer the question. If it does, you can stop here.
 
@@ -12,9 +14,11 @@ You confirm that outcome. A report you already receive might answer the question
 
 You can ask for candidate capabilities and explore the options before requesting a proposal.
 
-Suppose you ask ai4X for a proposal. ai4X selects two capabilities from the corpus. A tool compares promised dates with dispatch records. A specialist judges whether a missing scan signals a delay. One agent can combine both capabilities. The proposal explains why each capability was chosen or ruled out and identifies any missing information.
+At your request, ai4X proposes one specialist who uses a tool to compare promised dates with dispatch records and judges whether a missing scan signals a delay. The proposal explains why ai4X selected or ruled out each capability.
 
-What if an independent assessment matters before you authorize an expensive replacement? ai4X can propose two independent reviewers. Each submits an assessment before either sees the other’s findings. You decide whether to send a replacement.
+Each Thursday morning, the specialist would check the latest records and list the orders at risk, the reasons and any gaps in the data. You decide whether to send a replacement.
+
+What if an independent assessment matters before you authorize an expensive replacement? ai4X can propose two independent reviewers. Each submits an assessment before either sees the other’s findings.
 
 ## What are you accepting?
 
@@ -26,7 +30,9 @@ ai4X checks the revised proposal again. You can reject it, request another chang
 
 You choose a compatible host and review the activation plan for the assignment. You decide whether and when to authorize activation. The agents then work in that host.
 
-On Thursday, both reviewers flag the same order. Their reports explain why. A workflow check shows that both assessments arrived before the comparison. You find that both reviewers relied on the same outdated dispatch record and request a fresh check before deciding.
+On Thursday, both reviewers flag the same order. They worked independently, yet both relied on Wednesday’s dispatch report. A shipment sent this morning could be missing from both assessments.
+
+The team points out the shared source and asks for a fresh dispatch record before you decide. If the record has no timestamp, the team tells you its age is unknown. A workflow check can confirm that both reviews arrived before the comparison. Whether the parcel has shipped is still an open question.
 
 Did you identify the orders at risk in time to act? You judge the result against the need you confirmed.
 

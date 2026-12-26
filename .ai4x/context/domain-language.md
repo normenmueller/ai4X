@@ -1,5 +1,7 @@
 # Domain Language
 
+## Needs and capabilities
+
 - **Need:** the outcome or problem that motivates work.
 - **Capability:** an ability that helps meet a Need. Extracting figures with a tool is a technological capability. Judging whether the figures support a claim is a cognitive capability.
 - **Capability Corpus:** the versioned collection of cognitive and technological capabilities. A release identifies the contracts admitted for selection. Tool access on a particular host requires separate evidence.
@@ -14,17 +16,22 @@
   Candidate set. Every Candidate is selected or not selected exactly once,
   refers to one authoritative rationale entry, and contributes to explicit
   coverage of the required work or a recorded gap.
-- **Agent:** a reusable composition of selected Capabilities.
-- **Agent Team:** two or more AI agents working together. People may participate in the surrounding collaboration and retain their decision rights.
 - **Portfolio:** the governed reusable solution space available for curation. It
   may include cognitive and technological capabilities; Collaboration, Work Management, and
   Governance Models; Assurance Packs and deterministic controls; operational
   tools; and integrations or adapters. Portfolio membership does not imply
   project fitness, selection, composition, or activation.
-- **Agentic Constellation:** one specialist AI agent or an Agent Team with the capabilities and Operating Model selected for a confirmed Need. Acceptance leaves the constellation inactive. Activation needs separate human authorization.
-- **Operating Model:** the Collaboration, Work Management, and Governance
-  Models within an Agentic Constellation; not a synonym for ai4X or for the
-  whole Constellation.
+
+## Agentic Constellation
+
+An **Agentic Constellation** is one specialist AI agent or an Agent Team equipped to address a confirmed Need. It includes the cognitive and technological capabilities assigned to each role and the Operating Model that guides the work. Accepting a proposal leaves the constellation inactive. Activation requires separate human authorization.
+
+- **Agent:** a reusable composition of selected Capabilities.
+- **Agent Team:** two or more AI agents working together. People may participate in the surrounding collaboration and retain their decision rights.
+- **Operating Model:** the Collaboration, Work Management and Governance Models that define how work proceeds, how agents collaborate and who decides what.
+
+## Curation
+
 - **Curation Proposal:** a phase-indexed package. In `<Draft>`, it binds the
   validated Project Intent and identified Capability Candidates to complete
   Candidate decisions, an `AgenticConstellation<Draft>`, and authored
@@ -37,6 +44,9 @@
 - **Accepted Curation:** the exact `CurationProposal<Reviewable>`, its unchanged
   Constellation phase-promoted to `AgenticConstellation<Curated>`, and recorded
   human acceptance. It is no longer a proposal.
+
+## Project work
+
 - **Participant:** an Agent or human acting in a concrete collaboration.
 - **Assignment:** bounded work with explicit context, ownership, and authority.
 - **Project Memory:** the canonical, progressively loadable project context under `.ai4x/`.

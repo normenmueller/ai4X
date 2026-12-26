@@ -1,11 +1,11 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "sources": [
     {
       "kind": "import",
       "key": "ai4x-corpus",
-      "inv": "src/resources/corpus/capability",
-      "inventory_tree": "b4b2b3311e0af02f0ad154328122828f38fb1966",
+      "inv": "src/res/corpus/cognition/capability",
+      "inventory_tree": "b05d1e1ba933479adc3ab7ce4e559eb71c97d814",
       "caps": [
         "decision-gates",
         "comparison-dimension-discipline",

@@ -2,7 +2,7 @@
 
 ## From a human need to an Agentic Constellation
 
-You may already know what you need, or you may discover it together with ai4X. Once you confirm your need, you can ask ai4X to propose an [Agentic Constellation](../README.md#agentic-constellation) to help you meet it.
+You may already know what you need, or you may discover it together with ai4X. Once you confirm your need, you can ask ai4X to propose an [Agentic Constellation](../.ai4x/context/domain-language.md#agentic-constellation) to help you meet it.
 
 ai4X selects cognitive and technological capabilities from the [corpus](portfolio/capability/README.md) and combines them into specialized AI agents. Sometimes **one specialist** is enough. When the work calls for several, ai4X assembles an **agent team**.
 

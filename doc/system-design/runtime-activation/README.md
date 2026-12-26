@@ -6,9 +6,11 @@ How does a project start an Agentic Constellation in a particular agent host?
 
 Suppose you want to move a pitch review from Codex CLI to another compatible host. Use the same accepted configuration. The reviewers still work independently, the coordinator waits for both reports, and you decide whether to pursue the pitch.
 
-1. Check that the new host supports the required tools, access restrictions and review rules. If the reviewers cannot be kept independent, stop and explain the gap.
+1. Check the required tools, permissions and review rules. If anything is missing or unverified, ai4X explains the gap and withholds activation. For example, both reviewers need access to the pitches, and neither may see the other’s draft.
 2. Review the plan for the new host. The adapter translates the agreed setup into the files that host uses. Generating those files grants no authority to act.
-3. Authorize activation separately for the assignment on that host. A change of host alone requires no new curation.
+3. Authorize activation separately for the assignment on that host. A compatible host change alone requires no new curation.
+
+If the move requires a material change, such as a different review process, ai4X must verify a revised proposal. You decide whether to accept it. Activation still requires your separate authorization.
 
 Moving to [another project](../../use-cases/team-portability.md) raises a different question. The second project may have its own checks and decision owners.
 

@@ -4,9 +4,9 @@ This file owns the accepted functional architecture behind the ai4X Need-to-Capa
 
 ## Product identity
 
-ai4X helps people clarify a need and, on request, curates an [Agentic Constellation](domain-language.md) to address it. Distinguish the [result of curation](#ownership-flow) from the outcome of the work. After activation, the agents work in the chosen host. The person judges whether the result meets the need.
+ai4X helps people clarify a need and, on request, curates an [Agentic Constellation](domain-language.md#agentic-constellation) to address it. Distinguish the [result of curation](#ownership-flow) from the outcome of the work. After activation, the agents work in the chosen host. The person judges whether the result meets the need.
 
-**Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. Stop if clarification alone suffices.
+**Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. If an assumption could change the desired outcome or how success is judged, ask one focused question and confirm any revision. Stop if clarification alone suffices.
 
 - **Need → Capability** is the design principle. Derive the work from the confirmed need. Scout cognitive and technological capabilities in the same [released corpus](curation.md#capability-selection-and-role-composition). If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
 - **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need. Surface uncovered work and blocking gaps.
@@ -53,11 +53,13 @@ For a product design that introduces a graph or loop, apply this boundary explic
 
 ### From curation to project work
 
-During curation, [verify the draft proposal](curation.md#non-negotiable-invariants) against the exact Corpus release and the curation invariants. After activation, apply the same separation in the chosen host. Use the accepted [Operating Model](domain-language.md) to identify the applicable workflow, checks and decision rights. Curation evidence alone cannot establish what happened during project work.
+During curation, [verify the draft proposal](curation.md#non-negotiable-invariants) against the exact Corpus release and the curation invariants. After activation, apply the same separation in the chosen host. Use the accepted [Operating Model](domain-language.md#agentic-constellation) to identify the applicable workflow, checks and decision rights. Curation evidence alone cannot establish what happened during project work.
 
-- **Rationale.** Agents explain each recommendation or decision they make and cite the supporting facts.
+- **Rationale.** Agents explain each recommendation or decision they make and cite the supporting facts. When assessments rely on the same source, disclose that dependency if it could change the decision. Independent judgments can share the same error.
 - **Evidence.** Express formal workflow rules in Dhall. Use Haskell to check observed transitions against those rules. Link each result to the rule and the exact work it covers. Identify missing checks explicitly.
 - **Authority.** Show who may decide. At a reserved decision, pause the affected action until the authorized person approves it. Record that decision separately from the recommendation and check results.
+
+If a material fact is uncertain, state what depends on it and the smallest check that could resolve it. Keep the affected conclusion provisional. In the [delivery example](../../doc/system-design/need-to-capability/user-journey.md#when-does-work-begin), report a known timestamp or mark freshness unknown. Agreement alone cannot establish that the record is current.
 
 **Review test.** In the [pitch example](../../doc/usp.md), check whether both assessments preceded the comparison. Challenge the inference that free trials demonstrate willingness to pay. Leave the decision to pursue the pitch with the person.
 
