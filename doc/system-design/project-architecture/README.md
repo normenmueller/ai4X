@@ -36,6 +36,10 @@ GitHub can record the board item and its addition in different seconds. The read
 
 The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B util/repository/tst/test-ready.py` in the same environment.
 
+## What can a version do?
+
+Imagine seeing `init` in the help text. Before recommending it, compare the [parser](https://github.com/normenmueller/ai4X/blob/96c240bff558b814c24a31dc722b11fd9104006f/src/cli/src/lib/AI4X/CLI/Options.hs) and [tests](https://github.com/normenmueller/ai4X/blob/96c240bff558b814c24a31dc722b11fd9104006f/src/cli/tst/Main.hs) with an actual run of that revision. At [the tested revision](https://github.com/normenmueller/ai4X/commit/96c240bff558b814c24a31dc722b11fd9104006f), `ai4x --version` reports the version. The overview lists `init`, but the parser rejects it. The [design](#how-the-cli-uses-the-library) explains the intended workflow.
+
 ## How the CLI uses the library
 
 The planned `init` and `inject` workflows belong in the library so other applications can reuse them. For example, an IDE could show the same change plan as the CLI and apply it after the user approves. Both would use the same checks to protect local edits. Each application supplies its own interface.
