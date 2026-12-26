@@ -90,12 +90,13 @@ class HandoffTests(unittest.TestCase):
         pr = dict(self.pr, state="MERGED", headRefOid=head, mergedBy={"login": "normenmueller"},
                   mergeCommit={"oid": merge})
         repo = {"nameWithOwner": delivery.REPOSITORY, "pullRequest": pr,
-                "pullRequests": {"nodes": []}, "topic": {"target": {"oid": head}},
+                "pullRequests": {"nodes": []}, "asBase": {"nodes": []}, "topic": {"target": {"oid": head}},
                 "trunk": {"target": {"oid": merge}}}
 
         def probe(source, local=head, status="", tree="tree"):
             def fake(*args):
                 if args[0] == "gh-gertrud":
+                    self.assertIn("baseRefName:$branch", args[4])
                     return json.dumps({"data": {"repository": source, "viewer": {"login": "gertrud-ai4x"}}})
                 if args[1] == "status":
                     self.assertIn("--ignored", args)
@@ -119,6 +120,7 @@ class HandoffTests(unittest.TestCase):
             with self.assertRaises(delivery.GateError):
                 probe(dict(repo, pullRequest=changed))
         for changed in (dict(repo, topic={"target": {"oid": merge}}),
+                        dict(repo, asBase={"nodes": [{"number": 45}]}),
                         dict(repo, pullRequests={"nodes": [{"number": 44}]})):
             with self.assertRaises(delivery.GateError):
                 probe(changed)

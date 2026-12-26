@@ -112,6 +112,7 @@ def retirement(branch, number, reviewed):
         trunk:ref(qualifiedName:"refs/heads/trunk") { target { oid } }
         topic:ref(qualifiedName:$ref) { target { oid } }
         pullRequests(states:OPEN, headRefName:$branch, first:1) { nodes { number } }
+        asBase:pullRequests(states:OPEN, baseRefName:$branch, first:1) { nodes { number } }
         pullRequest(number:$number) {
           state isCrossRepository baseRefName headRefName headRefOid
           mergedBy { login } mergeCommit { oid }
@@ -134,7 +135,7 @@ def retirement(branch, number, reviewed):
             and pr["headRefName"] == branch and pr["headRefOid"] == reviewed
             and pr["mergedBy"] and pr["mergedBy"]["login"] == actors["Product Owner"]
             and pr["mergeCommit"], "Cannot establish PO merge of the reviewed PR")
-    require(repo["pullRequests"]["nodes"] == [], "An open PR needs this branch")
+    require(repo["pullRequests"]["nodes"] == repo["asBase"]["nodes"] == [], "An open PR needs this branch")
     require(repo["topic"] is None or repo["topic"]["target"]["oid"] == reviewed, "Remote tip changed")
     merged = pr["mergeCommit"]["oid"]
     run("git", "merge-base", "--is-ancestor", merged, repo["trunk"]["target"]["oid"])

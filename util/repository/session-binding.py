@@ -246,10 +246,13 @@ def resolve_work(binding, actor, numbers):
 
 
 def handoff(binding, actor, sources):
+    """Select the declared handoff. Unmarked direct Issues retain their ordinary context."""
     for text in sources:
         parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", text, flags=re.M)
         if len(parts) > 1:
             break
+    else:
+        return None
     if len(parts) != 2:
         return {"gap": "Missing or competing checkpoints. Ask the PO to identify the return point."}
     block = re.split(r"^#{1,2} ", parts[1], maxsplit=1, flags=re.M)[0]
@@ -257,16 +260,17 @@ def handoff(binding, actor, sources):
                         r"\.\*\* (.+)$", block, re.M)
     history = [line for key, line in fields if key.endswith("result")]
     focus = [line for key, line in fields if not key.endswith("result")]
-    if not focus or len(history) > 1 or len(fields) != len(dict(fields)):
+    if not focus or len(history) > 1 or sum(key in ("PO priority", "Current focus") for key, _ in fields) > 1:
         return {"gap": "Unclear checkpoint. Confirm the current focus with the PO."}
 
     packet = {"last_result_note": next(iter(history), None)}
     repo = re.escape(binding["repository"])
     local = rf"https://github\.com/{repo}/(?:issues|pull)/([1-9][0-9]*)\b"
     pattern = rf"{local}|(?<![\w/])#([1-9][0-9]*)\b"
+
     def references(line):
-        line = re.sub(r"`[^`]*`|\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line)
-        return [a or b for a, b in re.findall(pattern, line)]
+        line = re.sub(r"`[^`]*`|\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line, flags=re.I)
+        return [a or b for a, b in re.findall(pattern, line, re.I)]
 
     targets = [references(line) for line in focus]
     refs = dict.fromkeys(n for group in targets for n in group)
@@ -279,6 +283,15 @@ def handoff(binding, actor, sources):
                    if "gap" in item or item["state"] != "OPEN"}
     # Discard the whole affected instruction, preserving independent decisions.
     packet["focus_notes"] = [line for line, group in zip(focus, targets) if blocked.isdisjoint(group)]
+    if blocked:
+        # Keep pointers even when an instruction mixing live and closed work is unsafe to repeat.
+        packet["links"] = list(dict.fromkeys(re.findall(rf"https://github\.com/{repo}/[^\s)]+",
+                                                      "\n".join(focus), re.I)))
+        if any(blocked.intersection(group) and set(group) - blocked for group in targets):
+            packet["gap"] = "Mixed targets. Confirm the remaining decision with the PO using the linked work."
+        elif not packet["focus_notes"] and all("gap" not in item and item["state"] != "OPEN"
+                                               for item in packet["work"]):
+            packet["next"] = "No open target remains here. The Product Owner selects the next focus."
     return packet
 
 
@@ -301,7 +314,11 @@ def checkpoint(binding, route, actor):
     if route == SIGNAL:
         require(any(label["name"] == SIGNAL for label in issue["labels"]["nodes"]),
                 f"Issue #{number} lost the signal")
-        return dict(result, **handoff(binding, actor, [issue["body"], *reversed(bodies)]))
+    active = handoff(binding, actor, [issue["body"], *reversed(bodies)])
+    if active is not None:
+        return dict(result, **active)
+    if route == SIGNAL:
+        return dict(result, gap="Missing checkpoint. Ask the PO to identify the return point.")
     return dict(result, body=issue["body"], latest_comments=bodies)
 
 

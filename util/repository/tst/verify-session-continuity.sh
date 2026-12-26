@@ -437,7 +437,7 @@ case "$1 $2" in
     case "$4" in
       *issueOrPullRequest*)
         test "$#" -eq 8
-        case "$4" in *w264:*w265:*) ;; *) exit 2 ;; esac
+        case "$4" in *w264:*) ;; *) exit 2 ;; esac
         case "$4" in *w263:*|*w233:*|*w999:*) exit 2 ;; esac
         printf '%s\n' "$WORK"
         case "$WORK" in *errors*) exit 1 ;; esac
@@ -543,6 +543,15 @@ assert merged["work"][0]["status"] == "Done"
 assert merged["work"][1]["state"] == "MERGED" and merged["work"][1]["revision"] == "a" * 40
 assert "decides whether" not in json.dumps(merged) and "Resume #233" not in json.dumps(merged)
 assert merged == replay(stale)
+case_variant = replay(stale.replace("ai4X/pull", "ai4x/pull"))
+assert case_variant["work"] == merged["work"] and "decides whether" not in json.dumps(case_variant)
+original = corrected.replace("selects the next focus.", "selects the next focus. No review or merge decision "
+                             "remains for #264. Check the selected Issue and its live board status before acting. "
+                             "A greeting alone grants no execution authority.")
+historical = replay(original)
+assert [item["number"] for item in historical["work"]] == [264]
+assert "selects the next focus" in json.dumps(historical)
+
 independent = "**Next decision.** The PO selects the next focus."
 assert replay(stale + independent)["focus_notes"] == ["The PO selects the next focus."]
 assert "gap" in check(root, lookup, body=stale + corrected)["issue"]
@@ -556,6 +565,11 @@ opened = dict(story, state="OPEN", stateReason=None,
 live = dict(pr, prState="OPEN", merged=False, mergeCommit=None)
 current = replay("## Outcome\n#999", opened, live, (old_comment, stale))
 assert current["work"][1]["state"] == "OPEN" and current["work"][0]["status"] == "In review"
+evidence_link = "https://github.com/normenmueller/ai4X/pull/265#issuecomment-1"
+decision = header + f"**Next decision.** PO decides whether to close #264 per [the evidence]({evidence_link})."
+mixed = replay(decision, opened)
+assert evidence_link in mixed["links"] and "PO" in mixed["gap"]
+assert replay(stale + "**Next step.** Read #264.\n**Next step.** Check #265.", opened)["focus_notes"] == ["Read #264."]
 assert replay(stale, opened)["work"][0]["status"] == "In review"  # No closing keyword.
 for missing in (None, dict(story, number=99), dict(story, projectItems={"nodes": []})):
     partial = replay(stale, missing, error="w264" if missing is None else None)
@@ -593,6 +607,10 @@ commit("#188")
 check(other, [], "dormant")
 subprocess.run(["git", "switch", "-qc", branch], cwd=other, check=True)
 check(other, ["api graphql"], number=188, mode="lost")
+bound = check(other, ["api graphql", "api graphql"], number=188, mode="lost", body=stale,
+              work={"data": {"viewer": {"login": "gertrud-ai4x"},
+                             "repository": {"nameWithOwner": "normenmueller/ai4X", "w264": story, "w265": pr}}})
+assert "decides whether" not in json.dumps(bound) and bound["issue"]["work"][1]["state"] == "MERGED"
 commit("none")
 check(other, [], "missing or ambiguous")
 commit("none", "-m", "AI4X-Return: Verified the sample. Next check the links.")
