@@ -27,13 +27,17 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
 
+### Assign responsibility
+
+For every Issue entering `Refinement`, add the Product Owner. At the actual `Ready` → `In progress` start, add Gertrud alongside the PO. Use the [policy actors](work-authority.json). Add only missing assignees and preserve everyone already assigned. Read back the assignments. Report any mismatch separately. An assignment never grants approval or changes status.
+
 ### Start a Story
 
 Gertrud recommends readiness and leaves the Issue in `Refinement`. The personal Ready move defined in the [transition policy](work-authority.json) authorizes implementation of that Story within its agreed scope through `In review`. No second start approval is needed.
 
 Immediately before starting, run `python -B .ai4x/utl/check_ready.py NUMBER` from trusted, current `trunk` with the [repository check environment](../../CONTRIBUTING.md#before-changing-code) and [agent login](#identity-and-permission-separation). The [reader](../utl/check_ready.py) verifies the latest move on the current board item against the policy. Only exit 0 supplies matching GitHub evidence. Stop on failure, known delegation, ambiguity, changed scope or blocked dependencies. Report the gap and leave the Story untouched. Never reuse an earlier result or run this check for a greeting.
 
-For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story assigned to Gertrud in the current Epic’s Focus order. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
+For a named Story, check that Story directly. When choosing the next Story, take the first eligible Story in the current Epic’s Focus order. Respect an explicit allocation to another implementer. Stop if responsibility is unclear. Explain skipped candidates. If none can start, report the blocker or empty selection. Stop selection if the Epic or order is unclear. When work begins, Gertrud moves the Story to `In progress`. Each authorization covers one Story.
 
 ```text
 implementation
