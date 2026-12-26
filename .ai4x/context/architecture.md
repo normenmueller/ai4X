@@ -18,7 +18,9 @@ On disagreement, use the owner for that fact kind. Preserve local changes and fa
 
 The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. Follow [team routing](../TEAM.md) and [work authority](../governance/work-authority.md) to their structured rules.
 
-Keep existing `.gitkeep` markers for planned locations until a decision changes them. Add library directories with the first concrete use case so a responsibility alone does not create an empty package.
+Add a Project Memory directory when an agent or tool needs its first tracked file. Omit placeholder files. Verify required inputs in a fresh checkout without prior local or generated state. [Project Memory layout #264](https://github.com/normenmueller/ai4X/issues/264)
+
+Keep existing `.gitkeep` markers outside Project Memory until a decision changes them. Add library directories with the first concrete use case so a responsibility alone does not create an empty package.
 
 The [Cabal workspace](../../src/cabal.project) contains the thin Haskell client in `src/cli/` and reusable packages in `src/lib/`. Keep argument parsing, terminal output and process exit behavior in the CLI. See [Haskell client and library boundaries](#haskell-client-and-library-boundaries) for the package and responsibility map.
 

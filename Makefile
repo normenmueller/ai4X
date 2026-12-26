@@ -97,16 +97,9 @@ REQUIRED_FILES := \
 
 REQUIRED_DIRS := \
 	.ai4x/agent \
-	.ai4x/assurance \
 	.ai4x/binding \
 	.ai4x/context \
-	.ai4x/coordination \
-	.ai4x/intent \
 	.ai4x/operation \
-	.ai4x/record/evidence/assurance \
-	.ai4x/record/evidence/review \
-	.ai4x/record/provenance \
-	.ai4x/record/receipt \
 	.github/workflows \
 	doc/portfolio \
 	doc/portfolio/agent \
