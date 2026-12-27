@@ -32,4 +32,8 @@ Run `python3 -B util/repository/github/project.py audit` before triage and after
 - **Reject.** On PO rejection close as `not planned`, retain Inbox and verify closure outside Done. Reopening a rejected idea restores Inbox visibility without reviving work or admission. Do not reroute completed work on reopening.
 - **Admit.** Verify the PO personally moved the same item from Inbox to Backlog. An automatic move, authorship or delegated action is insufficient. On admission, ensure its body starts with exactly one `## PO TL;DR`. State the need, beneficiary and expected change in one to three plain sentences. Preserve the rest below it. Use Gertrud’s identity, reread before editing, verify afterwards and maintain through refinement. Skip unchanged summaries. Resolve conflicting text with the PO.
 
+## Refinement
+
 Before refining an Issue admitted from Inbox, run `python -B .ai4x/utl/check_ready.py --admission NUMBER` in the [check environment](../../CONTRIBUTING.md#before-changing-code) on current trusted `trunk`. Require exit 0, no known delegation and a meaningful summary. Missing or conflicting evidence stops advancement. Items added before the policy cutoff that never passed through Inbox retain their prior admission path. No mass rewrite. On entering Refinement, [assign responsibility](../governance/work-authority.md#assign-responsibility) and [check self-application and Portfolio reuse](../governance/work-authority.md#apply-lifecycle-decisions).
+
+Check the title and PO TL;DR against the user’s need. Name the outcome in the title. If only a proposed solution is clear, clarify who needs what and why with the PO. Use the [acceptance criteria](../../src/res/corpus/governance/quality/requirements.md) to show how the user can tell the need is met.
