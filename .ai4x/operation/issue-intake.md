@@ -10,6 +10,14 @@ On an explicit request to record a new ai4X idea, check for an existing Issue. U
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
 
+## Manual completion
+
+An explicit PO instruction to close a named Issue as completed authorizes Gertrud to apply both `Completed` and `Done` to that Issue, within any narrower limits. Closure alone grants no authority. For rejected ideas use [triage](#triage).
+
+1. Verify delivery, applicable acceptance gates and exactly one active item for that Issue in the bound project. Stop on missing, conflicting or stale evidence.
+2. Close as `Completed` if open. Reread both records. Only for the same unchanged item and verified `CLOSED` / `COMPLETED` Issue, set its status to `Done` if needed.
+3. Verify both results. Skip satisfied effects. On reopening, an unexpected change or uncertain outcome, stop and report the live state and any partial result. Recheck before retrying.
+
 ## Triage
 
 Run `python3 -B util/repository/github/project.py audit` before triage and after routing changes. Check all open repository Issues independently of saved views. Report missing items, unset statuses and unexpected routes by number. Do not infer intent or move an Issue from a blank value. Only the separately authorized [rollout](https://github.com/normenmueller/ai4X/issues/266) may migrate the four bound histories in the [policy](../governance/work-authority.json).
