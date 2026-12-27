@@ -28,7 +28,7 @@ ceremony.
 
 In the **Backlog** view, the Product Owner reviews ideas in **Inbox** and moves the ones to pursue into **Backlog**. Each newly admitted Issue starts with **PO TL;DR**. In one to three sentences, explain who needs what and how success will help them. Keep technical details below.
 
-A question or a reason to revisit can stay in Inbox. Rejected ideas close as *not planned* and return to Inbox if reopened. They never count as delivered. See the [intake rules](.ai4x/governance/work-authority.md#capture-and-admit-an-issue).
+A question or a reason to revisit can stay in Inbox. Rejected ideas close as *not planned* and return to Inbox if reopened. They never count as delivered. When the PO explicitly requests [manual completion](.ai4x/operation/issue-intake.md#manual-completion), Gertrud closes the Issue as *completed* and marks its board item *Done*. See the [intake rules](.ai4x/governance/work-authority.md#capture-and-admit-an-issue).
 
 **Overview** shows open work from Inbox through review. **Focus** combines v0.1 Backlog Stories with all work in Refinement, Ready, In progress, Paused and In review. The [planned views](https://github.com/normenmueller/ai4X/issues/266#target-views) require a separate rollout decision.
 
