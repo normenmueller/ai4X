@@ -10,6 +10,12 @@ On an explicit request to record a new ai4X idea, check for an existing Issue. U
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
 
+## Tracked changes
+
+Use the same Issue. If it is in Inbox, wait for [PO admission](#triage). Refine admitted work before implementation and follow the [Story start rule](../governance/work-authority.md#start-a-story). A direct request or Backlog admission cannot replace Ready. If work began before admission, reconcile the actual result with the PO. Never backfill approval steps.
+
+When opening or updating a PR, put `Closes #NUMBER` on its own line in the PR body for each Issue the merge is authorized to resolve in full. Use plain references for context or partial work. Verify GitHub’s closing targets match exactly and each target’s `Linked pull requests` includes the PR. Resolve discrepancies before handoff.
+
 ## Manual completion
 
 An explicit PO instruction to close a named Issue as completed authorizes Gertrud to apply both `Completed` and `Done` to that Issue, within any narrower limits. Closure alone grants no authority. For rejected ideas use [triage](#triage).

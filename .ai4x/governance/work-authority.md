@@ -25,7 +25,9 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 ## Atomic work-unit authority
 
-A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
+Before any change, even on direct request, check for an open Issue covering it. [Follow that Issue](../operation/issue-intake.md#tracked-changes), including newly captured work.
+
+Without a tracking Issue, a direct PO request authorizes Gertrud to [deliver routine changes](#deliver-a-repository-change) through PR handoff. Respect narrower limits. Report the result and next step. Inspection, review and discussion alone are read-only.
 
 ### Capture and admit an Issue
 
@@ -57,7 +59,7 @@ For v0.1, integrate each accepted Story directly into `trunk` across milestones.
 After a reported merge, verify only the affected work. Preserve sources on missing, conflicting or changed evidence. Name the gap and decision owner, hold the dependent effect and repeat only affected checks.
 
 1. Verify the PO as merger, base, reviewed PR head, squash revision on published `trunk` and actual integrated tree. Confirm required results. Reuse a result only for the same procedure and tested inputs. Follow [CI integration](#verify-haskell-changes). Skip duplicate local checks. Fast-forward only a clean checkout.
-2. Check the linked implementation Story and live board. For an explicit closing line (use `Closes #NUMBER` in the PR body), run `python3 -B util/repository/github/project.py complete NUMBER PR REVIEWED_HEAD` on trusted `trunk`. After the separately approved Inbox rollout, include `--apply` to reconcile a verified `COMPLETED` closure from `In review` to `Done` during this check. Read back the result. On failure check both live records before any retry. Without a closing keyword expect open and `In review` pending a separate PO decision. Report discrepancies. An unrelated PR, a link, a status or closure alone grants no authority.
+2. Check each closing line against the Issue and board. For a Story run `python3 -B util/repository/github/project.py complete NUMBER PR REVIEWED_HEAD` on trusted `trunk`. After the approved Inbox rollout add `--apply` and verify `COMPLETED` and `In review` → `Done`. For other completed Issues use [manual completion](../operation/issue-intake.md#manual-completion). Expect a submitted Story without a closing line to remain open in `In review`. Leave incidental references untouched. A link, status or closure grants no authority. Report gaps and reread both records before retrying.
 3. Apply [checkpoint maintenance](../operation/session-continuity.md#prepare-in-the-current-session) only if the active return changes. Test clean recovery on request, on relevant entry changes or when acceptance requires it.
 4. The PO authorizes retirement of matching local and remote topic branches after verified integration. In the registered topic worktree, use `python3 -B util/repository/verify-delivery.py retirement <branch> <PR> <reviewed-head-sha>` after fetching published `trunk`. It checks routine squash preservation, tips, open PRs and local work without deleting anything. If the integrated tree differs, verify preservation of the actual changes separately. Recheck active worktrees. Before removing a particular worktree, confirm its removal authority, registration, path, branch and absence of work to preserve, including staged, tracked, untracked and ignored files. Keep uncertain or moved targets intact.
 5. Retire only unused branches. Bind local and remote deletion to the verified tips and confirm remaining refs. After worktree removal, use `rmdir` for empty grouping directories. Stop at a nonempty directory or the worktrees’ parent.
@@ -75,6 +77,8 @@ Use the smallest scope that covers the risk. Confirm these facts and read the su
 Ordinary in-scope local edits do not require per-file approval or predeclared digests. Missing, stale, or conflicting facts required for a material external or protected effect fail closed.
 
 ### Deliver a repository change
+
+For tracked changes, [verify PR links](../operation/issue-intake.md#tracked-changes) before handoff.
 
 1. **Prepare the worktree.** Keep the primary checkout on `trunk`. Inspect `git worktree list --porcelain`. For new work, use `git worktree add -b <branch> <sibling-path> <published-trunk-oid>`. The sibling path mirrors the branch name under the directory containing the primary checkout, for example `doc/update-guide/`. For existing work, inspect and reuse its matching worktree. Preserve unexpected changes and occupied paths.
 2. **Verify before editing.** In the topic worktree run `python3 util/repository/verify-delivery.py worktree <branch> --new`. This compares a new branch with live published `trunk`. Omit `--new` when resuming an existing branch, including one newly checked out on this machine. Resolve a failed check before editing. For a fresh-session greeting, follow [Cold Start](../operation/session-continuity.md) from published `trunk` unless a branch-specific return route was explicitly prepared.
