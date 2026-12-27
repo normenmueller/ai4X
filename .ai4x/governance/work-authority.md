@@ -35,7 +35,10 @@ Apply [Issue intake](../operation/issue-intake.md) for capture, deferral, reject
 
 ### Assign responsibility
 
-For every Issue entering `Refinement`, add the Product Owner. At the actual `Ready` → `In progress` start, add Gertrud alongside the PO. Use the [policy actors](work-authority.json). Add only missing assignees and preserve everyone already assigned. Read back the assignments. Report any mismatch separately. An assignment never grants approval or changes status.
+Use [policy actors](work-authority.json). Add only missing assignees. Preserve assignees and review requests. Read back assignments and report mismatches separately. Assignment never grants approval or changes status.
+
+- **Issue.** Add the PO on entry to `Refinement` and Gertrud at the actual `Ready` → `In progress` start.
+- **PR.** Assign Gertrud on creation or reuse, including drafts. `CODEOWNERS` requests PO review when ready.
 
 ### Start a Story
 
@@ -80,7 +83,7 @@ For tracked changes, [verify PR links](../operation/issue-intake.md#tracked-chan
 1. **Prepare the worktree.** Keep the primary checkout on `trunk`. Inspect `git worktree list --porcelain`. For new work, use `git worktree add -b <branch> <sibling-path> <published-trunk-oid>`. The sibling path mirrors the branch name under the directory containing the primary checkout, for example `doc/update-guide/`. For existing work, inspect and reuse its matching worktree. Preserve unexpected changes and occupied paths.
 2. **Verify before editing.** In the topic worktree run `python3 util/repository/verify-delivery.py worktree <branch> --new`. This compares a new branch with live published `trunk`. Omit `--new` when resuming an existing branch, including one newly checked out on this machine. Resolve a failed check before editing. For a fresh-session greeting, follow [Cold Start](../operation/session-continuity.md) from published `trunk` unless a branch-specific return route was explicitly prepared.
 3. **Prepare the revision.** Make the authorized change. For a Project Memory change, record in the PR which Corpus contracts were compared and what changed or why the decision belongs to this project. Run the [proportionate repository checks](../../CONTRIBUTING.md#delivery) and obtain any required independent review. For an implementation Story, publish the first reviewable commit as a linked draft PR using step 4, then continue verification and independent review on that PR. Commit with the authorized identity. Honor an expressly narrower stopping point.
-4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
+4. **Publish and follow CI.** Push the topic branch. Before creating a PR, even on retry, check for an open match by repository, branch and base. Open or reuse the focused PR against `trunk` and [assign responsibility](#assign-responsibility). Keep the same Story draft PR through the gate below. Follow checks, diagnose failures and fix within scope. Repeat affected checks and review on revision.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
 ### Hand off a CLI preview for PO testing
