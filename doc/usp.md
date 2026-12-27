@@ -8,6 +8,8 @@ ai4X selects cognitive and technological capabilities from the [corpus](portfoli
 
 The **operating model** defines how work proceeds, how agents collaborate and who makes each decision.
 
+**New projects benefit from what we learn building ai4X.** We share the practices that prove useful through [Project Memory](system-design/project-architecture/README.md#what-a-new-project-inherits). A release can improve how your team picks up unfinished work even when the CLI stays the same.
+
 ## Typed separation of responsibilities
 
 When you review the proposed Agentic Constellation, you may wonder what ai4X has already checked and what still calls for your judgment.

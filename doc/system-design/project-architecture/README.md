@@ -40,9 +40,18 @@ For an Issue admitted from Inbox, the reader also checks the [earlier admission]
 
 Imagine seeing `init` in the help text. Before recommending it, compare the [parser](https://github.com/normenmueller/ai4X/blob/96c240bff558b814c24a31dc722b11fd9104006f/src/cli/src/lib/AI4X/CLI/Options.hs) and [tests](https://github.com/normenmueller/ai4X/blob/96c240bff558b814c24a31dc722b11fd9104006f/src/cli/tst/Main.hs) with an actual run of that revision. At [the tested revision](https://github.com/normenmueller/ai4X/commit/96c240bff558b814c24a31dc722b11fd9104006f), `ai4x --version` reports the version. The overview lists `init`, but the parser rejects it. The [design](#how-the-cli-uses-the-library) explains the intended workflow.
 
+## What a new project inherits
+
+**Design goal for v0.1**
+
+Start a new project with the proven operating model of ai4X, without prior scouting or curation.
+
+The [planned `ai4x spawn --bare` command](https://github.com/normenmueller/ai4X/issues/106) will give you Gertrud and the seven specialists who work on ai4X. Your **Project Memory** in `.ai4x/` describes their roles, how they collaborate and when they ask for review. Your project starts with its own history and decisions. You choose whether to connect GitHub or GitLab.
+
+Each release identifies the CLI, library and Portfolio versions it combines. Imagine two releases with the same CLI. The second improves how the team records an open decision before a session ends. A project created from that release inherits the improvement. Existing projects keep their own rules.
+
 ## How the CLI uses the library
 
-The planned `init` and `inject` workflows belong in the library so other applications can reuse them. For example, an IDE could show the same change plan as the CLI and apply it after the user approves. Both would use the same checks to protect local edits. Each application supplies its own interface.
+The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `doc/`, `src/`, `util/`, `README.md` and `GOVERNANCE.md`. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.
 
-- **`init` starts a new project.** The operation checks that the target is empty, then sets up `.ai4x/` for the selected Portfolio agent and revision. Core supplies shared types such as identifiers. Each adapter renders the entry files its host reads. [New-project example](https://github.com/normenmueller/ai4X/issues/226)
-- **`inject` adds an agent to an existing project.** The adapters render the proposed host entries. The operation compares them with the current files and shows the exact changes. It uses Core’s content digests to detect edits since preview and applies only the approved changes to the reviewed state. A conflicting project rule stays in place until the owner resolves it. [Existing-project example](https://github.com/normenmueller/ai4X/issues/225)
+Creating the project gives the team no permission to begin work. [Adopting or updating an existing project](https://github.com/normenmueller/ai4X/issues/225) is a separate design question beyond v0.1.
