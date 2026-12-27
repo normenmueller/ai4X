@@ -1,6 +1,6 @@
 # ai4X Work Authority
 
-The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. The transition list covers admission and Story delivery. A missing transition grants no authority. GitHub owns live decisions.
+Check the [policy](work-authority.json) for the actor, risk and decision owner. Its transitions cover admission and Story delivery. Apply the scope and evidence rules below. A missing transition grants no authority. GitHub owns live decisions.
 
 ## Independent dimensions
 
@@ -115,10 +115,11 @@ Apply the existing documentation-only classification and release checks.
 
 ### Apply lifecycle decisions
 
+- **Self-application.** At refinement of each Issue or idea, state how ai4X will use and test the result or why that does not apply. Link the relevant Portfolio entry, justify a distinct gap or explain why the result stays local. Before final acceptance, recheck both against actual results. Reuse Issue or PR evidence and flag gaps. Propose a new Issue only for a valuable gap no existing Issue covers.
 - GitHub Issues and the board own work state. Keep each Issue on the board. Read back both after an authorized transition, including pause and resume. Report mismatches and correct only within authority. Never set `Ready`, including repairs or relayed approval. Apply the [start rule](#start-a-story). Capturing an idea or automatic Backlog placement supplies no PO approval.
 - Keep titles outcome-focused. Use native relationships and `level:*` labels for structure. Omit `Epic:` and `Story:` title prefixes. Refine the Epic outcome and milestone contribution with its first Story, moving both to `Refinement`. Refine subsequent Stories as their turn approaches. Move the Epic to `In progress` when its first Story starts.
 - Keep each implementation Story `In progress` with its own linked draft PR through [independent review](../TEAM.md#independent-reviewer). Resolve material findings and repeat affected checks and review. When all required checks pass and evidence covers the acceptance criteria, mark the PR ready, verify handoff and move the Story to `In review` for PO review.
-- Require human product and governance decisions. Only the PO decides `Done`. Automation may apply it only on a PO squash merge with an explicit closing keyword. [Verify integration](#merge-release-and-retire-a-branch). Review the integrated Epic against its criteria and dependencies once every Story is merged and `Done` before requesting Epic completion.
+- Keep product and governance decisions human. Only the PO decides `Done`. Apply [manual completion](../operation/issue-intake.md#manual-completion) or automate only on a [verified PO squash merge](#merge-release-and-retire-a-branch) with a closing keyword. Once all Stories are merged and `Done`, check the integrated Epic against its criteria and dependencies before requesting completion.
 - Verify authority for each publication, merge, closure, deletion, rewrite or force-push. Administration bypass and force-push are reserved for PO emergencies.
 
 ## Identity and permission separation
