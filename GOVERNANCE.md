@@ -5,7 +5,7 @@ ai4X uses lean, risk-based repository governance.
 ## Standard path
 
 1. Capture an idea in a GitHub Issue. A short description is enough.
-2. On admission, summarize the benefit. Define the outcome and acceptance criteria during refinement.
+2. On admission, summarize the benefit. During [refinement](.ai4x/operation/issue-intake.md#refinement), name the outcome in the title and write acceptance criteria that let users verify the benefit.
 3. Follow the [Story authorization rule](#board). Obtain fresh Product Owner approval for a change in scope or product intent.
 4. Deliver one focused change on a short-lived topic branch.
 5. Require proportionate tests, green repository checks, and human review.
