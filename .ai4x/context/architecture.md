@@ -33,6 +33,14 @@ Use the [product identity](need-to-capability.md#product-identity) to distinguis
 - `generated/agent-context/`, `generated/assignment/`, `generated/assurance/`, `generated/declaration/`, and `generated/host/`;
 - `local/declaration-cache/`, `local/locks/`, `local/session-scratch/`, and `local/staging/`.
 
+## Project Memory in a release
+
+Improving how we work on ai4X improves ai4X itself. Apply [self-application](../governance/work-authority.md#apply-lifecycle-decisions) to the [new-project design](https://github.com/normenmueller/ai4X/issues/106). Ship verified, reusable Project Memory as part of the Portfolio. Derive the template from the released revision of ai4X so a second copy of the rules cannot drift.
+
+- **Select.** Include only declared reusable inputs and their required dependencies. Keep role names, routing and on-demand capability discovery. Exclude project history, active work assignments, account identities, access grants, provider bindings, secrets and local state. Bind the new project independently.
+- **Version.** Identify the release and exact CLI, LIB and Portfolio versions in the [release record](https://github.com/normenmueller/ai4X/issues/227). A Project Memory change alone can justify a release. Record the source release in the new project. Never resolve a moving branch at creation time.
+- **Verify.** Recreate ai4X’s own reusable foundation in an empty target. Compare the projected team, rules and structure with the released inputs. Confirm a fresh session can resume without the original workspace or access to the ai4X project.
+
 ## Hybrid Project Memory and Corpus
 
 Apply the [format and validation decision](hybrid-project-memory.md) when changing structured Project Memory or Corpus data. Give each fact one authoritative source so people and tools can check the same decision. Use the linked migration checks to verify that readers preserve meaning and provenance. The [Ready example](../../doc/system-design/project-architecture/README.md#who-moved-the-story-to-ready) shows how a reviewer can distinguish a rule from evidence.
@@ -67,7 +75,7 @@ The former domain markers mixed operations, models and shipped resources. Use th
 
 | Former marker | Responsibility |
 | --- | --- |
-| `project-entry` | Library operations for `init` and `inject` |
+| `project-entry` | Create a fresh project from the release template with `spawn --bare` |
 | `intent` | Intent types and validation for `scout` |
 | `curation` | Domain logic and operations for `curate` |
 | `collaboration`, `work-management`, `governance` | Curation owns the Operating Model. Resources supply its definitions. |
@@ -81,9 +89,9 @@ The former domain markers mixed operations, models and shipped resources. Use th
 
 Keep `Main` as the executable entry and expose `AI4X.CLI.runCLI` from the private client library. Under `AI4X.CLI`, `Command` defines client requests, `Options` parses arguments with optparse-applicative, and `Output` renders responses. The facade handles the process streams and exit status. Introduce a CLI error module when distinct client failures need a shared representation, as in [#235](https://github.com/normenmueller/ai4X/issues/235).
 
-**Separation of concerns.** Keep shared value types in Core, host file formats in adapters, and use-case decisions in operations. The existing `ai4x-core` package owns shared identities and digests. Each host adapter exposes a small library interface for translating ai4X data to host-specific files, such as `AI4X.Adapter.Codex` and `AI4X.Adapter.Copilot`. A library operation coordinates a complete use case. For example, `inject` prepares a change plan and applies the approved plan using the relevant adapter. The same operation should be callable by a Haskell program without a CLI parser or terminal. [Inject Story #225](https://github.com/normenmueller/ai4X/issues/225)
+**Separation of concerns.** Keep shared value types in Core, host file formats in adapters, and use-case decisions in operations. The existing `ai4x-core` package owns shared identities and digests. Each host adapter exposes a small library interface for translating ai4X data to host-specific files, such as `AI4X.Adapter.Codex` and `AI4X.Adapter.Copilot`. A library operation coordinates a complete use case. For [fresh project creation](https://github.com/normenmueller/ai4X/issues/226), the library checks the empty target and materializes the release template. Adapters render the host entries. A Haskell caller can use the same operation without a CLI parser or terminal.
 
-At review, check that another Haskell caller can execute the operation without a terminal, and that changing a host file format is confined to its adapter when the operation contract stays the same. See the [init and inject examples](../../doc/system-design/project-architecture/README.md#how-the-cli-uses-the-library).
+At review, check that another Haskell caller can execute the operation without a terminal, and that changing a host file format is confined to its adapter when the operation contract stays the same. See the [project entry example](../../doc/system-design/project-architecture/README.md#how-the-cli-uses-the-library).
 
 Use the first implemented use case to settle module signatures and Cabal package boundaries. Decide then whether operations or adapters warrant separate packages. Review the Cabal exports and imports to verify that each public interface exposes the capability its caller needs and keeps implementation modules private.
 

@@ -73,10 +73,12 @@ If a prerequisite is missing or unverified, report the gap and withhold activati
 
 ## Command architecture
 
-These are design steps. The [CLI design](architecture.md#haskell-client-and-library-boundaries) calls a fresh start `init` and adoption of an existing project `inject`. Check [version support](architecture.md#recording-architecture-decisions) before giving commands.
+Check [version support](architecture.md#recording-architecture-decisions) before recommending a command. The v0.1 design uses `ai4x spawn --bare` to create a fresh project with the [release template](architecture.md#project-memory-in-a-release), Gertrud and all seven specialist roles. It skips scouting and curation. The supplied team has no mandate to start work. Existing projects are [outside v0.1](https://github.com/normenmueller/ai4X/issues/225).
+
+For a team tailored to a confirmed need, keep the separate design below. Only an accepted configuration can enter host projection.
 
 ```text
-Start a new project or adopt an existing one
+Clarify a project need
   -> ai4x scout
        WHY + WHAT
        ProjectIntent<Validated> + required Cognitive Jobs and tool dependencies
