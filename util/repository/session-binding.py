@@ -275,10 +275,57 @@ def resolve_work(binding, actor, numbers):
     return [work_fact(binding, number, repo.get(key)) for key, number in zip(aliases, numbers)]
 
 
+INLINE_CODE = r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)"
+
+
+def checkpoint_text(text):
+    """Keep the line-oriented handoff syntax outside fenced examples and comments."""
+    lines = []
+    fence = None
+    comment = False
+    for line in text.splitlines():
+        if fence:
+            if not line.strip() or line.startswith(indent):
+                if fence.fullmatch(line[len(indent):]):
+                    fence = None
+                continue
+            fence = None  # Leaving a list item ends its contained fence.
+        if not comment:
+            # Quoted examples cannot open a fence or comment in the surrounding text.
+            if re.match(r"^ {0,3}>", line):
+                continue
+            opening = re.match(r"^( {0,3}(?:[-+*]|\d{1,9}[.)]) +)? {0,3}(`{3,}(?=[^`]*$)|~{3,})", line)
+            if opening:
+                indent = " " * len(opening[1] or "")
+                mark = opening[2]
+                fence = re.compile(r" {0,3}" + mark[0] + "{%d,}[ \t]*" % len(mark))
+                continue
+
+        # A comment can span lines. A fence inside it cannot start an example.
+        # Preserve inline code for the reference filter below.
+        visible = []
+        while line:
+            if comment:
+                _, end, line = line.partition("-->")
+                comment = not end
+                if line and not line[0].isspace() and (not visible or not visible[-1].endswith(" ")):
+                    visible.append(" ")  # Do not join tokens across a hidden span.
+            else:
+                token = re.search(INLINE_CODE + r"|<!--", line)
+                if not token:
+                    visible.append(line)
+                    break
+                comment = token[0] == "<!--"
+                visible.append(line[:token.start() if comment else token.end()])
+                line = line[token.end():]
+        lines.append("".join(visible))
+    return "\n".join(lines)
+
+
 def handoff(binding, actor, sources):
     """Select the declared handoff. Unmarked direct Issues retain their ordinary context."""
     for text in sources:
-        parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", text, flags=re.M)
+        parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", checkpoint_text(text), flags=re.M)
         if len(parts) > 1:
             break
     else:
@@ -299,7 +346,8 @@ def handoff(binding, actor, sources):
     pattern = rf"{local}|(?<![\w/])#([1-9][0-9]*)\b"
 
     def references(line):
-        line = re.sub(r"`[^`]*`|\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line, flags=re.I)
+        line = re.sub(INLINE_CODE, " ", line)
+        line = re.sub(r"\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line, flags=re.I)
         return [a or b for a, b in re.findall(pattern, line, re.I)]
 
     targets = [references(line) for line in focus]
