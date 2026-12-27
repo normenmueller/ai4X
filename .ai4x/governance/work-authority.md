@@ -1,6 +1,6 @@
 # ai4X Work Authority
 
-The [policy](work-authority.json) identifies the decision owner. For conditions, exceptions or action, check the actor, risk and transition there and apply the relevant scope and evidence rules below. The transition list covers admission and Story delivery. A missing transition grants no authority. GitHub owns live decisions.
+Check the [policy](work-authority.json) for the actor, risk and decision owner. Its transitions cover admission and Story delivery. Apply the scope and evidence rules below. A missing transition grants no authority. GitHub owns live decisions.
 
 ## Independent dimensions
 
@@ -25,7 +25,9 @@ When uncertain between paths, use the higher-risk path or ask one focused questi
 
 ## Atomic work-unit authority
 
-A direct PO request to change routine repository content authorizes Gertrud to prepare its topic worktree, edit, verify, commit, push the topic, open or reuse its focused PR against `trunk`, follow CI and hand the checked revision to the PO. An explicitly narrower request ends at its stated effect. Report the result and the outstanding delivery step. A request to inspect, review or discuss grants read-only access unless the PO also requests a change.
+Before any change, even on direct request, check for an open Issue covering it. [Follow that Issue](../operation/issue-intake.md#tracked-changes), including newly captured work.
+
+Without a tracking Issue, a direct PO request authorizes Gertrud to [deliver routine changes](#deliver-a-repository-change) through PR handoff. Respect narrower limits. Report the result and next step. Inspection, review and discussion alone are read-only.
 
 ### Capture and admit an Issue
 
@@ -33,7 +35,10 @@ Apply [Issue intake](../operation/issue-intake.md) for capture, deferral, reject
 
 ### Assign responsibility
 
-For every Issue entering `Refinement`, add the Product Owner. At the actual `Ready` → `In progress` start, add Gertrud alongside the PO. Use the [policy actors](work-authority.json). Add only missing assignees and preserve everyone already assigned. Read back the assignments. Report any mismatch separately. An assignment never grants approval or changes status.
+Use [policy actors](work-authority.json). Add only missing assignees. Preserve assignees and review requests. Read back assignments and report mismatches separately. Assignment never grants approval or changes status.
+
+- **Issue.** Add the PO on entry to `Refinement` and Gertrud at the actual `Ready` → `In progress` start.
+- **PR.** Assign Gertrud on creation or reuse, including drafts. `CODEOWNERS` requests PO review when ready.
 
 ### Start a Story
 
@@ -54,7 +59,7 @@ For v0.1, integrate each accepted Story directly into `trunk` across milestones.
 After a reported merge, verify only the affected work. Preserve sources on missing, conflicting or changed evidence. Name the gap and decision owner, hold the dependent effect and repeat only affected checks.
 
 1. Verify the PO as merger, base, reviewed PR head, squash revision on published `trunk` and actual integrated tree. Confirm required results. Reuse a result only for the same procedure and tested inputs. Follow [CI integration](#verify-haskell-changes). Skip duplicate local checks. Fast-forward only a clean checkout.
-2. Check the linked implementation Story and live board. For an explicit closing line (use `Closes #NUMBER` in the PR body), run `python3 -B util/repository/github/project.py complete NUMBER PR REVIEWED_HEAD` on trusted `trunk`. After the separately approved Inbox rollout, include `--apply` to reconcile a verified `COMPLETED` closure from `In review` to `Done` during this check. Read back the result. On failure check both live records before any retry. Without a closing keyword expect open and `In review` pending a separate PO decision. Report discrepancies. An unrelated PR, a link, a status or closure alone grants no authority.
+2. Check each closing line against the Issue and board. For a Story run `python3 -B util/repository/github/project.py complete NUMBER PR REVIEWED_HEAD` on trusted `trunk`. After the approved Inbox rollout add `--apply` and verify `COMPLETED` and `In review` → `Done`. For other completed Issues use [manual completion](../operation/issue-intake.md#manual-completion). Expect a submitted Story without a closing line to remain open in `In review`. Leave incidental references untouched. A link, status or closure grants no authority. Report gaps and reread both records before retrying.
 3. Apply [checkpoint maintenance](../operation/session-continuity.md#prepare-in-the-current-session) only if the active return changes. Test clean recovery on request, on relevant entry changes or when acceptance requires it.
 4. The PO authorizes retirement of matching local and remote topic branches after verified integration. In the registered topic worktree, use `python3 -B util/repository/verify-delivery.py retirement <branch> <PR> <reviewed-head-sha>` after fetching published `trunk`. It checks routine squash preservation, tips, open PRs and local work without deleting anything. If the integrated tree differs, verify preservation of the actual changes separately. Recheck active worktrees. Before removing a particular worktree, confirm its removal authority, registration, path, branch and absence of work to preserve, including staged, tracked, untracked and ignored files. Keep uncertain or moved targets intact.
 5. Retire only unused branches. Bind local and remote deletion to the verified tips and confirm remaining refs. After worktree removal, use `rmdir` for empty grouping directories. Stop at a nonempty directory or the worktrees’ parent.
@@ -73,10 +78,12 @@ Ordinary in-scope local edits do not require per-file approval or predeclared di
 
 ### Deliver a repository change
 
+For tracked changes, [verify PR links](../operation/issue-intake.md#tracked-changes) before handoff.
+
 1. **Prepare the worktree.** Keep the primary checkout on `trunk`. Inspect `git worktree list --porcelain`. For new work, use `git worktree add -b <branch> <sibling-path> <published-trunk-oid>`. The sibling path mirrors the branch name under the directory containing the primary checkout, for example `doc/update-guide/`. For existing work, inspect and reuse its matching worktree. Preserve unexpected changes and occupied paths.
 2. **Verify before editing.** In the topic worktree run `python3 util/repository/verify-delivery.py worktree <branch> --new`. This compares a new branch with live published `trunk`. Omit `--new` when resuming an existing branch, including one newly checked out on this machine. Resolve a failed check before editing. For a fresh-session greeting, follow [Cold Start](../operation/session-continuity.md) from published `trunk` unless a branch-specific return route was explicitly prepared.
 3. **Prepare the revision.** Make the authorized change. For a Project Memory change, record in the PR which Corpus contracts were compared and what changed or why the decision belongs to this project. Run the [proportionate repository checks](../../CONTRIBUTING.md#delivery) and obtain any required independent review. For an implementation Story, publish the first reviewable commit as a linked draft PR using step 4, then continue verification and independent review on that PR. Commit with the authorized identity. Honor an expressly narrower stopping point.
-4. **Publish and follow CI.** Push the topic branch. Look up the open PR for its repository, branch and base before creating one, including after an interrupted request. Open or reuse the focused PR against `trunk`. For an implementation Story, use the same draft PR through the lifecycle gate below. Follow pending checks. Diagnose failures and correct them within scope. A revision change requires renewed affected checks and review.
+4. **Publish and follow CI.** Push the topic branch. Before creating a PR, even on retry, check for an open match by repository, branch and base. Open or reuse the focused PR against `trunk` and [assign responsibility](#assign-responsibility). Keep the same Story draft PR through the gate below. Follow checks, diagnose failures and fix within scope. Repeat affected checks and review on revision.
 5. **Hand off the PR.** Run `python3 util/repository/verify-delivery.py handoff <branch>` in the topic worktree. Confirm any additional Issue-specific gates. Give the PO the verified PR URL and commit. If a gate needs unavailable evidence or a new decision, report which action remains. The PO performs the squash merge.
 
 ### Hand off a CLI preview for PO testing
@@ -112,10 +119,11 @@ Apply the existing documentation-only classification and release checks.
 
 ### Apply lifecycle decisions
 
+- **Self-application.** At refinement of each Issue or idea, state how ai4X will use and test the result or why that does not apply. Link the relevant Portfolio entry, justify a distinct gap or explain why the result stays local. Before final acceptance, recheck both against actual results. Reuse Issue or PR evidence and flag gaps. Propose a new Issue only for a valuable gap no existing Issue covers.
 - GitHub Issues and the board own work state. Keep each Issue on the board. Read back both after an authorized transition, including pause and resume. Report mismatches and correct only within authority. Never set `Ready`, including repairs or relayed approval. Apply the [start rule](#start-a-story). Capturing an idea or automatic Backlog placement supplies no PO approval.
 - Keep titles outcome-focused. Use native relationships and `level:*` labels for structure. Omit `Epic:` and `Story:` title prefixes. Refine the Epic outcome and milestone contribution with its first Story, moving both to `Refinement`. Refine subsequent Stories as their turn approaches. Move the Epic to `In progress` when its first Story starts.
 - Keep each implementation Story `In progress` with its own linked draft PR through [independent review](../TEAM.md#independent-reviewer). Resolve material findings and repeat affected checks and review. When all required checks pass and evidence covers the acceptance criteria, mark the PR ready, verify handoff and move the Story to `In review` for PO review.
-- Require human product and governance decisions. Only the PO decides `Done`. Automation may apply it only on a PO squash merge with an explicit closing keyword. [Verify integration](#merge-release-and-retire-a-branch). Review the integrated Epic against its criteria and dependencies once every Story is merged and `Done` before requesting Epic completion.
+- Keep product and governance decisions human. Only the PO decides `Done`. Apply [manual completion](../operation/issue-intake.md#manual-completion) or automate only on a [verified PO squash merge](#merge-release-and-retire-a-branch) with a closing keyword. Once all Stories are merged and `Done`, check the integrated Epic against its criteria and dependencies before requesting completion.
 - Verify authority for each publication, merge, closure, deletion, rewrite or force-push. Administration bypass and force-push are reserved for PO emergencies.
 
 ## Identity and permission separation

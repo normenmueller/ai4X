@@ -10,6 +10,20 @@ On an explicit request to record a new ai4X idea, check for an existing Issue. U
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
 
+## Tracked changes
+
+Use the same Issue. If it is in Inbox, wait for [PO admission](#triage). Refine admitted work before implementation and follow the [Story start rule](../governance/work-authority.md#start-a-story). A direct request or Backlog admission cannot replace Ready. If work began before admission, reconcile the actual result with the PO. Never backfill approval steps.
+
+When opening or updating a PR, put `Closes #NUMBER` on its own line in the PR body for each Issue the merge is authorized to resolve in full. Use plain references for context or partial work. Verify GitHub’s closing targets match exactly and each target’s `Linked pull requests` includes the PR. Resolve discrepancies before handoff.
+
+## Manual completion
+
+An explicit PO instruction to close a named Issue as completed authorizes Gertrud to apply both `Completed` and `Done` to that Issue, within any narrower limits. Closure alone grants no authority. For rejected ideas use [triage](#triage).
+
+1. Verify delivery, applicable acceptance gates and exactly one active item for that Issue in the bound project. Stop on missing, conflicting or stale evidence.
+2. Close as `Completed` if open. Reread both records. Only for the same unchanged item and verified `CLOSED` / `COMPLETED` Issue, set its status to `Done` if needed.
+3. Verify both results. Skip satisfied effects. On reopening, an unexpected change or uncertain outcome, stop and report the live state and any partial result. Recheck before retrying.
+
 ## Triage
 
 Run `python3 -B util/repository/github/project.py audit` before triage and after routing changes. Check all open repository Issues independently of saved views. Report missing items, unset statuses and unexpected routes by number. Do not infer intent or move an Issue from a blank value. Only the separately authorized [rollout](https://github.com/normenmueller/ai4X/issues/266) may migrate the four bound histories in the [policy](../governance/work-authority.json).
@@ -18,4 +32,4 @@ Run `python3 -B util/repository/github/project.py audit` before triage and after
 - **Reject.** On PO rejection close as `not planned`, retain Inbox and verify closure outside Done. Reopening a rejected idea restores Inbox visibility without reviving work or admission. Do not reroute completed work on reopening.
 - **Admit.** Verify the PO personally moved the same item from Inbox to Backlog. An automatic move, authorship or delegated action is insufficient. On admission, ensure its body starts with exactly one `## PO TL;DR`. State the need, beneficiary and expected change in one to three plain sentences. Preserve the rest below it. Use Gertrud’s identity, reread before editing, verify afterwards and maintain through refinement. Skip unchanged summaries. Resolve conflicting text with the PO.
 
-Before refining an Issue admitted from Inbox, run `python -B .ai4x/utl/check_ready.py --admission NUMBER` in the [check environment](../../CONTRIBUTING.md#before-changing-code) on current trusted `trunk`. Require exit 0, no known delegation and a meaningful summary. Missing or conflicting evidence stops advancement. Items added before the policy cutoff that never passed through Inbox retain their prior admission path. No mass rewrite. On entering Refinement, [assign responsibility](../governance/work-authority.md#assign-responsibility).
+Before refining an Issue admitted from Inbox, run `python -B .ai4x/utl/check_ready.py --admission NUMBER` in the [check environment](../../CONTRIBUTING.md#before-changing-code) on current trusted `trunk`. Require exit 0, no known delegation and a meaningful summary. Missing or conflicting evidence stops advancement. Items added before the policy cutoff that never passed through Inbox retain their prior admission path. No mass rewrite. On entering Refinement, [assign responsibility](../governance/work-authority.md#assign-responsibility) and [check self-application and Portfolio reuse](../governance/work-authority.md#apply-lifecycle-decisions).

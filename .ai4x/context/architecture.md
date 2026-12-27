@@ -50,7 +50,7 @@ Keep reusable knowledge in a discoverable, versioned source for each claim. Link
 
 Derive guides from verified sources within disclosure limits. Omit internal deliberations. On conflict, preserve the sources, identify the gap and its owner, and withhold only the affected claim or action. Repeat affected checks when the evidence changes.
 
-For portfolio discovery, follow the project bindings and inventory to [Mechthild’s mandate](../../src/res/corpus/cognition/agent/curation/mechthild/ROLE.md) and [pinned composition](../../src/res/corpus/cognition/agent/curation/mechthild/cap/cap.compose.json). A pin establishes provenance. Require separate admission evidence for a release. The [deferred manifest question](https://github.com/normenmueller/ai4X/issues/248#issuecomment-8101750317) belongs to the PO if a client needs an exact offered set of revisions beyond inventory discovery.
+For portfolio discovery, follow the project bindings and inventory to [Mechthild’s mandate](../../src/res/corpus/cognition/agent/curation/mechthild/ROLE.md) and [pinned composition](../../src/res/corpus/cognition/agent/curation/mechthild/cap/cap.compose.json). A pin proves provenance. Check admission to the exact release and host access separately. If admission evidence is missing, report availability as unknown. Claim a gap only after checking coverage. The [deferred manifest question](https://github.com/normenmueller/ai4X/issues/248#issuecomment-8101750317) belongs to the PO if a client needs an exact offered set of revisions beyond inventory discovery.
 
 ## Haskell client and library boundaries
 
