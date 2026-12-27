@@ -283,6 +283,7 @@ def checkpoint_text(text):
     lines = []
     fence = None
     comment = False
+    paragraph = False
     item_indent = 0
     for line in text.splitlines():
         if fence:
@@ -293,10 +294,16 @@ def checkpoint_text(text):
             # Only top-level lines can carry a checkpoint. A list item can
             # contain further paragraphs, nested lists and their own fences.
             block = line.expandtabs(4)
+            # Indented code cannot interrupt a paragraph.
+            indented_code = not paragraph and block.startswith("    ")
+            paragraph = False
             if item_indent and (not block.strip() or block.startswith(" " * item_indent)):
                 continue
             item_indent = 0
-            if re.match(r"^ {0,3}>", block):
+            if indented_code or re.match(r"^ {0,3}>", block):
+                continue
+            # A thematic break takes precedence over a list marker.
+            if re.fullmatch(r" {0,3}([*_-])(?: *\1){2,} *", block):
                 continue
             item = re.match(r"^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)", block)
             if item:
@@ -309,6 +316,8 @@ def checkpoint_text(text):
                 mark = opening[1]
                 fence = re.compile(r" {0,3}" + mark[0] + "{%d,}[ \t]*" % len(mark))
                 continue
+            paragraph = bool(block.strip()) and not item and not re.match(
+                r"^ {0,3}(?:#{1,6}(?: |$)|<!--)", block)
 
         # A comment can span lines. A fence inside it cannot start an example.
         # Preserve inline code for the reference filter below.

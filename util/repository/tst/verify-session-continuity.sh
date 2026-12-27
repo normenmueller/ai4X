@@ -574,6 +574,8 @@ for example in (
     "```md\n" + sample + "```\n",
     "  ~~~~text\n~~~\n" + sample + "  ~~~~~\n",
     "<!--\n" + sample + "-->\n",
+    "- - -\n  ~~~\n" + sample + "~~~\n",
+    "* * *\n  <!--\n" + sample + "-->\n",
     "````\n```\n<!--\n" + sample + "````\n",
     "<!--\n```\n" + sample + "-->\n",
 ):
@@ -591,6 +593,8 @@ for prefix in (
     "10. ~~~text\n    <!--\n    ~~~\n\n",
     "> ```md\n> <!--\n> ```\n\n",
     "Use ``<!--`` to start a comment.\n\n",
+    "    <!--\n\n",
+    "Intro\n\n\t<!--\n\n",
 ):
     assert focus(prefix + real, (old_comment,)) == ["The PO selects the next focus."]
     assert focus("", (old_comment, prefix + real)) == ["The PO selects the next focus."]
@@ -599,6 +603,9 @@ for prefix in (
 assert focus(header + "**Next step.** Check ``#999``.") == ["Check ``#999``."]
 hidden = "```\n**Next step.** Ignore #999.\n## End\n```\n<!--\n**Next step.** Ignore #999.\n-->\n"
 assert focus(header + hidden + independent) == ["The PO selects the next focus."]
+# Four spaces can continue a paragraph instead of opening a code block.
+continued = "Intro\n    <!--\n**Next step.** Ignore #999.\n-->\n"
+assert focus(header + continued + independent) == ["The PO selects the next focus."]
 assert focus(header + "**Next step.** Check <!-- #999 -->today.") == ["Check today."]
 assert "gap" in check(root, lookup, body=real + hidden + real)["issue"]
 
