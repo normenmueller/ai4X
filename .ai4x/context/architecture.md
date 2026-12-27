@@ -91,7 +91,7 @@ Use the first implemented use case to settle module signatures and Cabal package
 
 For [a change of host](need-to-capability.md#changing-hosts), verify that the accepted operating model survives the move and activation stays under human control.
 
-Apply the same canonical behavior and acceptance cases to every supported AI host. Codex CLI enters through `AGENTS.md` and GitHub Copilot CLI through `.github/copilot-instructions.md`. Each adapter may use its host's native mechanisms. For each shared behavior under review, verify the expected outcome independently on every supported host and identify the host and version in its evidence. If evidence is missing on any host, keep shared acceptance open. Apply the same criteria when adding a host such as Kiro. [Host decision in #106](https://github.com/normenmueller/ai4X/issues/106)
+Apply the same canonical behavior and acceptance cases to every supported AI host. Codex CLI enters through `AGENTS.md` and GitHub Copilot CLI through `.github/copilot-instructions.md`. Each adapter may use its host's native mechanisms. Use the [Cold Start verification rule](../governance/cold-start-verification.md) to select the scope for entry changes. For shared host acceptance, verify the expected outcome independently on every supported host and record each host and version. If evidence is missing on any host, keep shared acceptance open. Apply the same criteria when adding a host such as Kiro. [Host decision in #106](https://github.com/normenmueller/ai4X/issues/106)
 
 ## Repository tooling and product semantics
 

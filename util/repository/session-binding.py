@@ -275,10 +275,75 @@ def resolve_work(binding, actor, numbers):
     return [work_fact(binding, number, repo.get(key)) for key, number in zip(aliases, numbers)]
 
 
+INLINE_CODE = r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)"
+
+
+def checkpoint_text(text):
+    """Keep the line-oriented handoff syntax outside fenced examples and comments."""
+    lines = []
+    fence = None
+    comment = False
+    paragraph = False
+    item_indent = 0
+    for line in text.splitlines():
+        if fence:
+            if fence.fullmatch(line):
+                fence = None
+            continue
+        if not comment:
+            # Only top-level lines can carry a checkpoint. A list item can
+            # contain further paragraphs, nested lists and their own fences.
+            block = line.expandtabs(4)
+            # Indented code cannot interrupt a paragraph.
+            indented_code = not paragraph and block.startswith("    ")
+            paragraph = False
+            if item_indent and (not block.strip() or block.startswith(" " * item_indent)):
+                continue
+            item_indent = 0
+            if indented_code or re.match(r"^ {0,3}>", block):
+                continue
+            # A thematic break takes precedence over a list marker.
+            if re.fullmatch(r" {0,3}([*_-])(?: *\1){2,} *", block):
+                continue
+            item = re.match(r"^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)", block)
+            if item:
+                padding = len(item[2])
+                item_indent = len(item[1]) + (padding if 1 <= padding <= 4 else 1)
+                if not line.startswith("- **"):
+                    continue
+            opening = re.match(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})", block)
+            if opening:
+                mark = opening[1]
+                fence = re.compile(r" {0,3}" + mark[0] + "{%d,}[ \t]*" % len(mark))
+                continue
+            paragraph = bool(block.strip()) and not item and not re.match(
+                r"^ {0,3}(?:#{1,6}(?: |$)|<!--)", block)
+
+        # A comment can span lines. A fence inside it cannot start an example.
+        # Preserve inline code for the reference filter below.
+        visible = []
+        while line:
+            if comment:
+                _, end, line = line.partition("-->")
+                comment = not end
+                if line and not line[0].isspace() and (not visible or not visible[-1].endswith(" ")):
+                    visible.append(" ")  # Do not join tokens across a hidden span.
+            else:
+                token = re.search(INLINE_CODE + r"|<!--", line)
+                if not token:
+                    visible.append(line)
+                    break
+                comment = token[0] == "<!--"
+                visible.append(line[:token.start() if comment else token.end()])
+                line = line[token.end():]
+        lines.append("".join(visible))
+    return "\n".join(lines)
+
+
 def handoff(binding, actor, sources):
     """Select the declared handoff. Unmarked direct Issues retain their ordinary context."""
     for text in sources:
-        parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", text, flags=re.M)
+        parts = re.split(r"^## Cold Start checkpoint(?: · [^\n]+)?\s*$", checkpoint_text(text), flags=re.M)
         if len(parts) > 1:
             break
     else:
@@ -299,7 +364,8 @@ def handoff(binding, actor, sources):
     pattern = rf"{local}|(?<![\w/])#([1-9][0-9]*)\b"
 
     def references(line):
-        line = re.sub(r"`[^`]*`|\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line, flags=re.I)
+        line = re.sub(INLINE_CODE, " ", line)
+        line = re.sub(r"\[[^\]]*\]\((https?://[^)]+)\)", r"\1", line, flags=re.I)
         return [a or b for a, b in re.findall(pattern, line, re.I)]
 
     targets = [references(line) for line in focus]

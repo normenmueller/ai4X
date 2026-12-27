@@ -562,6 +562,53 @@ assert "gap" in check(root, lookup, body=header + "**Current focus.** #214748364
 assert "work" not in check(root, lookup, body=header + "**Current focus.** `#999` [#999](https://example.org/999)")["issue"]
 now = check(root, lookup, number=106, body=corrected, comments=(old_comment,))["issue"]
 assert "selects the next focus" in json.dumps(now) and "#233" not in json.dumps(now)
+# Examples must not select work or cause a lookup, even inside a real checkpoint.
+sample = "## Cold Start checkpoint\n**Next step.** Old task #999.\n"
+real = header + independent + "\n"
+def focus(body, comments=()):
+    issue = check(root, lookup, body=body, comments=comments)["issue"]
+    assert "gap" not in issue and "work" not in issue, issue
+    return issue["focus_notes"]
+
+for example in (
+    "```md\n" + sample + "```\n",
+    "  ~~~~text\n~~~\n" + sample + "  ~~~~~\n",
+    "<!--\n" + sample + "-->\n",
+    "- - -\n  ~~~\n" + sample + "~~~\n",
+    "* * *\n  <!--\n" + sample + "-->\n",
+    "````\n```\n<!--\n" + sample + "````\n",
+    "<!--\n```\n" + sample + "-->\n",
+):
+    assert "gap" in check(root, lookup, body=example)["issue"]
+    assert focus(example, (real,)) == ["The PO selects the next focus."]
+    assert focus("## Outcome", (real, example)) == ["The PO selects the next focus."]
+    assert focus(example + real, (old_comment,)) == ["The PO selects the next focus."]
+    assert focus(real + example) == ["The PO selects the next focus."]
+# The end of a contained example must not swallow a later body checkpoint.
+for prefix in (
+    "- ```md\n  sample\n  ```\n\n",
+    "- Example\n\n  ```md\n  sample\n    ```\n\n",
+    "10. Example\n\n    ~~~md\n    <!--\n    ~~~\n\n",
+    "- Outer\n  - Inner\n\n    ```md\n    <!--\n    ```\n\n",
+    "10. ~~~text\n    <!--\n    ~~~\n\n",
+    "> ```md\n> <!--\n> ```\n\n",
+    "Use ``<!--`` to start a comment.\n\n",
+    "    <!--\n\n",
+    "Intro\n\n\t<!--\n\n",
+):
+    assert focus(prefix + real, (old_comment,)) == ["The PO selects the next focus."]
+    assert focus("", (old_comment, prefix + real)) == ["The PO selects the next focus."]
+    conflict = check(root, lookup, body=old_comment + "\n\n" + prefix + real)["issue"]
+    assert "competing checkpoints" in conflict["gap"]
+assert focus(header + "**Next step.** Check ``#999``.") == ["Check ``#999``."]
+hidden = "```\n**Next step.** Ignore #999.\n## End\n```\n<!--\n**Next step.** Ignore #999.\n-->\n"
+assert focus(header + hidden + independent) == ["The PO selects the next focus."]
+# Four spaces can continue a paragraph instead of opening a code block.
+continued = "Intro\n    <!--\n**Next step.** Ignore #999.\n-->\n"
+assert focus(header + continued + independent) == ["The PO selects the next focus."]
+assert focus(header + "**Next step.** Check <!-- #999 -->today.") == ["Check today."]
+assert "gap" in check(root, lookup, body=real + hidden + real)["issue"]
+
 opened = dict(story, state="OPEN", stateReason=None, lastClosure={"nodes": []},
               projectItems=dict(story["projectItems"], nodes=[dict(done, status={"name": "In review"})]))
 live = dict(pr, prState="OPEN", merged=False, mergeCommit=None)
@@ -648,7 +695,8 @@ def commit(route, *extra, directory=other, topic=branch):
 commit("#188")
 check(other, [], "dormant")
 subprocess.run(["git", "switch", "-qc", branch], cwd=other, check=True)
-check(other, ["api graphql"], number=188, mode="lost")
+plain = check(other, ["api graphql"], number=188, mode="lost", body=example)["issue"]
+assert "gap" not in plain and "focus_notes" not in plain
 for directory, expected_calls in [(other, ["api graphql"]), (root, lookup)]:
     direct = check(directory, expected_calls, number=188, body=idea, status="Inbox")["issue"]
     assert "Inbox" in direct["next"] and "previous approval" not in json.dumps(direct)

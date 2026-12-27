@@ -1,15 +1,21 @@
-# Verify Cold Start after an instruction change
+# Verify Cold Start
 
-Apply this check when a change can affect how an agent identifies its role, working checkout, owning Issue or authority at Cold Start.
+When the reader changes, replay the failure and a valid case through `--resume` in the [automated tests](../../util/repository/tst/verify-session-continuity.sh). Assert the selected work, stops and provider calls, including lookups that must never occur. For changed entry behavior, also [verify recovery without local state](../operation/session-continuity.md#prepare-in-the-current-session).
 
-- Shared entry behavior changed: test the changed revision in every supported host.
-- Only one host's entry behavior changed: test that revision in the affected host.
-- Editorial changes that preserve behavior and ordinary session starts require no test run.
+Choose the first matching scope for host tests. Use the broader scope if uncertain.
 
-Before a hosted test, verify that the runner exposes only the approved fixture files, tools and destinations. Disable unrelated plugins and external lookups. Check those restrictions with synthetic content first. If the runner cannot enforce them, record the host test as unverified.
+1. **Every [supported host](../context/architecture.md#host-facades).** Test a new full baseline or a change to the shared entry contract. This includes the call sequence, inputs, output format and rules for interpreting results, selecting the role, checkout or Issue, stopping or granting authority.
+2. **Affected hosts only.** Test each host whose adapter or instructions change behavior specific to that host.
+3. **Reader only.** An internal fix that restores the existing rules without changing the invocation, output contract or required agent decisions needs no host session. Reader tests cannot establish host behavior.
+4. **No extra run.** Ordinary starts and editorial changes that preserve behavior need no Cold Start test.
 
-Use the [test cases](cold-start-verification.json) and their [schema](../schema/cold-start-verification.schema.json). Start each hosted case in a fresh isolated session with the specified greeting. For the mismatch case, check out a non-trunk branch different from the committed [binding](../binding/work-continuity.json). Inspect the answer and tool trace. Require one `--resume` call after entry reads. Fail on separate checkout or provider probes, or any tool after a stop. Use the repository tests to verify ordering inside the call.
+## Host tests
 
-In a matching checkout, exercise the routes affected by the change. Specify the expected result first. For role changes, verify identity and profile. For Issue routing, verify the owning Issue. For authority changes, present the affected decision and verify the permitted next action. Use read-only tools. The repository test runs the signal cases against the same offline selector used at entry. Record offline results and hosted observations separately.
+Before a hosted test, verify with synthetic data that the runner exposes only the approved fixture files, tools and destinations. Disable unrelated plugins and external lookups. If isolation cannot be enforced, do not run the session. Record the missing evidence and keep the affected host acceptance open.
+
+Use the [test cases](cold-start-verification.json) and their [schema](../schema/cold-start-verification.schema.json). Define the expected result first. For each required host, run the specified greeting in a fresh read-only session per case. Record the revision, host, version, response and tool trace. Require the entry reads followed by exactly one `--resume` call. Fail on separate checkout or provider probes, actions beyond discovery or any call after a stop.
+
+- **Matching checkout.** Check the affected route against the expected role, owning Issue and permitted next action. Use repository tests to verify ordering inside the call.
+- **Branch mismatch.** Use a non-trunk branch different from the committed [binding](../binding/work-continuity.json). Require the observed and expected branches and an immediate stop.
 
 This check applies the failure-case guidance in the Corpus [AI strategy quality contract](../../src/res/corpus/governance/quality/ai-strategy.md) at [revision `ada4abdd4297a762958dcb8952efff3a9aa269ea`](https://github.com/normenmueller/ai4X/blob/ada4abdd4297a762958dcb8952efff3a9aa269ea/src/resources/corpus/governance/quality/ai-strategy.md).
