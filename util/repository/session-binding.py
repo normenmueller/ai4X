@@ -283,21 +283,30 @@ def checkpoint_text(text):
     lines = []
     fence = None
     comment = False
+    item_indent = 0
     for line in text.splitlines():
         if fence:
-            if not line.strip() or line.startswith(indent):
-                if fence.fullmatch(line[len(indent):]):
-                    fence = None
-                continue
-            fence = None  # Leaving a list item ends its contained fence.
+            if fence.fullmatch(line):
+                fence = None
+            continue
         if not comment:
-            # Quoted examples cannot open a fence or comment in the surrounding text.
-            if re.match(r"^ {0,3}>", line):
+            # Only top-level lines can carry a checkpoint. A list item can
+            # contain further paragraphs, nested lists and their own fences.
+            block = line.expandtabs(4)
+            if item_indent and (not block.strip() or block.startswith(" " * item_indent)):
                 continue
-            opening = re.match(r"^( {0,3}(?:[-+*]|\d{1,9}[.)]) +)? {0,3}(`{3,}(?=[^`]*$)|~{3,})", line)
+            item_indent = 0
+            if re.match(r"^ {0,3}>", block):
+                continue
+            item = re.match(r"^( {0,3}(?:[-+*]|\d{1,9}[.)]))( +|$)", block)
+            if item:
+                padding = len(item[2])
+                item_indent = len(item[1]) + (padding if 1 <= padding <= 4 else 1)
+                if not line.startswith("- **"):
+                    continue
+            opening = re.match(r"^ {0,3}(`{3,}(?=[^`]*$)|~{3,})", block)
             if opening:
-                indent = " " * len(opening[1] or "")
-                mark = opening[2]
+                mark = opening[1]
                 fence = re.compile(r" {0,3}" + mark[0] + "{%d,}[ \t]*" % len(mark))
                 continue
 

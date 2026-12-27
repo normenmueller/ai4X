@@ -585,12 +585,17 @@ for example in (
 # The end of a contained example must not swallow a later body checkpoint.
 for prefix in (
     "- ```md\n  sample\n  ```\n\n",
+    "- Example\n\n  ```md\n  sample\n    ```\n\n",
+    "10. Example\n\n    ~~~md\n    <!--\n    ~~~\n\n",
+    "- Outer\n  - Inner\n\n    ```md\n    <!--\n    ```\n\n",
     "10. ~~~text\n    <!--\n    ~~~\n\n",
     "> ```md\n> <!--\n> ```\n\n",
     "Use ``<!--`` to start a comment.\n\n",
 ):
     assert focus(prefix + real, (old_comment,)) == ["The PO selects the next focus."]
     assert focus("", (old_comment, prefix + real)) == ["The PO selects the next focus."]
+    conflict = check(root, lookup, body=old_comment + "\n\n" + prefix + real)["issue"]
+    assert "competing checkpoints" in conflict["gap"]
 assert focus(header + "**Next step.** Check ``#999``.") == ["Check ``#999``."]
 hidden = "```\n**Next step.** Ignore #999.\n## End\n```\n<!--\n**Next step.** Ignore #999.\n-->\n"
 assert focus(header + hidden + independent) == ["The PO selects the next focus."]
