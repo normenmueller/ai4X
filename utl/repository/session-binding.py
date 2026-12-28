@@ -1,4 +1,4 @@
-"""Verify local routes and resolve a read-only Cold Start. Only --resume can contact GitHub."""
+"""Verify local routes and resolve a read-only Cold Start. Only --cold-start can contact GitHub."""
 
 import json
 import os
@@ -421,7 +421,7 @@ def checkpoint(binding, route, actor):
     return dict(result, body=issue["body"], latest_comments=bodies)
 
 
-def resume(root):
+def cold_start(root):
     # Read the assigned role before inspecting the checkout. Never execute a referred script.
     memory = root / ".ai4x"
     team = decode((memory / "team.json").read_bytes())
@@ -469,9 +469,9 @@ def resume(root):
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] == ["--resume"]:
+        if sys.argv[1:] == ["--cold-start"]:
             os.environ["GIT_OPTIONAL_LOCKS"] = "0"
-            print(json.dumps(resume(Path.cwd()), ensure_ascii=False))
+            print(json.dumps(cold_start(Path.cwd()), ensure_ascii=False))
         elif sys.argv[1:] == ["--select"]:
             print(select(decode(sys.stdin.buffer.read())))
         else:

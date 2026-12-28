@@ -279,7 +279,7 @@ if test "$validated_issue_field" != signal:cold-start && test -e "$active_file";
   active_route=$active_worktree
 fi
 
-# Machine interface for --resume. Never parse the human-readable reports.
+# Machine interface for --cold-start. Never parse the human-readable reports.
 if test "$entry_check" = yes && test "${3:-}" = --route; then
   if test -z "$active_route" && test "$observed_branch" != "$state_branch"; then
     fail "dormant binding for $state_branch on $observed_branch"
