@@ -4,6 +4,8 @@ Draft for review.
 
 When refining an Idea, Epic or Story, start with who needs what and why. If a proposed solution obscures the need, clarify the intended outcome before choosing an approach. Describe in the acceptance criteria how the people affected can tell their need is met.
 
+After the user benefit, state each constraint once for the agents implementing and checking the work. Move to a small formal specification as soon as it rules out an invalid state or distinguishes outcomes more clearly than prose. Use the project’s domain types for distinct values, alternatives for mutually exclusive states and signatures for inputs and results. If competing interpretations still fit, show their results for the same input. Ask the decision owner only if the intended result remains open. Skip formal notation where a simple example is equally precise.
+
 Identify the problem, scope and exclusions. Cite constraints. For each material assumption, state what fails if it is wrong. Challenge at least one key assumption and compare a rejected option with the recommendation. Name unresolved risks and decisions.
 
 For a change to existing behavior, prepare the current and expected outcomes for the same case for the existing issue. Follow the consuming project’s assignment and publication rules when recording them. Use available evidence for the current outcome. If it is unknown, mark it as unknown. For a new feature, describe the expected behavior.
