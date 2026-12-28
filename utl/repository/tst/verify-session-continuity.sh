@@ -462,7 +462,14 @@ repo, tmp = map(Path, sys.argv[1:3])
 branch = sys.argv[3]
 root = tmp / "trunk-entry"
 calls = tmp / "calls"
-reader = repo / "utl/repository/session-binding.py"
+reader = Path("utl/repository/session-binding.py")
+option = "--cold-start"
+expected_command = f"python3 -B {reader} {option}"
+for entry in ("AGENTS.md", ".ai4x/BEHAVIOR.md", ".github/copilot-instructions.md"):
+    snippets = (repo / entry).read_text().split("`")[1::2]
+    documented = [part for part in snippets if reader.name in part]
+    assert documented == [expected_command], (entry, documented)
+
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
            GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
 
@@ -484,7 +491,7 @@ def check(directory, expected_calls, error=None, *, number=17, signals=None, mod
         issue["projectItems"]["nodes"].append(item)
     response = {"data": {"viewer": {"login": "other" if mode == "actor" else "gertrud-ai4x"},
                          "repository": {"nameWithOwner": "normenmueller/ai4X", "issue": issue}}}
-    run = subprocess.run([sys.executable, "-B", reader, "--resume"], cwd=directory, text=True,
+    run = subprocess.run([sys.executable, "-B", repo / reader, option], cwd=directory, text=True,
                          capture_output=True, env=dict(env, MODE=mode, RESPONSE=json.dumps(response), WORK=json.dumps(work),
                          EXPECTED=str(number), SIGNALS=json.dumps(signals if signals is not None else [{"number": number}])))
     assert calls.read_text().splitlines() == expected_calls, (calls.read_text(), run.stderr)
@@ -679,7 +686,7 @@ for mode, error in [("closed", "closed"), ("lost", "lost the signal"),
 for matches in ([], [{"number": 17}, {"number": 18}]):
     check(root, listed, "signal:cold-start label. Leave Issues open.", signals=matches)
 
-other = tmp / "resume-topic"
+other = tmp / "cold-start-topic"
 subprocess.run(["git", "clone", "-q", str(root), other], check=True)
 
 
