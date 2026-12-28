@@ -2,7 +2,7 @@
 
 Codex CLI and GitHub Copilot CLI are two entry points to the same project rules. Consider a patch aimed at the wrong worktree. The acceptance case requires the target files to remain unchanged on each host. A successful test on one host leaves the other host's result open. A future Kiro integration would face the same test. See [host facades](../../../.ai4x/context/architecture.md#host-facades).
 
-For a product workflow that permits one retry, a Dhall declaration could describe the states, transitions and retry limit. Haskell could validate the destinations and decide whether a failed check leads to another attempt or a stop. The [Python worktree verifier](../../../util/repository/verify-delivery.py) illustrates a repository tool that inspects Git's checkout facts. See the [formal product boundary](../../../.ai4x/context/need-to-capability.md#formal-boundary) and [repository tooling decision](../../../.ai4x/context/architecture.md#repository-tooling-and-product-semantics).
+For a product workflow that permits one retry, a Dhall declaration could describe the states, transitions and retry limit. Haskell could validate the destinations and decide whether a failed check leads to another attempt or a stop. The [Python worktree verifier](../../../utl/repository/verify-delivery.py) illustrates a repository tool that inspects Git's checkout facts. See the [formal product boundary](../../../.ai4x/context/need-to-capability.md#formal-boundary) and [repository tooling decision](../../../.ai4x/context/architecture.md#repository-tooling-and-product-semantics).
 
 The [architecture proposal](architecture-proposal.md) records the boundaries, alternatives and reasoning discussed for [issue #81](https://github.com/normenmueller/ai4X/issues/81). Its proposed repository layout and authority rules belong to that design stage. Consult the [current architecture context](../../../.ai4x/context/architecture.md) for the adopted boundaries.
 
@@ -34,7 +34,7 @@ GitHub can record the board item and its addition in different seconds. The read
 | 1 | Observed state or transition fails the rule | Leave the Story untouched. |
 | 2 | Invalid input, missing access, incomplete or conflicting evidence | Report the gap and stop. |
 
-For an Issue admitted from Inbox, the reader also checks the [earlier admission](../../../.ai4x/governance/work-authority.md#capture-and-admit-an-issue) and the structure of its PO summary. People assess whether that summary explains the outcome. The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B util/repository/tst/test-ready.py` in the same environment.
+For an Issue admitted from Inbox, the reader also checks the [earlier admission](../../../.ai4x/governance/work-authority.md#capture-and-admit-an-issue) and the structure of its PO summary. People assess whether that summary explains the outcome. The reader never changes GitHub or saves a decision. A greeting does not invoke it. Run the synthetic cases with `python -B utl/repository/tst/test-ready.py` in the same environment.
 
 ## What can a version do?
 
@@ -52,6 +52,6 @@ Each release identifies the CLI, library and Portfolio versions it combines. Ima
 
 ## How the CLI uses the library
 
-The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `doc/`, `src/`, `util/`, `README.md` and `GOVERNANCE.md`. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.
+The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `doc/`, `src/`, `utl/`, `README.md` and `GOVERNANCE.md`. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.
 
 Creating the project gives the team no permission to begin work. [Adopting or updating an existing project](https://github.com/normenmueller/ai4X/issues/225) is a separate design question beyond v0.1.

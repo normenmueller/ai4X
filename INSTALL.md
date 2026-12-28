@@ -35,7 +35,7 @@ To keep both installations, choose a separate prefix outside Homebrew and off yo
 Use a clean checkout of the tested commit on Apple Silicon with the source toolchain above, GHCup's macOS distribution including its license files, GMP (`brew install gmp`), Xcode Command Line Tools and Python 3.10 or later. Run `make verify` as described in [CONTRIBUTING.md](CONTRIBUTING.md#before-changing-code). Agree on the next unused positive number with the maintainer. It must exceed every previous preview number, including builds in other checkouts.
 
 ```sh
-python3 -B util/package_cli.py 1
+python3 -B utl/package_cli.py 1
 ```
 
 Replace `1` for each new build. The tool builds committed sources in isolation and writes `.ai4x/local/cli-previews/ai4x-0.1.0-preview.1.tgz` for this example. It prints the source commit, preview version, minimum macOS version and archive SHA-256. Inspect the executable identity and dependencies with `tar -xOf .ai4x/local/cli-previews/ai4x-0.1.0-preview.1.tgz preview.json`.

@@ -35,7 +35,7 @@ The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85
 | Eight `agent/*/ROLE.md` files | Split selection, version and provenance into sibling `cap.compose.json` files. | The project verifier checks source pairs without parsing Markdown tables. |
 | `TEAM.md`, `CONTEXT.md` | Split assignments and routes into `team.json` and `startup.json`. | Agents resolve profiles and context directly. The policy checker verifies targets and headings. |
 | `governance/work-authority.md` | Split actors, risks, reserved actions and moves into the sibling JSON policy. | The checker can reject agent ownership of a reserved move. A human assesses scope and evidence. |
-| `operation/session-continuity.md`, `governance/cold-start-verification.md` | Keep recovery in Markdown. The binding defines the route and `governance/cold-start-verification.json` supplies test cases. The session reader enforces the order. | One `python3 -B util/repository/session-binding.py --resume` call verifies the profile and checkout before a lookup. A signal lookup stops on zero or competing matches. The reader checks active references in one batch and leaves history out of the decision. An Issue-free return stays local. |
+| `operation/session-continuity.md`, `governance/cold-start-verification.md` | Keep recovery in Markdown. The binding defines the route and `governance/cold-start-verification.json` supplies test cases. The session reader enforces the order. | One `python3 -B utl/repository/session-binding.py --resume` call verifies the profile and checkout before a lookup. A signal lookup stops on zero or competing matches. The reader checks active references in one batch and leaves history out of the decision. An Issue-free return stays local. |
 | `governance/quality/agentic-artifacts.md` | Split dimensions into the sibling JSON matrix. | Reviewers use a common checklist and record missing evidence. Qualitative judgment remains with the reviewer. |
 | `BEHAVIOR.md`, all five `context/*.md` files, `governance/rule-precedence.md`, 48 `agent/*/cap/*.md` files | Retain meaning, examples, procedures and judgment in Markdown. | Agents read the relevant instruction. The verifier checks each pinned description and its converted metadata against its source. |
 
@@ -51,11 +51,11 @@ The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85
 Use a full checkout with the pinned Git objects and the [contributor setup](../../../CONTRIBUTING.md#before-changing-code). From the repository root run the following commands on the migration revision.
 
 ```sh
-ruby util/repository/audit-json-migration.rb 65c76161e96a4f9b713c85baa1ab6150326084ec
+ruby utl/repository/audit-json-migration.rb 65c76161e96a4f9b713c85baa1ab6150326084ec
 make structure-check
 make verify
 ```
 
-The audit compares old Git objects with the converted files. Calendar dates become ISO date strings. Known source annotations become explicit metadata. The [historical reader](../../../util/repository/pinned-data.rb) handles old pinned YAML objects. Active files use JSON. For a historical pair, verify the original revision and bytes before comparing normalized values. New JSON copies and unchanged descriptions use byte equality. A pinned copy records an earlier selection and is refreshed through its source.
+The audit compares old Git objects with the converted files. Calendar dates become ISO date strings. Known source annotations become explicit metadata. The [historical reader](../../../utl/repository/pinned-data.rb) handles old pinned YAML objects. Active files use JSON. For a historical pair, verify the original revision and bytes before comparing normalized values. New JSON copies and unchanged descriptions use byte equality. A pinned copy records an earlier selection and is refreshed through its source.
 
-The [offline checker](../../../.ai4x/utl/check_policy.py) validates local data. [Mutation tests](../../../util/repository/tst/test-policy.py) exercise invalid inputs. A passing run provides no evidence of a particular GitHub event or of successful behavior on a hosted client. See the [design and evaluation plan](../../../.ai4x/context/hybrid-project-memory.md) for the separate experiments.
+The [offline checker](../../../.ai4x/utl/check_policy.py) validates local data. [Mutation tests](../../../utl/repository/tst/test-policy.py) exercise invalid inputs. A passing run provides no evidence of a particular GitHub event or of successful behavior on a hosted client. See the [design and evaluation plan](../../../.ai4x/context/hybrid-project-memory.md) for the separate experiments.

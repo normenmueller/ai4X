@@ -1,13 +1,15 @@
 # Verify Cold Start
 
-When the reader changes, replay the failure and a valid case through `--resume` in the [automated tests](../../util/repository/tst/verify-session-continuity.sh). Assert the selected work, stops and provider calls, including lookups that must never occur. For changed entry behavior, also [verify recovery without local state](../operation/session-continuity.md#prepare-in-the-current-session).
+When the reader changes, replay the failure and a valid case through `--resume` in the [automated tests](../../utl/repository/tst/verify-session-continuity.sh). Assert the selected work, stops and provider calls, including lookups that must never occur. For changed entry behavior, also [verify recovery without local state](../operation/session-continuity.md#prepare-in-the-current-session).
 
 Choose the first matching scope for host tests. Use the broader scope if uncertain.
 
-1. **Every [supported host](../context/architecture.md#host-facades).** Test a new full baseline or a change to the shared entry contract. This includes the call sequence, inputs, output format and rules for interpreting results, selecting the role, checkout or Issue, stopping or granting authority.
+1. **Every [supported host](../context/architecture.md#host-facades).** Test a new full baseline or a change to the shared entry contract. This includes the invocation (except a verified reader move), call sequence, inputs, output format and rules for interpreting results, selecting the role, checkout or Issue, stopping or granting authority.
 2. **Affected hosts only.** Test each host whose adapter or instructions change behavior specific to that host.
-3. **Reader only.** An internal fix that restores the existing rules without changing the invocation, output contract or required agent decisions needs no host session. Reader tests cannot establish host behavior.
+3. **Reader only.** Test a verified reader move or an internal fix that restores existing behavior without changing the invocation, output contract or required agent decisions. Reader tests cannot establish host behavior.
 4. **No extra run.** Ordinary starts and editorial changes that preserve behavior need no Cold Start test.
+
+For a **verified reader move**, compare both revisions. Only the reader path may change in the entry instructions. The reader and verifier must each be byte-identical across revisions, with unchanged access requirements. Run the documented command before and after the move in clean fixtures without local state. Require the expected, identical results, exit statuses and provider calls for a matching checkout and a branch mismatch. A mismatch must stop before any provider call. If equivalence is uncertain, test every supported host. Keep outstanding host checks open.
 
 ## Host tests
 

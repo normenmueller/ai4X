@@ -1,6 +1,6 @@
 # Architecture Context
 
-`.ai4x/` is the canonical, host-independent Project Memory. `src/` owns product implementation, `doc/` human-readable documentation and durable evidence, and `util/` repository tooling. Agent entry files for individual hosts and any shared skill facades carry discovery metadata and route to the owning instructions in `.ai4x/`. Keep role definitions, capability composition and work authority in Project Memory. Use `.ai4x/utl/` for checks specific to the project’s local contracts.
+`.ai4x/` is the canonical, host-independent Project Memory. `src/` owns product implementation, `doc/` human-readable documentation and durable evidence, and `utl/` repository tooling. Agent entry files for individual hosts and any shared skill facades carry discovery metadata and route to the owning instructions in `.ai4x/`. Keep role definitions, capability composition and work authority in Project Memory. Use `.ai4x/utl/` for checks specific to the project’s local contracts.
 
 Use the [decision and evidence sources](#recording-architecture-decisions) for product claims. For permission to act, check the current PO decision and [work authority](../governance/work-authority.md). GitHub owns lifecycle state. Preserve the observed worktree. Keep `.ai4x/local/` disposable. Historical recovery material describes past exercises.
 
@@ -103,4 +103,4 @@ Apply the same canonical behavior and acceptance cases to every supported AI hos
 
 ## Repository tooling and product semantics
 
-Use Python for the repository worktree verifier and its Git regression tests because this reuses the delivery tooling under `util/repository/`. The host or its operating-system sandbox must enforce any promised write restriction. A successful checkout check alone supplies evidence about that checkout. For product graphs and loops, follow the [Dhall and Haskell boundary](need-to-capability.md#formal-boundary). [Worktree decision in #231](https://github.com/normenmueller/ai4X/issues/231)
+Use Python for the repository worktree verifier and its Git regression tests because this reuses the delivery tooling under `utl/repository/`. The host or its operating-system sandbox must enforce any promised write restriction. A successful checkout check alone supplies evidence about that checkout. For product graphs and loops, follow the [Dhall and Haskell boundary](need-to-capability.md#formal-boundary). [Worktree decision in #231](https://github.com/normenmueller/ai4X/issues/231)
