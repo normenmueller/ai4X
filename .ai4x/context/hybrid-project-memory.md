@@ -45,7 +45,7 @@ A personal move supplies the PO decision. The validator supplies evidence about 
 
 ## 5. Standardize structured data on JSON
 
-Prioritize the switch to JSON. Introduce a new group of structured files in JSON together with its readers, schema and repository checks. For an existing group, keep additions in the currently supported format until the group switches. Update the [resource checks](../../util/repository/verify-foundation.sh), readers and writers alongside the files. Avoid parallel editable copies.
+Prioritize the switch to JSON. Introduce a new group of structured files in JSON together with its readers, schema and repository checks. For an existing group, keep additions in the currently supported format until the group switches. Update the [resource checks](../../utl/repository/verify-foundation.sh), readers and writers alongside the files. Avoid parallel editable copies.
 
 A common representation lets consumers share schemas, fixtures and validation logic. Conversion costs include updating readers, preserving types and proving that references to historical inventories still resolve.
 

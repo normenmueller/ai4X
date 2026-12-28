@@ -40,7 +40,7 @@ path = [
   "Makefile",
   "REUSE.toml",
   "src/**",
-  "util/**",
+  "utl/**",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 nemron <https://github.com/normenmueller>"

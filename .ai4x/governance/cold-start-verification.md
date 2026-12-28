@@ -1,6 +1,6 @@
 # Verify Cold Start
 
-When the reader changes, replay the failure and a valid case through `--resume` in the [automated tests](../../util/repository/tst/verify-session-continuity.sh). Assert the selected work, stops and provider calls, including lookups that must never occur. For changed entry behavior, also [verify recovery without local state](../operation/session-continuity.md#prepare-in-the-current-session).
+When the reader changes, replay the failure and a valid case through `--resume` in the [automated tests](../../utl/repository/tst/verify-session-continuity.sh). Assert the selected work, stops and provider calls, including lookups that must never occur. For changed entry behavior, also [verify recovery without local state](../operation/session-continuity.md#prepare-in-the-current-session).
 
 Choose the first matching scope for host tests. Use the broader scope if uncertain.
 

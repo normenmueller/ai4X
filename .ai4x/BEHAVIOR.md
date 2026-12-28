@@ -31,7 +31,7 @@ Before the first repository edit, follow the [worktree check](governance/work-au
 
 ## Cold Start
 
-For preparation, follow [session continuity](operation/session-continuity.md). On a standalone continuation greeting, after the three entry files run only `python3 -B util/repository/session-binding.py --resume` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Live Issue, board and PR facts override notes. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
+For preparation, follow [session continuity](operation/session-continuity.md). On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --resume` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Live Issue, board and PR facts override notes. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
 
 ## Navigation
 

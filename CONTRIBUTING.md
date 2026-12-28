@@ -29,12 +29,12 @@ The [team rules](.ai4x/TEAM.md) identify when specialists or independent reviewe
 
 ## Before changing code
 
-For repository checks, install the [JSON Schema dependency](util/repository/requirements.txt) in an isolated Python environment. Run the checks in that environment or pass its interpreter to Make with `JSON_PYTHON`.
+For repository checks, install the [JSON Schema dependency](utl/repository/requirements.txt) in an isolated Python environment. Run the checks in that environment or pass its interpreter to Make with `JSON_PYTHON`.
 
 ```sh
 python3 -m venv .ai4x/local/checks/venv
 . .ai4x/local/checks/venv/bin/activate
-python -m pip install -r util/repository/requirements.txt
+python -m pip install -r utl/repository/requirements.txt
 ```
 
 See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/structured-data.md) for the format choices and verification commands.

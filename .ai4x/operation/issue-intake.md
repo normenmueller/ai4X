@@ -26,7 +26,7 @@ An explicit PO instruction to close a named Issue as completed authorizes Gertru
 
 ## Triage
 
-Run `python3 -B util/repository/github/project.py audit` before triage and after routing changes. Check all open repository Issues independently of saved views. Report missing items, unset statuses and unexpected routes by number. Do not infer intent or move an Issue from a blank value. Only the separately authorized [rollout](https://github.com/normenmueller/ai4X/issues/266) may migrate the four bound histories in the [policy](../governance/work-authority.json).
+Run `python3 -B utl/repository/github/project.py audit` before triage and after routing changes. Check all open repository Issues independently of saved views. Report missing items, unset statuses and unexpected routes by number. Do not infer intent or move an Issue from a blank value. Only the separately authorized [rollout](https://github.com/normenmueller/ai4X/issues/266) may migrate the four bound histories in the [policy](../governance/work-authority.json).
 
 Reusability alone does not justify a standalone Portfolio offering. Before recommending one, identify who needs it separately and what the existing Operating Model and Portfolio leave unmet.
 

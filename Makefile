@@ -83,10 +83,10 @@ REQUIRED_FILES := \
 	src/lib/gen/tst/AI4X/Generation/Fixture.hs \
 	src/lib/gen/tst/AI4X/Generation/ProtocolTest.hs \
 	src/lib/gen/tst/AI4X/Generation/SuccessTest.hs \
-	util/repository/verify-foundation.sh \
-	util/repository/verify-session-continuity.sh \
-	util/repository/tst/verify-foundation.sh \
-	util/repository/tst/verify-session-continuity.sh
+	utl/repository/verify-foundation.sh \
+	utl/repository/verify-session-continuity.sh \
+	utl/repository/tst/verify-foundation.sh \
+	utl/repository/tst/verify-session-continuity.sh
 
 REQUIRED_DIRS := \
 	.ai4x/agent \
@@ -116,10 +116,10 @@ REQUIRED_DIRS := \
 	src/res/corpus/governance \
 	src/res/corpus/schema \
 	src/res/skeleton \
-	util/assurance \
-	util/documentation \
-	util/repository \
-	util/repository/tst
+	utl/assurance \
+	utl/documentation \
+	utl/repository \
+	utl/repository/tst
 
 LEGACY_DIRS := \
 	.ai4x/planning \
@@ -143,15 +143,15 @@ LEGACY_DIRS := \
 	src/res/corpus/agent \
 	src/res/corpus/capability \
 	src/skeletons \
-	util/assurance/vendor \
-	utl
+	utl/assurance/vendor \
+	util
 
 verify: structure-check licensing-check haskell-check
 	@git diff --check
 	@echo '[ai4x] verify: passed'
 
 install uninstall:
-	@sh util/install-cli.sh $@
+	@sh utl/install-cli.sh $@
 
 structure-check:
 	@for path in $(REQUIRED_FILES); do \
@@ -167,28 +167,28 @@ structure-check:
 	@test ! -e cabal.project.freeze || { echo '[ai4x] ERROR Cabal freeze file belongs under src/' >&2; exit 2; }
 	@test ! -e hie.yaml || { echo '[ai4x] ERROR HLS configuration belongs under src/' >&2; exit 2; }
 	@test -z "$$(find . -maxdepth 1 -name '*.cabal' -print -quit)" || { echo '[ai4x] ERROR Cabal packages belong under src/' >&2; exit 2; }
-	@test -x util/repository/verify-session-continuity.sh || { echo '[ai4x] ERROR session-continuity verifier is not executable' >&2; exit 2; }
-	@test -x util/repository/tst/verify-session-continuity.sh || { echo '[ai4x] ERROR session-continuity tests are not executable' >&2; exit 2; }
-	@./util/repository/verify-foundation.sh
-	@./util/repository/tst/verify-foundation.sh
-	@./util/repository/verify-session-continuity.sh . --static
-	@./util/repository/tst/verify-session-continuity.sh
-	@python3 -B util/repository/tst/test-delivery.py
-	@python3 -B util/repository/tst/test-haskell-reuse.py
-	@ruby util/repository/tst/test-haskell-selection.rb
+	@test -x utl/repository/verify-session-continuity.sh || { echo '[ai4x] ERROR session-continuity verifier is not executable' >&2; exit 2; }
+	@test -x utl/repository/tst/verify-session-continuity.sh || { echo '[ai4x] ERROR session-continuity tests are not executable' >&2; exit 2; }
+	@./utl/repository/verify-foundation.sh
+	@./utl/repository/tst/verify-foundation.sh
+	@./utl/repository/verify-session-continuity.sh . --static
+	@./utl/repository/tst/verify-session-continuity.sh
+	@python3 -B utl/repository/tst/test-delivery.py
+	@python3 -B utl/repository/tst/test-haskell-reuse.py
+	@ruby utl/repository/tst/test-haskell-selection.rb
 	@$(JSON_PYTHON) -B .ai4x/utl/check_policy.py
-	@$(JSON_PYTHON) -B util/repository/tst/test-policy.py
-	@$(JSON_PYTHON) -B util/repository/tst/test-ready.py
-	@python3 -B util/repository/tst/test-project.py
-	@ruby util/repository/verify-project-memory.rb
-	@ruby util/repository/tst/test-project-memory.rb
-	@ruby util/repository/verify-corpus-compositions.rb
-	@ruby util/repository/tst/test-corpus-compositions.rb
+	@$(JSON_PYTHON) -B utl/repository/tst/test-policy.py
+	@$(JSON_PYTHON) -B utl/repository/tst/test-ready.py
+	@python3 -B utl/repository/tst/test-project.py
+	@ruby utl/repository/verify-project-memory.rb
+	@ruby utl/repository/tst/test-project-memory.rb
+	@ruby utl/repository/verify-corpus-compositions.rb
+	@ruby utl/repository/tst/test-corpus-compositions.rb
 
 licensing-check:
 	@command -v reuse >/dev/null 2>&1 || { echo '[ai4x] ERROR reuse is required' >&2; exit 2; }
 	@reuse --no-multiprocessing lint
-	@python3 util/repository/tst/check-license-examples.py
+	@python3 utl/repository/tst/check-license-examples.py
 
 haskell-check:
 	@command -v ghc >/dev/null 2>&1 || { echo '[ai4x] ERROR GHC $(GHC_VERSION) is required' >&2; exit 2; }
@@ -196,8 +196,8 @@ haskell-check:
 	@test "$$(ghc --numeric-version)" = "$(GHC_VERSION)" || { echo '[ai4x] ERROR GHC $(GHC_VERSION) is required' >&2; exit 2; }
 	@test "$$(cabal --numeric-version)" = "$(CABAL_VERSION)" || { echo '[ai4x] ERROR Cabal $(CABAL_VERSION) is required' >&2; exit 2; }
 	@mkdir -p "$(AI4X_LOCAL_TMP)"
-	@python3 -B util/repository/tst/test-cli-preview.py
-	@python3 -B util/repository/tst/test-cli-install.py
+	@python3 -B utl/repository/tst/test-cli-preview.py
+	@python3 -B utl/repository/tst/test-cli-install.py
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src build all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src test all --ghc-options=-Werror
 	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src haddock all

@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3]
-SCRIPT = ROOT / "util/repository/verify-delivery.py"
+SCRIPT = ROOT / "utl/repository/verify-delivery.py"
 spec = importlib.util.spec_from_file_location("delivery", SCRIPT)
 delivery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(delivery)

@@ -3,7 +3,7 @@ set -eu
 
 script_directory=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
 repository=$(CDPATH= cd -- "$script_directory/../../.." && pwd -P)
-verifier=$repository/util/repository/verify-session-continuity.sh
+verifier=$repository/utl/repository/verify-session-continuity.sh
 fixture_branch=feature/session-continuity-fixture
 scratch_parent=$repository/.ai4x/local/verification
 mkdir -p "$scratch_parent"
@@ -462,7 +462,7 @@ repo, tmp = map(Path, sys.argv[1:3])
 branch = sys.argv[3]
 root = tmp / "trunk-entry"
 calls = tmp / "calls"
-reader = repo / "util/repository/session-binding.py"
+reader = repo / "utl/repository/session-binding.py"
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
            GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
 
@@ -746,7 +746,7 @@ counts = set()
 for case in cases["signal_cases"]:
     matches, expected = case["matches"], case["expected"]
     counts.add(len(matches))
-    check = subprocess.run([sys.executable, "-B", str(repo / "util/repository/session-binding.py"), "--select"],
+    check = subprocess.run([sys.executable, "-B", str(repo / "utl/repository/session-binding.py"), "--select"],
                            text=True, input=json.dumps(matches), capture_output=True)
     if expected is None:
         if not check.returncode or "expected exactly one open signal Issue" not in check.stderr:
@@ -754,7 +754,7 @@ for case in cases["signal_cases"]:
     elif check.returncode or check.stdout.strip() != str(expected):
         sys.exit("signal selection failed")
 for data in ('[{"number":true}]', '[{"number":-1}]', '[{"number":1,"number":2}]', '[{"number":NaN}]'):
-    check = subprocess.run([sys.executable, "-B", str(repo / "util/repository/session-binding.py"), "--select"],
+    check = subprocess.run([sys.executable, "-B", str(repo / "utl/repository/session-binding.py"), "--select"],
                            text=True, input=data, capture_output=True)
     if not check.returncode:
         sys.exit("invalid signal input accepted")

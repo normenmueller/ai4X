@@ -4,7 +4,7 @@ set -eu
 
 script_directory=$(CDPATH= cd "$(dirname "$0")" && pwd -P)
 repository_root=$(CDPATH= cd "$script_directory/../../.." && pwd -P)
-checker="$repository_root/util/repository/verify-foundation.sh"
+checker="$repository_root/utl/repository/verify-foundation.sh"
 scratch_parent="$repository_root/.ai4x/local/verification"
 
 mkdir -p "$scratch_parent"
