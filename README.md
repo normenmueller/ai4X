@@ -79,7 +79,7 @@ These eight Design Principles are my way of doing just that in ai4X.
 - **Typed separation of responsibilities** — Keep AI judgment, formal verification and human authority distinct throughout curation and project work.
 - **Lean governance**[^pmi][^lean-governance] — Make decision rights and responsibilities explicit and match review and verification to the risk of the work.
 - **Host-independent** — Reproduce the team’s roles, collaboration rules, workflow and decision rights on any compatible host.
-- **Self-applicable** — Apply the Need → Capability design principle to the development of ai4X itself.
+- **Self-applicable** — Apply the Need → Capability design principle to the development of ai4X itself. We use ai4X to build and improve ai4X—in the true spirit of “Eat Your Own Dog Food” (`#eyodf`).
 
 <p align="center">Instructions: agentic-facing · Design: agentic-first · Review: human-approvable</p>
 
