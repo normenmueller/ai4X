@@ -22,7 +22,7 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
       projectItems(first:100, includeArchived:true) {
         pageInfo { hasNextPage }
         nodes {
-          id createdAt isArchived creator { __typename login ... on Bot { id } }
+          id createdAt isArchived creator { __typename login ... on Bot { id } ... on User { id } }
           project { id number owner { ... on User { login } ... on Organization { login } } }
           fieldValueByName(name:"Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } }
         }
@@ -37,11 +37,11 @@ query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
           ... on ReopenedEvent { id createdAt }
           ... on ClosedEvent { id createdAt stateReason }
           ... on AddedToProjectV2Event {
-            id createdAt project { id } actor { __typename login ... on Bot { id } }
+            id createdAt project { id } actor { __typename login ... on Bot { id } ... on User { id } }
           }
           ... on RemovedFromProjectV2Event { id createdAt project { id } }
           ... on ProjectV2ItemStatusChangedEvent {
-            id createdAt project { id } actor { __typename login ... on Bot { id } }
+            id createdAt project { id } actor { __typename login ... on Bot { id } ... on User { id } }
             previousStatus status wasAutomated
           }
         }
@@ -137,20 +137,28 @@ def lookup(binding, actors, number, before, target):
 
 
 def check_membership(joined, creator, added, initial, reserved_ids):
-    # GitHub exposes the project, but no project item ID on timeline events.
+    # Timeline events identify only the project. Bind the add to the item's
+    # creator even when GitHub recorded both at exactly the same time.
+    need(isinstance(creator, dict) and creator == added.get("actor")
+         and creator.get("__typename") in ("User", "Bot")
+         and isinstance(creator.get("login"), str) and creator["login"].strip(),
+         "missing or conflicting membership creator")
+    need(creator.get("id") and identifier(creator) not in reserved_ids, "invalid membership creator ID")
     delay = timestamp(added) - joined
     if delay == timedelta(0):
         return
-    # The project bot can publish both creation events in the next clock second.
-    need(delay == timedelta(seconds=1) and initial["createdAt"] == added["createdAt"]
-         and type(initial["wasAutomated"]) is bool
-         and initial["previousStatus"] == "" and initial["status"] in ("Inbox", "Backlog"),
-         "unverified membership timing")
-    need(isinstance(creator, dict) and creator.get("__typename") == "Bot"
-         and creator.get("login") == "github-project-automation"
-         and creator == added.get("actor") == initial.get("actor"),
-         "unverified membership creator")
-    need(identifier(creator) not in reserved_ids, "conflicting membership creator ID")
+    need(initial["previousStatus"] == "" and initial["status"] in ("Inbox", "Backlog")
+         and type(initial["wasAutomated"]) is bool, "missing initial project status")
+    bot = initial.get("actor")
+    need(isinstance(bot, dict) and bot.get("__typename") == "Bot"
+         and bot.get("login") == "github-project-automation", "unverified initial status actor")
+    need(bot.get("id") and identifier(bot) not in reserved_ids, "invalid project automation ID")
+    if creator["__typename"] == "User":
+        need(creator["id"] != bot["id"], "conflicting creator and automation IDs")
+    else:
+        # Keep the existing single-bot rule for automatically created items.
+        need(creator == bot and delay == timedelta(seconds=1) and timestamp(initial) == timestamp(added),
+             "unverified automated membership sequence")
 
 
 def personal(event, *logins):
@@ -242,85 +250,98 @@ def check_admission(authority, history, lifecycle, legacy, body):
     return admission["id"]
 
 
-def observe(binding, authority, number, target):
-    # Work backwards only to the current membership. Never reuse a superseded decision.
-    actors = authority["actors"]
-    rule = next(move for move in authority["transitions"] if move["to"] == target)
-    current = latest = before = previous_time = pending_add = None
-    cutoff = datetime.strptime(authority["inbox_required_after"], "%Y-%m-%dT%H:%M:%SZ")
-    expected_status = rule["to"]
-    cursors, events = set(), set()
-    history, lifecycle = [], []
+def membership_window(binding, actors, number, target):
+    # Read through item creation, including ties and page boundaries. Stopping
+    # at the first add would hide competing events in a delayed add's interval.
+    current = before = previous_time = None
+    cursors, ids = set(), set()
+    events = []
     while True:
         snapshot, timeline = lookup(binding, actors, number, before, target)
         need(current is None or current == snapshot, "board changed during pagination")
         current = snapshot
-        issue_id, project_id, item_id, joined, status, creator, body = current
-        if status != rule["to"]:
+        issue_id, project_id, item_id, joined, status, _, _ = current
+        if status != target:
             raise Refused(f"Issue is not in {target}")
         page = timeline["pageInfo"]
         need(type(page["hasPreviousPage"]) is bool and timeline["nodes"], "missing project history")
         for event in reversed(timeline["nodes"]):
             event_id = identifier(event)
-            need(event_id not in events and event_id not in (issue_id, project_id, item_id),
+            need(event_id not in ids and event_id not in (issue_id, project_id, item_id),
                  "conflicting history event ID")
-            events.add(event_id)
+            ids.add(event_id)
             kind = event["__typename"]
             if kind not in ("ReopenedEvent", "ClosedEvent") and identifier(event["project"]) != project_id:
                 continue
             when = timestamp(event)
             need(previous_time is None or when <= previous_time, "unordered history")
-            if latest is not None:
-                need(when < timestamp(latest), "ambiguous timing of latest move")
+            if when < joined:
+                return current, events
             previous_time = when
-            if kind in ("ReopenedEvent", "ClosedEvent"):
-                need(latest is not None and not pending_add, "decision predates reopening or membership")
-                need(kind == ("ReopenedEvent" if len(lifecycle) % 2 == 0 else "ClosedEvent"),
-                     "inconsistent closure history")
-                lifecycle.append(event)
-                continue
-            if pending_add:
-                # The initial status can precede the same-second add event in the timeline.
-                need(kind == "ProjectV2ItemStatusChangedEvent" and when == timestamp(pending_add)
-                     and event["previousStatus"] == "" and event["status"] == expected_status,
-                     "missing initial status in current membership")
-                history.append(event)
-            elif kind == "AddedToProjectV2Event":
-                need(latest is not None, "no matching transition in current membership")
-                pending_add = event
-                if expected_status and (joined >= cutoff or expected_status == "Inbox"):
-                    continue
-            if pending_add:
-                check_membership(joined, creator, pending_add, history[-1],
-                                 events | {issue_id, project_id, item_id})
-                for entry in authority["inbox_migration"]:
-                    if entry["item"] == item_id:
-                        need(any(e["id"] == entry["cleared"] and e["status"] == "" for e in history),
-                             "missing confirmed status clearance")
-                admission = check_admission(authority, history, lifecycle, joined < cutoff, body)
-                evidence = dict(repository=binding["repository"], number=number, issue=issue_id,
-                                project=project_id, item=item_id, membership=pending_add["id"], **latest)
-                if admission:
-                    evidence["admission"] = admission
-                return evidence, current, pending_add, history, lifecycle
-            need(kind == "ProjectV2ItemStatusChangedEvent", "missing or conflicting board membership")
-            need(event["status"] == expected_status, "inconsistent status history")
-            if expected_status == "":
-                check_clear(authority, number, issue_id, item_id, event, history[-1])
-            history.append(event)
-            expected_status = event["previousStatus"]
-            need(isinstance(expected_status, str), "invalid previous status")
-            if latest is not None:
-                continue
-            if event["previousStatus"] != rule["from"]:
-                raise Refused("unexpected source status")
-            personal(event, actors[rule["actor"]])
-            latest = dict(event=event_id, createdAt=event["createdAt"], actor=event["actor"]["login"],
-                          previousStatus=event["previousStatus"], status=status, wasAutomated=event["wasAutomated"])
-        need(page["hasPreviousPage"], "current membership is unverified")
+            events.append(event)
+        if not page["hasPreviousPage"]:
+            return current, events
         before = page["startCursor"]
         need(isinstance(before, str) and before and before not in cursors, "invalid history cursor")
         cursors.add(before)
+
+
+def observe(binding, authority, number, target):
+    actors = authority["actors"]
+    rule = next(move for move in authority["transitions"] if move["to"] == target)
+    current, events = membership_window(binding, actors, number, target)
+    issue_id, project_id, item_id, joined, status, creator, body = current
+    cutoff = datetime.strptime(authority["inbox_required_after"], "%Y-%m-%dT%H:%M:%SZ")
+    need(len(events) >= 2, "missing current membership or decision")
+    latest = events[0]
+    need(timestamp(events[1]) < timestamp(latest), "ambiguous timing of latest move")
+    reserved_ids = {issue_id, project_id, item_id} | {event["id"] for event in events}
+
+    # The initial status can precede the same-second add in GitHub's timeline.
+    added = events.pop()
+    if added["__typename"] == "ProjectV2ItemStatusChangedEvent":
+        need(added["previousStatus"] == "" and timestamp(added) == timestamp(events[-1]),
+             "status precedes current membership")
+        added, events[-1] = events[-1], added
+    need(added["__typename"] == "AddedToProjectV2Event", "missing current membership addition")
+
+    expected_status = target
+    history, lifecycle = [], []
+    for event in events:
+        kind = event["__typename"]
+        if kind in ("ReopenedEvent", "ClosedEvent"):
+            need(history, "decision predates reopening")
+            need(kind == ("ReopenedEvent" if len(lifecycle) % 2 == 0 else "ClosedEvent"),
+                 "inconsistent closure history")
+            lifecycle.append(event)
+            continue
+        need(kind == "ProjectV2ItemStatusChangedEvent", "conflicting board membership")
+        need(event["status"] == expected_status, "inconsistent status history")
+        if expected_status == "":
+            check_clear(authority, number, issue_id, item_id, event, history[-1])
+        history.append(event)
+        expected_status = event["previousStatus"]
+        need(isinstance(expected_status, str), "invalid previous status")
+        if event is latest:
+            if expected_status != rule["from"]:
+                raise Refused("unexpected source status")
+            personal(event, actors[rule["actor"]])
+
+    need(not expected_status or (joined < cutoff and expected_status != "Inbox"),
+         "missing initial status in current membership")
+    check_membership(joined, creator, added, history[-1], reserved_ids)
+    for entry in authority["inbox_migration"]:
+        if entry["item"] == item_id:
+            need(any(e["id"] == entry["cleared"] and e["status"] == "" for e in history),
+                 "missing confirmed status clearance")
+    admission = check_admission(authority, history, lifecycle, joined < cutoff, body)
+    evidence = dict(repository=binding["repository"], number=number, issue=issue_id,
+                    project=project_id, item=item_id, membership=added["id"], event=latest["id"],
+                    createdAt=latest["createdAt"], actor=latest["actor"]["login"],
+                    previousStatus=latest["previousStatus"], status=status, wasAutomated=latest["wasAutomated"])
+    if admission:
+        evidence["admission"] = admission
+    return evidence, current, added, history, lifecycle
 
 
 def main(argv):
