@@ -28,6 +28,8 @@ An explicit PO instruction to close a named Issue as completed authorizes Gertru
 
 Run `python3 -B util/repository/github/project.py audit` before triage and after routing changes. Check all open repository Issues independently of saved views. Report missing items, unset statuses and unexpected routes by number. Do not infer intent or move an Issue from a blank value. Only the separately authorized [rollout](https://github.com/normenmueller/ai4X/issues/266) may migrate the four bound histories in the [policy](../governance/work-authority.json).
 
+Reusability alone does not justify a standalone Portfolio offering. Before recommending one, identify who needs it separately and what the existing Operating Model and Portfolio leave unmet.
+
 - **Clarify or defer.** Preserve discussion and record the question or reason to revisit in Inbox. Gertrud recommends. The PO decides.
 - **Reject.** On PO rejection close as `not planned`, retain Inbox and verify closure outside Done. Reopening a rejected idea restores Inbox visibility without reviving work or admission. Do not reroute completed work on reopening.
 - **Admit.** Verify the PO personally moved the same item from Inbox to Backlog. An automatic move, authorship or delegated action is insufficient. On admission, ensure its body starts with exactly one `## PO TL;DR`. State the need, beneficiary and expected change in one to three plain sentences. Preserve the rest below it. Use Gertrud’s identity, reread before editing, verify afterwards and maintain through refinement. Skip unchanged summaries. Resolve conflicting text with the PO.
