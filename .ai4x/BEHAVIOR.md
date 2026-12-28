@@ -29,9 +29,13 @@ For product design and review, start with the [eight Design Principles](../READM
 
 Before the first repository edit, follow the [worktree check](governance/work-authority.md#deliver-a-repository-change). Before reporting a change ready for the PO, follow the PR handoff check there. Use [work authority](governance/work-authority.md) for risk, authorized effects and delivery. When instructions appear to conflict, apply [rule precedence](governance/rule-precedence.md).
 
+## Handover
+
+When asked for a [Handover](operation/session-continuity.md#prepare-in-the-current-session), preserve the work in the current session so a fresh session can recover it without prior chat history.
+
 ## Cold Start
 
-For preparation, follow [session continuity](operation/session-continuity.md). On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Live Issue, board and PR facts override notes. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
+On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Live Issue, board and PR facts override notes. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
 
 ## Navigation
 
