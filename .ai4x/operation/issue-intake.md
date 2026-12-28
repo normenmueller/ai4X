@@ -42,7 +42,7 @@ Keep `## PO TL;DR` first. Check that the title names the outcome and the summary
 
 Below the summary, write a concise specification for the agents implementing and verifying the Issue. Follow the [guidance on formalization and acceptance criteria](../../src/res/corpus/governance/quality/requirements.md). As soon as a Haskell domain type or function signature makes a constraint more precise, use it before another round of wording changes. Keep implementation choices open.
 
-For example, model the possible rollback outcomes directly.
+For example, using `NonEmpty` instead of a list rules out `Incomplete []` in the rollback model.
 
 ```haskell
 import Data.List.NonEmpty (NonEmpty)
