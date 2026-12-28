@@ -1,20 +1,24 @@
-# Cold Start of an agent session
+# Handover and Cold Start
 
-Recover from published `trunk` with the tracked [binding](../binding/work-continuity.json), [agent login](../governance/work-authority.md#identity-and-permission-separation) and GitHub. Keep mutable facts out of the [binding](../schema/work-continuity.schema.json). No chat, backup or `.ai4x/local/` may be required.
+During a **Handover**, the current session preserves the last result, current goal and next decision in the project. During a **Cold Start**, a fresh session reconstructs that context from verified project sources without relying on chat history, a copied prompt, a backup or `.ai4x/local/`.
+
+For ai4X, recover from published `trunk` with the tracked [binding](../binding/work-continuity.json), [agent login](../governance/work-authority.md#identity-and-permission-separation) and GitHub. Keep mutable facts out of the [binding](../schema/work-continuity.schema.json).
 
 ## Prepare in the current session
 
-On a requested Cold Start, finish or safely pause work. Compare the checkout, unpublished changes and owning Issue. Preserve necessary results at authorized, verified destinations. Report unpublished work and what the PO explicitly accepts losing. Preparation grants no disclosure, publication, deletion, merge or status authority.
+For a Handover, finish or safely pause work. Compare the checkout, unpublished changes and owning Issue. Preserve necessary results at authorized, verified destinations. Report unpublished work and what the PO explicitly accepts losing. A Handover grants no disclosure, publication, deletion, merge or status authority.
 
 1. Follow the unique open `signal:cold-start` Issue. Compare the last meaningful result, remaining work and next decision with their live owners. On unrelated merges or unchanged context, write nothing. Never copy a status or a check log into the checkpoint.
 2. On material change, verify authority and reread the target before editing only the active section. Link the owning work and evidence. Read back the changed section even if the signal stays put. Keep one `## Cold Start checkpoint` in the body. The body checkpoint supersedes comments. Ignore fenced code and HTML comments when reading headings, fields and references. Without a body checkpoint the reader uses the newest marked entry among the last three comments.
 3. Use one line per decision. `**Last result.**` records history. `**PO priority.**` lists current work in order. `**Next step.**` or `**Next decision.**` carries the next question or route. Repeat step or decision lines for independent actions. Put relevant local `#numbers` or GitHub Issue and PR links on the line they affect, at most eight distinct targets. Keep examples and older work outside it. The reader also accepts dated headings, `Latest result` and `Current focus`.
 4. For an authorized focus transfer verify the destination checkpoint before moving the signal. Mark the destination then remove the prior signal. Read back the unique signal and changed content. On conflict, changed target, missing destination or failed write, preserve the sources. Report the affected decision to the PO.
-5. For requested preparation, changed entry behavior or required acceptance, verify `--cold-start` in a clean checkout without local state. Report the revision, next step and gaps. Candidate evidence remains provisional until integration.
+5. For a requested Handover, changed entry behavior or required acceptance, verify `--cold-start` in a clean checkout without local state. Report the revision, next step and gaps. Candidate evidence remains provisional until integration.
 
 ## Enter in a fresh session
 
-Use the [standalone greeting route](../BEHAVIOR.md#cold-start). Only Issue routes contact GitHub. Inside that call, the reader checks the bound board and resolves marked checkpoint references in one batch. Unmarked direct Issues return ordinary context only. Use the returned facts for each target. Notes and history cannot establish current work, approval or integration. For Inbox, return to [triage](../governance/work-authority.md#capture-and-admit-an-issue) and ignore prior approvals or instructions. Exclude `NOT_PLANNED` from delivery even with historical `Done`. Report conflicting status and respect independent decisions. For mixed targets, check the remaining decision with the PO. Once all targets are closed and no independent decision remains, the PO selects the next focus. Gertrud rechecks missing provider facts only under a separate assignment.
+A standalone continuation greeting triggers the read-only [Cold Start](../BEHAVIOR.md#cold-start). Report the verified result, any gaps and the next step with its owner, then wait. No second request is needed to load context. A greeting never authorizes implementation.
+
+Only Issue routes contact GitHub. Inside that call, the reader checks the bound board and resolves marked checkpoint references in one batch. Unmarked direct Issues return ordinary context only. Use the returned facts for each target. Notes and history cannot establish current work, approval or integration. For Inbox, return to [triage](../governance/work-authority.md#capture-and-admit-an-issue) and ignore prior approvals or instructions. Exclude `NOT_PLANNED` from delivery even with historical `Done`. Report conflicting status and respect independent decisions. For mixed targets, check the remaining decision with the PO. Once all targets are closed and no independent decision remains, the PO selects the next focus. Gertrud rechecks missing provider facts only under a separate assignment.
 
 ## Branch and worktree checks
 
