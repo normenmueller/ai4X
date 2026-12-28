@@ -136,14 +136,25 @@ def lookup(binding, actors, number, before, target):
     return (*identity, timestamp(item), status, item.get("creator"), body), issue["timelineItems"]
 
 
-def check_membership(joined, creator, added, initial, reserved_ids):
+def check_actors(events, reserved_ids):
+    # A GitHub account must have one consistent identity across both decisions
+    # and the board events that connect them.
+    by_id, by_login = {}, {}
+    for event in events:
+        actor = event.get("actor")
+        need(isinstance(actor, dict) and actor.get("__typename") in ("User", "Bot")
+             and isinstance(actor.get("login"), str) and actor["login"].strip(),
+             "missing board actor")
+        need(actor.get("id") and identifier(actor) not in reserved_ids, "invalid board actor ID")
+        account, login = actor["id"], actor["login"]
+        need(by_id.setdefault(account, actor) == actor and by_login.setdefault(login, account) == account,
+             "conflicting board actor identities")
+
+
+def check_membership(joined, creator, added, initial):
     # Timeline events identify only the project. Bind the add to the item's
     # creator even when GitHub recorded both at exactly the same time.
-    need(isinstance(creator, dict) and creator == added.get("actor")
-         and creator.get("__typename") in ("User", "Bot")
-         and isinstance(creator.get("login"), str) and creator["login"].strip(),
-         "missing or conflicting membership creator")
-    need(creator.get("id") and identifier(creator) not in reserved_ids, "invalid membership creator ID")
+    need(creator and creator == added.get("actor"), "missing or conflicting membership creator")
     delay = timestamp(added) - joined
     if delay == timedelta(0):
         return
@@ -152,10 +163,7 @@ def check_membership(joined, creator, added, initial, reserved_ids):
     bot = initial.get("actor")
     need(isinstance(bot, dict) and bot.get("__typename") == "Bot"
          and bot.get("login") == "github-project-automation", "unverified initial status actor")
-    need(bot.get("id") and identifier(bot) not in reserved_ids, "invalid project automation ID")
-    if creator["__typename"] == "User":
-        need(creator["id"] != bot["id"], "conflicting creator and automation IDs")
-    else:
+    if creator["__typename"] == "Bot":
         # Keep the existing single-bot rule for automatically created items.
         need(creator == bot and delay == timedelta(seconds=1) and timestamp(initial) == timestamp(added),
              "unverified automated membership sequence")
@@ -274,11 +282,12 @@ def membership_window(binding, actors, number, target):
             if kind not in ("ReopenedEvent", "ClosedEvent") and identifier(event["project"]) != project_id:
                 continue
             when = timestamp(event)
-            need(previous_time is None or when <= previous_time, "unordered history")
-            if when < joined:
-                return current, events
+            # A prior membership cannot supply evidence. Still scan all filtered
+            # pages so it cannot hide an out-of-order event for the current item.
+            if when >= joined:
+                need(previous_time is None or when <= previous_time, "unordered history")
+                events.append(event)
             previous_time = when
-            events.append(event)
         if not page["hasPreviousPage"]:
             return current, events
         before = page["startCursor"]
@@ -329,7 +338,8 @@ def observe(binding, authority, number, target):
 
     need(not expected_status or (joined < cutoff and expected_status != "Inbox"),
          "missing initial status in current membership")
-    check_membership(joined, creator, added, history[-1], reserved_ids)
+    check_actors([added, *history], reserved_ids)
+    check_membership(joined, creator, added, history[-1])
     for entry in authority["inbox_migration"]:
         if entry["item"] == item_id:
             need(any(e["id"] == entry["cleared"] and e["status"] == "" for e in history),
