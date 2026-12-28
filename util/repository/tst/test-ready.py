@@ -13,27 +13,34 @@ MEMORY = Path(__file__).resolve().parents[3] / ".ai4x"
 sys.path.insert(0, str(MEMORY / "utl"))
 import check_ready as ready
 
+BOT = dict(__typename="Bot", login="github-project-automation", id="bot")
 BOARD = dict(id="P1", owner=dict(login="normenmueller"), number=3)
-ADDED = dict(__typename="AddedToProjectV2Event", id="add", project=dict(id="P1"),
+ADDED = dict(__typename="AddedToProjectV2Event", id="add", actor=BOT, project=dict(id="P1"),
              createdAt="2026-12-01T10:00:00Z")
 MOVE = dict(__typename="ProjectV2ItemStatusChangedEvent", id="event", project=dict(id="P1"),
-            actor=dict(__typename="User", login="normenmueller"), wasAutomated=False,
+            actor=dict(__typename="User", login="normenmueller", id="ownerUser"), wasAutomated=False,
             previousStatus="Refinement", status="Ready", createdAt="2026-12-01T10:10:00Z")
-ITEM = dict(id="item", createdAt=ADDED["createdAt"], isArchived=False, project=BOARD,
+ITEM = dict(id="item", creator=BOT, createdAt=ADDED["createdAt"], isArchived=False, project=BOARD,
             fieldValueByName=dict(name="Ready"))
 
 
 SUMMARY = "## PO TL;DR\n\nYou can prioritize ideas without reading the technical details.\n\n## Scope\nprivate-context"
 RENDERED = '<h2 dir="auto">PO TL;DR</h2><p>You can prioritize ideas.</p><h2>Scope</h2>'
-BOT = dict(__typename="Bot", login="github-project-automation", id="bot")
-AGENT = dict(__typename="User", login="gertrud-ai4x")
-JOINED = dict(ADDED, actor=BOT, createdAt="2026-12-27T10:00:00Z")
+AGENT = dict(__typename="User", login="gertrud-ai4x", id="agentUser")
+JOINED = dict(ADDED, createdAt="2026-12-27T10:00:00Z")
 INBOX = dict(MOVE, id="inbox", actor=BOT, previousStatus="", status="Inbox", createdAt=JOINED["createdAt"])
 ADMIT = dict(MOVE, id="admit", previousStatus="Inbox", status="Backlog", createdAt="2026-12-27T10:05:00Z")
 REFINE = dict(MOVE, id="refine", previousStatus="Backlog", status="Refinement", createdAt="2026-12-27T10:06:00Z")
 READY = dict(MOVE, createdAt="2026-12-27T10:08:00Z")
-DELAYED = dict(ITEM, createdAt="2026-12-27T09:59:59Z", creator=BOT)
+DELAYED = dict(ITEM, createdAt="2026-12-27T09:59:59Z")
 BACKLOG = dict(DELAYED, fieldValueByName=dict(name="Backlog"))
+
+# Issue #221 predates the Inbox rule. Gertrud added it, the project bot set the
+# initial status, and only the later manual move by the PO admitted it.
+USER_ITEM = dict(BACKLOG, creator=AGENT, createdAt="2026-12-01T09:59:58Z")
+USER_ADD = dict(ADDED, actor=AGENT)
+INITIAL = dict(INBOX, id="initial", status="Backlog", createdAt="2026-12-01T10:00:01Z")
+TRIAGE = dict(INBOX, previousStatus="Backlog", actor=AGENT)
 
 
 def page(events=(ADDED, MOVE), cursor=None, item=ITEM, **changes):
@@ -124,6 +131,109 @@ class ReadyTests(unittest.TestCase):
         for change in (dict(actor=bot), dict(wasAutomated=True)):
             bad = page([added, initial, refine, dict(MOVE, **change)], item=item)
             self.assertEqual(self.run_check(bad)[0], 1)
+
+    def test_same_second_does_not_override_missing_or_conflicting_creator(self):
+        item = dict(USER_ITEM, createdAt=USER_ADD["createdAt"])
+        for creator in (None, dict(AGENT, id="other"), BOT):
+            case = page([USER_ADD, INITIAL, TRIAGE, ADMIT], item=dict(item, creator=creator), body=SUMMARY)
+            code, out, _ = self.run_check(case, case, admission=True)
+            self.assertEqual(code, 2)
+            self.assertIn("membership creator", out)
+
+    def test_user_membership_and_personal_admission_are_separate(self):
+        for number, item, first in (
+                (221, USER_ITEM, INITIAL),
+                (256, dict(USER_ITEM, createdAt="2026-12-01T09:59:52Z"),
+                 dict(INITIAL, createdAt="2026-12-01T10:00:04Z"))):
+            with self.subTest(number=number):
+                older = page([USER_ADD], item=item, number=number, body=SUMMARY)
+                newer = page([first, TRIAGE, ADMIT], "older", item=item, number=number, body=SUMMARY)
+                code, out, _ = self.run_check(newer, older, newer, older, number=str(number), admission=True)
+                self.assertEqual(code, 0, out)
+                evidence = json.loads(out)
+                self.assertEqual((evidence["membership"], evidence["event"], evidence["actor"]),
+                                 (USER_ADD["id"], ADMIT["id"], MOVE["actor"]["login"]))
+
+    def test_user_membership_still_requires_both_personal_decisions_for_ready(self):
+        def story(admit=ADMIT, start=READY):
+            events = [USER_ADD, INITIAL, TRIAGE, admit, dict(REFINE, actor=AGENT), start]
+            return page(events, item=dict(USER_ITEM, fieldValueByName=dict(name="Ready")), body=SUMMARY)
+
+        valid = story()
+        code, out, _ = self.run_check(valid, valid)
+        self.assertEqual(code, 0, out)
+        evidence = json.loads(out)
+        self.assertEqual((evidence["admission"], evidence["event"]), (ADMIT["id"], READY["id"]))
+        for change in (dict(actor=AGENT), dict(actor=BOT), dict(wasAutomated=True)):
+            for bad in (story(admit=dict(ADMIT, **change)), story(start=dict(READY, **change))):
+                self.assertNotEqual(self.run_check(bad, bad)[0], 0)
+
+    def test_delayed_user_membership_requires_stable_creator_and_automation(self):
+        def history(creator=AGENT, actor=AGENT, bot=BOT):
+            return page([dict(USER_ADD, actor=actor), dict(INITIAL, actor=bot), dict(TRIAGE, actor=actor), ADMIT],
+                        item=dict(USER_ITEM, creator=creator), body=SUMMARY)
+
+        changed = dict(AGENT, id="otherUser")
+        missing = dict(AGENT, id=None)
+        for bad in (history(creator=None), history(creator=missing, actor=missing),
+                    history(creator=changed), history(actor=changed), history(actor=dict(AGENT, login="other")),
+                    history(bot=AGENT), history(bot=dict(BOT, id="")), history(bot=dict(BOT, login="other"))):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_check(bad, bad, admission=True)[0], 2)
+        for updated in (history(changed, changed), history(bot=dict(BOT, id="anotherBot"))):
+            code, out, _ = self.run_check(history(), updated, admission=True)
+            self.assertEqual(code, 2)
+            self.assertIn("changed on recheck", out)
+
+    def test_delayed_membership_rejects_conflicts_before_the_add_even_across_pages(self):
+        events = [USER_ADD, INITIAL, TRIAGE, ADMIT]
+        for kind in ("AddedToProjectV2Event", "RemovedFromProjectV2Event"):
+            conflict = dict(USER_ADD, __typename=kind, id="other", createdAt="2026-12-01T09:59:59Z")
+            for pages in ((page([conflict, *events], item=USER_ITEM, body=SUMMARY),),
+                          (page(events, "older", item=USER_ITEM, body=SUMMARY),
+                           page([conflict], item=USER_ITEM, body=SUMMARY))):
+                with self.subTest(kind=kind, pages=len(pages)):
+                    self.assertEqual(self.run_check(*pages, *pages, admission=True)[0], 2)
+
+    def test_conflicting_account_ids_cannot_establish_a_personal_decision(self):
+        for actor in (dict(MOVE["actor"], id=AGENT["id"]), dict(MOVE["actor"], id=BOT["id"]),
+                      dict(MOVE["actor"], id=USER_ADD["id"]), dict(MOVE["actor"], id="")):
+            case = page([USER_ADD, INITIAL, TRIAGE, dict(ADMIT, actor=actor)], item=USER_ITEM, body=SUMMARY)
+            with self.subTest(actor=actor):
+                code, out, _ = self.run_check(case, case, admission=True)
+                self.assertEqual(code, 2)
+                self.assertIn("actor", out)
+        other = dict(READY, actor=dict(MOVE["actor"], id="differentOwner"))
+        case = page([USER_ADD, INITIAL, TRIAGE, ADMIT, dict(REFINE, actor=AGENT), other],
+                    item=dict(USER_ITEM, fieldValueByName=dict(name="Ready")), body=SUMMARY)
+        code, out, _ = self.run_check(case, case)
+        self.assertEqual(code, 2)
+        self.assertIn("actor", out)
+
+    def test_an_older_event_cannot_hide_a_conflicting_add(self):
+        conflict = dict(USER_ADD, id="other", createdAt="2026-12-01T09:59:59Z")
+        prior = dict(USER_ADD, id="prior", createdAt="2026-12-01T09:59:57Z")
+        current = [prior, USER_ADD, INITIAL, TRIAGE, ADMIT]
+        for pages in ((page([conflict, *current], item=USER_ITEM, body=SUMMARY),),
+                      (page(current, "older", item=USER_ITEM, body=SUMMARY),
+                       page([conflict], item=USER_ITEM, body=SUMMARY))):
+            with self.subTest(pages=len(pages)):
+                code, out, _ = self.run_check(*pages, *pages, admission=True)
+                self.assertEqual(code, 2)
+                self.assertIn("unordered history", out)
+
+    def test_only_admission_after_rejoining_counts(self):
+        prior = [dict(USER_ADD, id="old-add", createdAt="2026-11-30T10:00:00Z"),
+                 dict(INITIAL, id="old-initial", status="Inbox", createdAt="2026-11-30T10:00:01Z"),
+                 dict(ADMIT, id="old-admission", createdAt="2026-11-30T10:05:00Z"),
+                 dict(ADDED, __typename="RemovedFromProjectV2Event", id="removed", createdAt="2026-11-30T10:10:00Z")]
+        older = page(prior, item=USER_ITEM, body=SUMMARY)
+        stale = page([USER_ADD, INITIAL], "older", item=USER_ITEM, body=SUMMARY)
+        self.assertNotEqual(self.run_check(stale, older, stale, older, admission=True)[0], 0)
+        fresh = page([USER_ADD, INITIAL, TRIAGE, ADMIT], "older", item=USER_ITEM, body=SUMMARY)
+        code, out, _ = self.run_check(fresh, older, fresh, older, admission=True)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(json.loads(out)["event"], ADMIT["id"])
 
     def test_admission_any_issue_with_verified_summary_and_delayed_inbox(self):
         admitted = page([JOINED, INBOX, ADMIT], item=BACKLOG, body=SUMMARY,
