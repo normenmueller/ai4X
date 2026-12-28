@@ -1,11 +1,11 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "sources": [
     {
       "kind": "import",
       "key": "ai4x-corpus",
-      "inv": "src/resources/corpus/capability",
-      "inventory_tree": "b4b2b3311e0af02f0ad154328122828f38fb1966",
+      "inv": "src/res/corpus/cognition/capability",
+      "inventory_tree": "33f8d46877387ac075bd8c164458f221b4a3f11e",
       "caps": [
         "solution-realization-architecture",
         "architecture-compliance-review",

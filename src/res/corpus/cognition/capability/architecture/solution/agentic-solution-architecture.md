@@ -6,7 +6,7 @@ Decompose agentic solutions into bounded runtime concerns before implementation 
 
 ## Trigger
 
-Use when designing or reviewing a system that reasons, invokes tools, persists state, or escalates actions.
+Use when designing or reviewing how an agent makes decisions, uses tools, manages state or hands control to a person at runtime.
 
 ## Rules (MUST)
 
