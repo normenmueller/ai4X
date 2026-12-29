@@ -52,6 +52,9 @@ parseSpawn args
     reject = BadSpawn format target
     invalid = reject InvalidArguments
 
+spawnSummary :: String
+spawnSummary = "Spawn an Agentic Constellation for your new project."
+
 invocation :: String
 invocation = "spawn " ++ option Bare ++ " <path>"
 
@@ -60,13 +63,14 @@ usage = "Usage: ai4x " ++ invocation ++ " [" ++ option JsonOutput ++ "]"
 
 overview :: String
 overview = unlines
-  [ "ai4X - AI for Everything", "", "Usage: ai4x <command> [options]", "",
-    "Commands:", "  " ++ invocation ++ "    Start a new project", "",
-    "Options:", "  --help       Show this help", "  --version    Show version information"
+  [ "ai4X - AI for Everything", "", "Usage: ai4x <command> [<args>]", "",
+    "Commands:", "  spawn        " ++ spawnSummary, "",
+    "Options:", "  --help       Show this help", "  --version    Show version information", "",
+    "See 'ai4x <command> --help' for more information."
   ]
 
 spawnHelp :: String
 spawnHelp = unlines $
-  ["Spawn an Agentic Constellation for your project.", "", usage, "", "Options:"]
+  [spawnSummary, "", usage, "", "Options:"]
     ++ ["  " ++ name ++ "    " ++ description | (name, _, description) <- flags]
     ++ ["", "Example:", "  ai4x spawn " ++ option Bare ++ " ."]

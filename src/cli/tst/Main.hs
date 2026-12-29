@@ -20,12 +20,13 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
   let (status, overview, errors) = withHelp
   check "help succeeds on stdout" (status == ExitSuccess && null errors)
   check "help starts with the product and usage" $
-    take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [options]"]
+    take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [<args>]"]
   mapM_
     (\entry -> check ("missing help entry: " ++ entry) (entry `elem` lines overview))
-    [ "  spawn --bare <path>    Start a new project",
+    [ "  spawn        Spawn an Agentic Constellation for your new project.",
       "  --help       Show this help",
-      "  --version    Show version information"
+      "  --version    Show version information",
+      "See 'ai4x <command> --help' for more information."
     ]
 
   version <- run ["--version"]

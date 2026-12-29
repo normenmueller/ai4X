@@ -73,19 +73,25 @@ class SpawnTest(unittest.TestCase):
     def test_help(self):
         repo = self.fresh("yap")
         before = snapshot(self.root)
+        summary = "Spawn an Agentic Constellation for your new project."
         for args in [(), ("--help",), ("spawn", "--help"), ("spawn", "--help", "--json")]:
             with self.subTest(args=args):
                 result = self.cli(*args, cwd=repo)
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
-                self.assertIn("spawn --bare <path>", result.stdout)
                 self.assertNotIn("[ai4X|", result.stdout)
                 self.assertNotRegex(result.stdout, r"\b(init|inject)\b")
                 if "spawn" in args:
-                    for part in ("Agentic Constellation", "--json", "--help", "ai4x spawn --bare ."):
+                    self.assertEqual(result.stdout.splitlines()[0], summary)
+                    self.assertIn("Usage: ai4x spawn --bare <path> [--json]", result.stdout)
+                    for part in ("--bare", "--json", "--help", "ai4x spawn --bare ."):
                         self.assertIn(part, result.stdout)
                     mentions = [s for s in result.stdout.splitlines() if "Gertrud" in s]
                     self.assertEqual(len(mentions), 1)
                     self.assertIn("--bare", mentions[0])
+                else:
+                    self.assertIn("  spawn        " + summary, result.stdout.splitlines())
+                    for detail in ("--bare", "--json", "<path>", "Gertrud"):
+                        self.assertNotIn(detail, result.stdout)
                 self.assertEqual(snapshot(self.root), before)
 
     def rejected(self, code, path, *args, cwd=None, env=None):
