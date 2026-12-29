@@ -20,14 +20,36 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
   let (status, overview, errors) = withHelp
   check "help succeeds on stdout" (status == ExitSuccess && null errors)
   check "help starts with the product and usage" $
-    take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [options]"]
+    take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [<args>]"]
   mapM_
     (\entry -> check ("missing help entry: " ++ entry) (entry `elem` lines overview))
-    [ "  init      Start a new project with an agent",
-      "  inject    Add an agent to an existing project",
+    [ "  spawn        Spawn a fit-for-purpose Agentic Constellation",
+      "               for your project.",
       "  --help       Show this help",
-      "  --version    Show version information"
+      "  --version    Show version information",
+      "See 'ai4x <command> --help' for more information."
     ]
+
+  -- The shell filters the unfinished word. The count separates words before and after the cursor.
+  let complete args = between args []
+      between before after expected = do
+        result <- run ("--complete" : show (length before) : before ++ after)
+        check ("completion for " ++ show (before, after) ++ ": " ++ show result) $
+          result == (ExitSuccess, unlines expected, "")
+  complete [] ["spawn", "--help", "--version"]
+  complete ["spawn"] ["--bare", "--json", "--help", ":directory"]
+  complete ["spawn", "--json", "--bare"] ["--help", ":directory"]
+  complete ["spawn", "--bare", "--"] [":directory"]
+  complete ["spawn", "--bare", "--", "-demo"] []
+  complete ["spawn", "--bare", "./My Project"] ["--json", "--help"]
+  complete ["spawn", "--bare", "."] ["--json", "--help"]
+  complete ["spawn", "--help"] []
+  complete ["spawn", "--bad"] []
+  complete ["other"] []
+  between ["spawn"] ["--bare"] ["--json", "--help", ":directory"]
+  between ["spawn", "--bare"] ["./target"] ["--json", "--help"]
+  between ["spawn"] ["--", "--bare"] ["--bare", "--json", "--help"]
+  between ["spawn", "--"] ["-demo"] []
 
   version <- run ["--version"]
   check "version identifies the release exactly" $

@@ -46,7 +46,7 @@ def runtime(arch, build, linkage, defined_symbols):
     return {"arch": arch, "min_macos": target[1], "libraries": libraries}
 
 
-def licenses(plan, destination):
+def licenses(plan, destination, src):
     """Follow just the executable's dependencies, including the GHC runtime."""
     units = {unit["id"]: unit for unit in plan["install-plan"]}
     store = Path(json.loads(output("cabal", "path", "--output-format=json"))["compiler"]["store-path"])
@@ -66,7 +66,9 @@ def licenses(plan, destination):
         if unit["pkg-name"] == "ai4x-cli":
             continue
         name = f'{unit["pkg-name"]}-{unit["pkg-version"]}'
-        if unit["type"] == "pre-existing":
+        if unit["pkg-name"] in {"ai4x-core", "ai4x-project"}:
+            source = src / "lib" / unit["pkg-name"].removeprefix("ai4x-")
+        elif unit["type"] == "pre-existing":
             source = docs / ("ghc-9.10.3" if unit["pkg-name"] == "rts" else name)
         else:
             source = store / key / "share/doc"
@@ -117,9 +119,13 @@ def build(number):
         # Exclude ignored Cabal overrides, stale build products and other local files.
         snapshot = work / "source.tar"
         subprocess.run(["git", "archive", "-o", snapshot, commit, "src/cli", "src/lib",
-                        "src/cabal.project", "src/cabal.project.freeze"], cwd=ROOT, check=True)
+                        "src/cabal.project", "src/cabal.project.freeze", "src/res/skeleton/bare",
+                        ".ai4x/agent", ".ai4x/team.json", ".ai4x/TEAM.md",
+                        "src/res/corpus/governance/quality/requirements.md",
+                        "LICENSES/CC-BY-4.0.txt"], cwd=ROOT, check=True)
         subprocess.run(["tar", "-xf", snapshot], cwd=work, check=True)
         src = work / "src"
+        (src / "res/skeleton/bare/release").write_text(version + "\n")
         args = ["exe:ai4x", "--prefix=/usr/local", f"--ghc-options=-L{GMP}/lib -lgmp"]
         subprocess.run(["cabal", "build", *args], cwd=src, check=True)
         plan = json.loads((src / "dist-newstyle/cache/plan.json").read_text())
@@ -137,8 +143,14 @@ def build(number):
         if (output(binary, "--version", cwd=work) != "ai4X, v0.1, (C) 2026 nemron"
                 or "Usage: ai4x" not in output(binary, "--help", cwd=work)):
             raise ValueError("Unexpected CLI version or help")
+        completion = payload / "completions"
+        completion.mkdir()
+        for name in ("ai4x.bash", "_ai4x", "ai4x.fish"):
+            shutil.copyfile(src / "cli/completions" / name, completion / name)
         shutil.copyfile(src / "cli/LICENSE", payload / "LICENSE")
-        licenses(plan, payload / "licenses")
+        licenses(plan, payload / "licenses", src)
+        shutil.copyfile(work / "LICENSES/CC-BY-4.0.txt", payload / "licenses/CC-BY-4.0.txt")
+        shutil.copyfile(src / "res/skeleton/bare/attribution.md", payload / "licenses/attribution.md")
         archive = pack(OUTPUT, payload, version, commit, dependencies)
         print(f"{commit}  {version}  macOS {dependencies['min_macos']}+ arm64")
         print(f"{sha256(archive)}  {archive}")

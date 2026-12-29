@@ -263,13 +263,14 @@ expected_packages='cli
 lib/core
 lib/ctx
 lib/decl
-lib/gen'
+lib/gen
+lib/project'
 actual_packages=$(project_packages)
 
 while IFS= read -r package_path; do
   [ -n "$package_path" ] || continue
   case "$package_path" in
-    cli | lib/core | lib/ctx | lib/decl | lib/gen) ;;
+    cli | lib/core | lib/ctx | lib/decl | lib/gen | lib/project) ;;
     *) fail workspace "$project_file" "unexpected package entry $package_path" ;;
   esac
 done <<EOF
@@ -290,7 +291,7 @@ while IFS= read -r cabal_file; do
     src/cli/ai4x-cli.cabal | src/lib/core/ai4x-core.cabal | \
       src/lib/ctx/ai4x-context-protocol.cabal | \
       src/lib/decl/ai4x-declaration-protocol.cabal | \
-      src/lib/gen/ai4x-generation.cabal) ;;
+      src/lib/gen/ai4x-generation.cabal | src/lib/project/ai4x-project.cabal) ;;
     *) fail workspace "$relative_cabal" 'unexpected materialized Cabal package' ;;
   esac
 done <<EOF
@@ -301,7 +302,7 @@ for library_directory in "$repository_root"/src/lib/*; do
   [ -d "$library_directory" ] || continue
   relative_directory=${library_directory#"$repository_root"/}
   case "$relative_directory" in
-    src/lib/core | src/lib/ctx | src/lib/decl | src/lib/gen) ;;
+    src/lib/core | src/lib/ctx | src/lib/decl | src/lib/gen | src/lib/project) ;;
     *) fail workspace "$relative_directory" 'unexpected materialized library directory' ;;
   esac
 done
@@ -318,6 +319,7 @@ while IFS= read -r future_file; do
         ROLE.md | cap/cap.compose.json | cap/*.md | cap/*.meta.json) continue ;;
       esac
       ;;
+    src/res/skeleton/bare/*.md | src/res/skeleton/bare/release) continue ;;
     src/res/corpus/schema/capability-meta.schema.json | src/res/corpus/schema/capability-source.schema.json | src/res/corpus/schema/composition.schema.json | src/res/corpus/schema/governance-index.schema.json) continue ;;
     src/res/corpus/governance/index.json | src/res/corpus/governance/*.md) continue ;;
     src/res/corpus/cognition/capability/*.md | src/res/corpus/cognition/capability/*.meta.json) continue ;;
@@ -327,6 +329,7 @@ done <<EOF
 $(find "$repository_root/src/res" -type f ! -name '.gitkeep' -print | LC_ALL=C sort)
 EOF
 
+check_package project ai4x-project AI4X.Project 'ai4x-core' 'ai4x-core'
 check_package core ai4x-core AI4X.Core '' 'ai4x-core'
 check_package ctx ai4x-context-protocol AI4X.ContextProtocol 'ai4x-core' 'ai4x-core ai4x-context-protocol'
 check_package decl ai4x-declaration-protocol AI4X.DeclarationProtocol 'ai4x-core' 'ai4x-core ai4x-declaration-protocol'

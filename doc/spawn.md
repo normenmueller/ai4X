@@ -1,0 +1,110 @@
+# Start a new project with Gertrud
+
+**Proposed for v0.1.** Check `ai4x spawn --help` in your [installation](../INSTALL.md). The [candidate](https://github.com/normenmueller/ai4X/issues/226) supplies Gertrud and seven specialists with their working agreements. They wait for your first request.
+
+## Create and review the files
+
+In a directory of your choice, create a new project called `yap`. Run each step only after the previous one succeeds.
+
+```sh
+mkdir yap
+cd yap
+git init
+ai4x spawn --bare .
+```
+
+The required path tells ai4X exactly where it may write. The dot selects the current directory. Omitting it stops the command even inside a fresh repository. The flag `--bare` chooses the supplied team. Git itself needs an ordinary working tree.
+
+Use one of these alternatives per fresh repository. A relative path starts at your working directory. An absolute path names the location directly. Your shell expands an unquoted leading tilde or a variable such as `$HOME`. Quotes keep spaces in one argument. A quoted tilde remains literal.
+
+```sh
+ai4x spawn --bare ./yap
+ai4x spawn --bare /projects/yap
+ai4x spawn --bare ~/projects/yap
+ai4x spawn --bare "${HOME}/My Projects/yap"
+```
+
+Before writing, ai4X checks the existing directory and its Git metadata locally. Only the repository's own `.git/` may be present. Even an empty commit, a staged file removed from disk, an ignored file or an empty subdirectory prevents creation. Keep the directory stable during generation. The command leaves Git unchanged and contacts no work provider.
+
+Review the generated guidance and adapt it to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. The initial `.ai4x/state.json` records that work has yet to begin. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the updated state to carry your last result, goal and next decision to a clean copy.
+
+## Four CLI principles
+
+1. **Explicit inputs.** Choose the action, team and target. Missing arguments never imply permission to write.
+2. **Useful output.** Read the outcome and next step on stdout. Errors and warnings go to stderr.
+3. **Machine-readable results.** Add `--json` to a project command for one object on stdout. Checks, effects and exit status stay the same.
+4. **Actionable codes.** Different remedies have distinct codes. Read diagnostics for details.
+
+These two calls request the same operation. Use separate fresh targets or choose one format.
+
+```sh
+ai4x spawn --bare ./yap
+ai4x spawn --bare ./yap --json
+```
+
+```text
+[ai4X|info]: Project created at `./yap`.
+[ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance.
+```
+
+```json
+{"status":"success","code":"project_created","path":"./yap"}
+```
+
+Running it again in the same project stops before writing.
+
+```json
+{"status":"error","code":"target_not_empty","path":"./yap"}
+```
+
+## Read the result
+
+Only `project_created` means success. It returns exit 0 and `"status":"success"`. Every failure returns a nonzero exit and `"status":"error"`. Use the stable `code` to decide what to do. Classify an unfamiliar code by `status`.
+
+| Code | Meaning and next action |
+| --- | --- |
+| `project_created` | Files created. Review and adapt them before staging. |
+| `missing_option` | Specify `--bare` to select the supplied team. |
+| `missing_target` | Provide a nonempty path. Use `.` for the working directory. |
+| `invalid_arguments` | Correct unknown or repeated flags, values attached to flags or extra paths. See `ai4x spawn --help`. |
+| `target_not_found` | The path does not exist. Create the intended directory and initialize a fresh repository there. |
+| `invalid_target` | Choose the root of a working tree. A file, a subdirectory of another repository or a bare Git repository cannot serve as the target. |
+| `target_not_empty` | The target contains files, index entries or a commit. Preserve it and choose a different, fresh repository. |
+| `git_unavailable` | Git cannot run. Make Git available on PATH before checking again. |
+| `no_git_repository` | Git confirmed the empty directory is outside a repository. The user can run `git init` there. |
+| `target_check_failed` | A check was inconclusive. Inspect access and Git metadata, including locks, split indexes, config includes or indirect Git directories. |
+| `template_unavailable` | The embedded template is missing, incomplete or unreadable. Check the installed release. |
+| `write_failed` | A file or directory could not be created or written. Inspect any rollback report, permissions, free space and the open file limit. |
+| `internal_error` | Unexpected failure. Inspect the target and report the problem. |
+
+Only a successful check can establish that a directory needs Git initialization. When Git is unavailable or checks are inconclusive, an existing repository could be hidden. Do not initialize or repair it on that evidence.
+
+The top-level `path` repeats the single nonempty positional argument exactly as received, even on failure. It is absent for a missing, empty or ambiguous target. Each `remaining[].path` is relative to that target.
+
+## Inspect a failed write
+
+Keep the target stable. Each created entry holds an open file descriptor until completion so that a replacement with identical bytes can be detected. Cleanup cannot be atomic against concurrent changes. If the process is killed or power is lost, inspect the target manually before retrying.
+
+Success, rejection and failures without a rollback attempt omit both `rollback` and `remaining`. After creation begins, ai4X attempts to remove only unchanged entries it created and only empty directories. It preserves the target and Git metadata. A complete rollback restores the original working tree. Fix the cause before retrying. An incomplete rollback always includes a nonempty `remaining` list. Inspect every entry and preserve user work. Never use the list as deletion instructions.
+
+```json
+{"status":"error","code":"write_failed","path":"./yap","rollback":"complete"}
+```
+
+```json
+{"status":"error","code":"write_failed","path":"./yap","rollback":"incomplete","remaining":[{"path":"README.md","reason":"modified"}]}
+```
+
+```json
+{"status":"error","code":"write_failed","path":"./yap","rollback":"incomplete","remaining":[{"path":".","reason":"unverified"}]}
+```
+
+Here `.` means the target root could not be verified and no individual child could be named. Known entries use their own paths.
+
+| Reason | What remains |
+| --- | --- |
+| `modified` | A generated entry changed. |
+| `foreign` | Someone else created or replaced this entry. |
+| `not_empty` | A generated directory still contains protected entries. |
+| `removal_failed` | An attempted removal failed. |
+| `unverified` | The state of this entry could not be established. |

@@ -238,6 +238,11 @@ jobs:
           cabal-version: 3.16.1.0
       - name: Verify Haskell
         run: make haskell-check
+      - name: Test completion in interactive shells
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends zsh fish
+          make completion-check
 
   verify:
     name: ${{ needs.structure.outputs.haskell_deferred == 'true' && 'draft-verify' || 'verify' }}

@@ -33,6 +33,12 @@ Use the [product identity](need-to-capability.md#product-identity) to distinguis
 - `generated/agent-context/`, `generated/assignment/`, `generated/assurance/`, `generated/declaration/`, and `generated/host/`;
 - `local/declaration-cache/`, `local/locks/`, `local/session-scratch/`, and `local/staging/`.
 
+## Fresh projects
+
+The [CLI contract](cli.md) covers inputs, diagnostics and recovery. The [project operation](../../src/lib/project/src/AI4X/Project.hs) owns checks and writes so a second caller can create a project without a terminal. The operation has one public module. Its two private adapters each own one host path and share the same entry text. Separate adapter packages would add dependencies without independent callers.
+
+For [#226](https://github.com/normenmueller/ai4X/issues/226), [assembly](../../src/lib/project/assemble.py) projects the selected roles, capability dependencies and reusable rules into the [bare skeleton](../../src/res/skeleton/bare/README.md). Embedding these at build time keeps an installed binary independent of a checkout or network. A release name plus a digest of sorted path and content pairs distinguishes changes to Project Memory alone. The trade-off is a rebuild for resource changes. The [build wrapper](../../utl/cabal.sh) keys Cabal output by projected inputs. Compare independent targets, a memory-only change and the [failure cases](../../utl/repository/tst/SpawnFaults.hs) with `make verify`.
+
 ## Project Memory in a release
 
 Improving how we work on ai4X improves ai4X itself. Apply [self-application](../governance/work-authority.md#apply-lifecycle-decisions) to the [new-project design](https://github.com/normenmueller/ai4X/issues/106). Ship verified, reusable Project Memory as part of the Portfolio. Derive the template from the released revision of ai4X so a second copy of the rules cannot drift.
@@ -70,6 +76,7 @@ For portfolio discovery, follow the project bindings and inventory to [Mechthild
 | `ctx/` | `ai4x-context-protocol` | Host-neutral context transport |
 | `decl/` | `ai4x-declaration-protocol` | Declaration formats and codecs |
 | `gen/` | `ai4x-generation` | Read and validate an accepted Generation |
+| `project/` | `ai4x-project` | Check and create a fresh local project |
 
 The former domain markers mixed operations, models and shipped resources. Use the following design targets to place new work. Check [version support](#recording-architecture-decisions) separately. Choose concrete modules when a caller needs them.
 
@@ -87,7 +94,7 @@ The former domain markers mixed operations, models and shipped resources. Use th
 | `bundle` | Resources supply bundles. Add assembly logic when a use case needs it. |
 | `adapters/codex`, `adapters/github` | Library adapters for Codex and GitHub Copilot, respectively, as described below |
 
-Keep `Main` as the executable entry and expose `AI4X.CLI.runCLI` from the private client library. Under `AI4X.CLI`, `Command` defines client requests, `Options` parses arguments with optparse-applicative, and `Output` renders responses. The facade handles the process streams and exit status. Introduce a CLI error module when distinct client failures need a shared representation, as in [#235](https://github.com/normenmueller/ai4X/issues/235).
+Keep `Main` as the executable entry and expose `AI4X.CLI.runCLI` from the private client library. Under `AI4X.CLI`, `Command` defines client requests, `Options` uses optparse-applicative for top-level options and a shared flag table for spawn help and syntax so invalid requests retain the supplied target and output format, and `Output` renders responses. The facade handles the process streams and exit status. Introduce a CLI error module when distinct client failures need a shared representation, as in [#235](https://github.com/normenmueller/ai4X/issues/235).
 
 **Separation of concerns.** Keep shared value types in Core, host file formats in adapters, and use-case decisions in operations. The existing `ai4x-core` package owns shared identities and digests. Each host adapter exposes a small library interface for translating ai4X data to host-specific files, such as `AI4X.Adapter.Codex` and `AI4X.Adapter.Copilot`. A library operation coordinates a complete use case. For [fresh project creation](https://github.com/normenmueller/ai4X/issues/226), the library checks the empty target and materializes the release template. Adapters render the host entries. A Haskell caller can use the same operation without a CLI parser or terminal.
 

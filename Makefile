@@ -1,4 +1,4 @@
-.PHONY: verify structure-check licensing-check haskell-check install uninstall
+.PHONY: verify structure-check licensing-check haskell-check completion-check install uninstall
 
 # Pass the user's literal directory through Make, including dollar signs.
 PREFIX ?= /usr/local
@@ -44,6 +44,12 @@ REQUIRED_FILES := \
 	src/cli/src/app/Main.hs \
 	src/cli/src/lib/AI4X/CLI.hs \
 	src/cli/tst/Main.hs \
+	src/lib/project/LICENSE \
+	src/lib/project/ai4x-project.cabal \
+	src/lib/project/src/AI4X/Project.hs \
+	src/lib/project/tst/Main.hs \
+	utl/cabal.sh \
+	utl/repository/tst/verify-spawn.py \
 	src/lib/core/LICENSE \
 	src/lib/core/ai4x-core.cabal \
 	src/lib/core/src/AI4X/Core.hs \
@@ -190,6 +196,10 @@ licensing-check:
 	@reuse --no-multiprocessing lint
 	@python3 utl/repository/tst/check-license-examples.py
 
+completion-check:
+	@sh utl/cabal.sh build exe:ai4x --ghc-options=-Werror
+	@python3 -B utl/repository/tst/verify-completion.py "$$(sh utl/cabal.sh list-bin exe:ai4x)"
+
 haskell-check:
 	@command -v ghc >/dev/null 2>&1 || { echo '[ai4x] ERROR GHC $(GHC_VERSION) is required' >&2; exit 2; }
 	@command -v cabal >/dev/null 2>&1 || { echo '[ai4x] ERROR Cabal $(CABAL_VERSION) is required' >&2; exit 2; }
@@ -198,9 +208,12 @@ haskell-check:
 	@mkdir -p "$(AI4X_LOCAL_TMP)"
 	@python3 -B utl/repository/tst/test-cli-preview.py
 	@python3 -B utl/repository/tst/test-cli-install.py
-	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src build all --ghc-options=-Werror
-	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src test all --ghc-options=-Werror
-	@TMPDIR="$(AI4X_LOCAL_TMP)" cabal --project-dir=src haddock all
+	@TMPDIR="$(AI4X_LOCAL_TMP)" sh utl/cabal.sh build all --ghc-options=-Werror
+	@TMPDIR="$(AI4X_LOCAL_TMP)" sh utl/cabal.sh test all --ghc-options=-Werror
+	@sh utl/repository/tst/verify-spawn-faults.sh
+	@python3 -B utl/repository/tst/verify-spawn.py "$$(sh utl/cabal.sh list-bin exe:ai4x)"
+	@TMPDIR="$(AI4X_LOCAL_TMP)" sh utl/cabal.sh haddock all
+	@cd src/lib/project && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/cli && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/lib/core && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check
 	@cd src/lib/ctx && TMPDIR="$(AI4X_LOCAL_TMP)" cabal check

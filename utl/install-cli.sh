@@ -36,9 +36,9 @@ case ${1:-} in
     install)
         command -v cabal >/dev/null 2>&1 || fail 'Cabal is required. See INSTALL.md.'
         message info 'Building ai4x.'
-        cabal --project-dir=src build exe:ai4x >/dev/null 2>&1 ||
-            fail 'Build failed. For details, run: cabal --project-dir=src build exe:ai4x'
-        binary=$(cabal --project-dir=src list-bin -v0 exe:ai4x 2>/dev/null) &&
+        sh utl/cabal.sh build exe:ai4x >/dev/null 2>&1 ||
+            fail 'Build failed. For details, run: sh utl/cabal.sh build exe:ai4x'
+        binary=$(sh utl/cabal.sh list-bin -v0 exe:ai4x 2>/dev/null) &&
             [ -f "$binary" ] && [ -x "$binary" ] || fail 'Cannot locate the built ai4x executable.'
 
         mkdir -p "$bindir" 2>/dev/null || fail "Cannot create $bindir. Choose a writable PREFIX."

@@ -3,7 +3,7 @@ cabal-version: 3.12
 name: ai4x-cli
 version: 0.1
 synopsis: Command-line entry point for ai4X
-description: Discover ai4X project commands and inspect the CLI release version.
+description: Create projects and inspect the CLI release version.
 homepage: https://github.com/normenmueller/ai4X
 bug-reports: https://github.com/normenmueller/ai4X/issues
 license: Apache-2.0
@@ -12,6 +12,10 @@ author: ai4X contributors
 maintainer: ai4X contributors
 category: Development
 build-type: Simple
+extra-source-files:
+  completions/ai4x.bash
+  completions/_ai4x
+  completions/ai4x.fish
 
 common language-and-warnings
   default-language: GHC2024
@@ -29,10 +33,15 @@ library client-lib
     AI4X.CLI.Output
     Paths_ai4x_cli
   autogen-modules: Paths_ai4x_cli
-  build-depends: optparse-applicative >=0.19 && <0.20
+  build-depends:
+      ai4x-project >=0.1 && <0.2
+    , unix >=2.8 && <2.9
+    , optparse-applicative >=0.19 && <0.20
 
 executable ai4x
   import: language-and-warnings
+  -- Every token belongs to the CLI, even an RTS-looking target.
+  ghc-options: -rtsopts=ignoreAll
   hs-source-dirs: src/app
   main-is: Main.hs
   build-depends: ai4x-cli:client-lib
