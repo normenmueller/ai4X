@@ -4,7 +4,7 @@
 
 Use the [decision and evidence sources](#recording-architecture-decisions) for product claims. For permission to act, check the current PO decision and [work authority](../governance/work-authority.md). GitHub owns lifecycle state. Preserve the observed worktree. Keep `.ai4x/local/` disposable. Historical recovery material describes past exercises.
 
-The [work-continuity binding](../binding/work-continuity.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. Follow [team routing](../TEAM.md) and [work authority](../governance/work-authority.md) to their structured rules.
+The [handoff](../coordination/handoff.json) selects the current source for [work management](../coordination/work-management.md). The [work-continuity binding](../binding/github.json) identifies the expected branch and return route. It may identify directly assigned work or point to an owning Issue and canonical context but never owns board status, execution authorization, acceptance gates, or product facts. Those are reconstructed from their owners at Cold Start. Follow [team routing](../TEAM.md) and [work authority](../governance/work-authority.md) to their structured rules.
 
 Add a Project Memory directory when an agent or tool needs its first tracked file. Omit placeholder files. Verify required inputs in a fresh checkout without prior local or generated state. [Project Memory layout #264](https://github.com/normenmueller/ai4X/issues/264)
 
@@ -37,7 +37,7 @@ Use the [product identity](need-to-capability.md#product-identity) to distinguis
 
 The [CLI contract](cli.md) covers inputs, diagnostics and recovery. The [project operation](../../src/lib/project/src/AI4X/Project.hs) owns checks and writes so a second caller can create a project without a terminal. The operation has one public module. Its two private adapters each own one host path and share the same entry text. Separate adapter packages would add dependencies without independent callers.
 
-For [#226](https://github.com/normenmueller/ai4X/issues/226), [assembly](../../src/lib/project/assemble.py) projects the selected roles, capability dependencies and reusable rules into the [bare skeleton](../../src/res/skeleton/bare/README.md). Embedding these at build time keeps an installed binary independent of a checkout or network. A release name plus a digest of sorted path and content pairs distinguishes changes to Project Memory alone. The trade-off is a rebuild for resource changes. The [build wrapper](../../utl/cabal.sh) keys Cabal output by projected inputs. Compare independent targets, a memory-only change and the [failure cases](../../utl/repository/tst/SpawnFaults.hs) with `make verify`.
+For [#226](https://github.com/normenmueller/ai4X/issues/226), [assembly](../../src/lib/project/assemble.py) copies the selected roles, dependencies and shared rules from Project Memory. The [bare skeleton](../../src/res/skeleton/bare/README.md) supplies fresh project settings and introductions. Keep a local capability path and metadata path alongside each original source pin. The [requirements guidance](../governance/quality/requirements.md) adopts the Corpus text without its draft label. Check both texts together when the source changes. Embedding these at build time keeps an installed binary independent of a checkout or network. A release name plus a digest of sorted path and content pairs distinguishes changes to Project Memory alone. The trade-off is a rebuild for resource changes. The [build wrapper](../../utl/cabal.sh) keys Cabal output by projected inputs. Compare independent targets, a memory-only change and the [failure cases](../../utl/repository/tst/SpawnFaults.hs) with `make verify`.
 
 ## Project Memory in a release
 
@@ -111,3 +111,7 @@ Apply the same canonical behavior and acceptance cases to every supported AI hos
 ## Repository tooling and product semantics
 
 Use Python for the repository worktree verifier and its Git regression tests because this reuses the delivery tooling under `utl/repository/`. The host or its operating-system sandbox must enforce any promised write restriction. A successful checkout check alone supplies evidence about that checkout. For product graphs and loops, follow the [Dhall and Haskell boundary](need-to-capability.md#formal-boundary). [Worktree decision in #231](https://github.com/normenmueller/ai4X/issues/231)
+
+## Historical role evidence
+
+The reviewer retains a [pre-squash critical peer contract](https://github.com/normenmueller/ai4X/blob/218a5bfa405c22f4696da8bf8d140e64d6107dfd/src/resources/corpus/capabilities/foundation/critical-peer-discipline.md). Its retained project revision proves the installed pair. The Corpus path identifies the corresponding capability.

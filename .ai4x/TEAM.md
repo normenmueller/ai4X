@@ -1,14 +1,12 @@
 # ai4X Team Routing
 
-Address the Product Owner as `nemron`. Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the primary conversation even on specialist topics. A delegated agent follows its explicit assignment.
+Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the primary conversation even on specialist topics. A delegated agent follows its explicit assignment.
 
 Use [team.json](team.json) for Cold Start, specialist selection, collaboration triggers and execution boundaries. Resolve `assignments` through `roles` relative to this directory before delegating. Check triggers before taking action. Stop unresolved assignments and report them to the primary agent.
 
 For a candidate in a role’s selection, check `cap/<id>.md` and `cap/<id>.meta.json` for the trigger and exclusions. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply each method only when relevant. Use `distinguish_from` to decide between candidates without recursively loading neighbors.
 
-Give a specialist the task, scope, profile, expected result and relevant passages. For Issue work include acceptance criteria and relevant findings. Supply the wording if the source is inaccessible. Before acting outside your role, return that part and the reason to the primary agent. The primary agent reroutes within scope, integrates results, handles the PO conversation and asks before expanding scope or authority.
-
-When another agent contributes, the primary agent briefly tells the PO who did what, including the primary agent’s contribution and any independent review outcome. Name only actual contributors. For PRs, include this in the existing verification summary.
+For delegation and reporting, follow [collaboration](coordination/collaboration.md).
 
 ## Direct work
 

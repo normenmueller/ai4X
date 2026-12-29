@@ -13,6 +13,9 @@ MEMORY = Path(__file__).resolve().parents[3] / ".ai4x"
 sys.path.insert(0, str(MEMORY / "utl"))
 import check_ready as ready
 
+# The continuity suite exercises the Git checkout. Keep these provider tests offline.
+BINDING = ready.verified_binding(MEMORY.parent, mode="static")
+
 BOT = dict(__typename="Bot", login="github-project-automation", id="bot")
 BOARD = dict(id="P1", owner=dict(login="normenmueller"), number=3)
 ADDED = dict(__typename="AddedToProjectV2Event", id="add", actor=BOT, project=dict(id="P1"),
@@ -56,6 +59,11 @@ def page(events=(ADDED, MOVE), cursor=None, item=ITEM, **changes):
 
 
 class ReadyTests(unittest.TestCase):
+    def setUp(self):
+        binding = patch.object(ready, "verified_binding", return_value=BINDING)
+        binding.start()
+        self.addCleanup(binding.stop)
+
     def run_check(self, *pages, number="256", admission=False):
         output = io.StringIO()
         responses = [p if isinstance(p, BaseException) else subprocess.CompletedProcess(
@@ -464,6 +472,12 @@ class ReadyTests(unittest.TestCase):
                 issue["projectItems"]["nodes"] = [dict(ITEM, isArchived=True)]
             with self.subTest(key=key):
                 self.assertEqual(self.run_check(bad)[0], 2)
+
+    def test_bad_route_stops_before_provider_access(self):
+        with patch.object(ready, "verified_binding", side_effect=ValueError("ambiguous handoff")), \
+                patch.object(ready, "lookup") as provider, contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(ready.main(["256"]), 2)
+            provider.assert_not_called()
 
     def test_bad_policy_stops_before_provider_access(self):
         load = ready.policy.load

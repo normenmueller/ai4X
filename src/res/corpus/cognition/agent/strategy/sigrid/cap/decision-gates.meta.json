@@ -1,7 +1,6 @@
 {
   "id": "decision-gates",
   "version": "1.0.0",
-  "owner": "nemron",
   "requires": [
     "interaction-contract"
   ],

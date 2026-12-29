@@ -1,7 +1,6 @@
 {
   "id": "strategy-diagnosis",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates"
   ],

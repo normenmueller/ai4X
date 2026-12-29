@@ -19,53 +19,28 @@ def encode(data):
     return json.dumps(data, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
 
 
-def replace_once(text, source, replacement):
-    if text.count(source) != 1:
-        raise ValueError(f"review changed template source near {source!r}")
-    return text.replace(source, replacement)
-
-
-def role_text(role, text):
-    # Keep the adopted role and its local capability links. Route project-specific
-    # references to local guidance and drop the historical verification note.
-    if role == "critical-reviewer":
-        text, note, _ = text.partition("\nThe reviewer retains a [pre-squash")
-        if not note:
-            raise ValueError("review changed critical reviewer attribution")
-        return text
-    if role == "principal-adviser":
-        return replace_once(text, "answer directly in concise German", "answer concisely in the user's language")
-    if role == "ai-strategy":
-        return replace_once(text, "../../governance/quality/agentic-artifacts.md",
-                            "../../work.md#agent-facing-changes")
-    if role == "requirements":
-        text = replace_once(text, "../../operation/issue-intake.md#refinement",
-                            "../../work.md#refinement")
-        return replace_once(text, "../../../src/res/corpus/governance/quality/requirements.md",
-                            "../../requirements.md")
-    return text
+# Only these shared rules and their local dependencies belong in every project.
+# Project settings, current work and provider connections stay in the source checkout.
+SHARED = (
+    "TEAM.md", "team.json", ".gitignore",
+    "context/project.md",
+    "coordination/collaboration.md", "coordination/work-management.md",
+    "governance/quality/agentic-artifacts.md", "governance/quality/requirements.md",
+    "operation/delivery.md",
+)
 
 
 def project(read):
     files = {"README.md": read(SKELETON + "README.md")}
     for area in ("doc", "src", "utl"):
         files[f"{area}/README.md"] = read(SKELETON + area + ".md")
-    for name in ("BEHAVIOR.md", "CONTEXT.md", "work.md", "attribution.md"):
+    for name in ("BEHAVIOR.md", "CONTEXT.md", "attribution.md"):
         files[".ai4x/" + name] = read(SKELETON + name)
-    files[".ai4x/state.json"] = encode({"state": "not_started"})
-    files[".ai4x/.gitignore"] = "/local/\n"
-    rules = read(".ai4x/TEAM.md")
-    rules = replace_once(rules, "Address the Product Owner as `nemron`. ", "")
-    rules = replace_once(rules, "governance/quality/agentic-artifacts.md#review-triggers",
-                         "work.md#agent-facing-changes")
-    rules = replace_once(rules, "(governance/work-authority.md#identity-and-permission-separation)",
-                         "(work.md#authority)")
-    files[".ai4x/TEAM.md"] = rules
-    patterns = read("src/res/corpus/governance/quality/requirements.md")
-    start = patterns.index("Use EARS for every")
-    files[".ai4x/requirements.md"] = "# Requirement patterns\n\n" + patterns[start:patterns.index("\nSupply a concrete", start)]
+    files[".ai4x/governance/work-authority.md"] = read(SKELETON + "work-authority.md")
+    files[".ai4x/coordination/handoff.json"] = encode({"state": "not_started"})
+    for name in SHARED:
+        files[".ai4x/" + name] = read(".ai4x/" + name)
 
-    files[".ai4x/team.json"] = read(".ai4x/team.json")
     team = json.loads(files[".ai4x/team.json"])
     if (team["primary"] != "principal-adviser" or set(team["roles"]) != ROLES
             or set(team["assignments"].values()) != ROLES - {team["primary"]}):
@@ -74,7 +49,7 @@ def project(read):
         if path != f"agent/{role}/ROLE.md":
             raise ValueError(f"unexpected route for {role}")
         base = f".ai4x/agent/{role}/"
-        files[base + "ROLE.md"] = role_text(role, read(base + "ROLE.md"))
+        files[base + "ROLE.md"] = read(base + "ROLE.md")
         selection = base + "cap.compose.json"
         capabilities = json.loads(read(selection))["capabilities"]
         local = {}
@@ -84,17 +59,29 @@ def project(read):
             contract = "cap/" + name + ".md"
             metadata = "cap/" + name + ".meta.json"
             files[base + contract] = read(base + contract)
-            meta = json.loads(read(base + metadata))
+            files[base + metadata] = read(base + metadata)
+            meta = json.loads(files[base + metadata])
             if (meta["id"] != name or meta["version"] != pin["version"]
                     or not set(meta["requires"]) <= capabilities.keys()):
                 raise ValueError(f"incomplete selection for {role}/{name}")
-            # Selection preserves behavior and dependency edges. Account ownership,
-            # historical repository locations and external sources stay upstream.
-            fields = ("id", "version", "requires", "conflicts", "do_not_use_when", "distinguish_from")
-            files[base + metadata] = encode({key: meta[key] for key in fields})
-            local[name] = dict(version=pin["version"], source=contract, metadata=metadata)
+            # Keep source evidence distinct from the paths that resolve offline.
+            local[name] = dict(version=pin["version"], source=contract, metadata=metadata, origin=pin)
         files[selection] = encode({"capabilities": local})
     return files
+
+
+def check_identity(path, text):
+    # A bibliographic URL may cite a repository under the publisher's account.
+    # No account may be assigned to a role or carried as an authority.
+    if path.endswith(".meta.json"):
+        metadata = json.loads(text)
+        if "owner" in metadata:
+            raise ValueError(f"unexpected capability owner in {path}")
+        for source in metadata["sources"]:
+            source["url"] = source["url"].removeprefix("https://github.com/normenmueller/")
+        text = encode(metadata)
+    if path != ".ai4x/attribution.md" and re.search(r"nemron|normenmueller|gertrud-ai4x", text):
+        raise ValueError(f"source project identity in {path}")
 
 
 def main():
@@ -115,9 +102,9 @@ def main():
         raise ValueError("invalid release identifier")
     entry = read(SKELETON + "entry.md")
     files = project(read)
+    check_identity("entry.md", entry)
     for path, text in files.items():
-        if path != ".ai4x/attribution.md" and re.search(r"nemron|normenmueller|gertrud-ai4x", text):
-            raise ValueError(f"source project identity in {path}")
+        check_identity(path, text)
     fields = ["\n".join(inputs), version, entry]
     for path, text in sorted(files.items()):
         fields.extend((path, text))

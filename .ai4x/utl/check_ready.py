@@ -11,6 +11,9 @@ from html.parser import HTMLParser
 import check_policy as policy
 
 MEMORY = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(MEMORY.parent / "utl/repository"))
+from github_binding import verified_binding
+
 QUERY = """
 query Ready($owner:String!, $repo:String!, $number:Int!, $before:String) {
   viewer { login }
@@ -87,8 +90,8 @@ def configuration():
 
     authority = read("governance/work-authority.json")
     policy.check_authority(authority)
-    binding = read("binding/work-continuity.json")
-    need(type(binding["project_number"]) is int, "invalid board number")
+    binding = verified_binding(MEMORY.parent)
+    policy.validator(policy.file_at(MEMORY, "schema/work-continuity.schema.json")).validate(binding)
     return binding, authority
 
 
@@ -369,7 +372,7 @@ def main(argv):
         need(number <= 2147483647, "Issue number out of range")
         try:
             settings = (*configuration(), number, "Backlog" if admission else "Ready")
-        except (ValueError, policy.SchemaError, policy.ValidationError, OSError):
+        except (ValueError, policy.SchemaError, policy.ValidationError, OSError, subprocess.SubprocessError, RuntimeError):
             raise Unknown("invalid policy or board binding") from None
         # Compare the full supporting history, but publish only the decision evidence.
         observation = observe(*settings)

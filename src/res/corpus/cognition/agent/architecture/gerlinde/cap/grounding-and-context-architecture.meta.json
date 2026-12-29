@@ -1,7 +1,6 @@
 {
   "id": "grounding-and-context-architecture",
   "version": "0.1.1",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "architecture-decision-rigor"

@@ -1,7 +1,6 @@
 {
   "id": "architecture-decision-rigor",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "domain-modeling-rigor"
   ],

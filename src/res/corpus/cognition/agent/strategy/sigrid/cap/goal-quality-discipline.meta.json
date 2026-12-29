@@ -1,7 +1,6 @@
 {
   "id": "goal-quality-discipline",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "critical-peer-discipline"
   ],

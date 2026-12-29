@@ -1,7 +1,6 @@
 {
   "id": "application-integration-architecture",
   "version": "0.1.2",
-  "owner": "nemron",
   "requires": [
     "architecture-decision-rigor"
   ],

@@ -1,7 +1,6 @@
 {
   "id": "function-ownership-allocation",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "function-extraction"
   ],

@@ -1,7 +1,6 @@
 {
   "id": "property-graph-modeling",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "domain-modeling-rigor"
   ],

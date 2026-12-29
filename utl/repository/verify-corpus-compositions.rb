@@ -1,6 +1,5 @@
 #!/usr/bin/env ruby
 # Validate the reusable profiles against the inventory identified by each import.
-require 'digest'
 require 'open3'
 require 'set'
 require_relative 'pinned-data'
@@ -58,21 +57,16 @@ class CorpusCompositions
   end
 
   def blob_id(path)
-    @hashes[path] ||= begin
-      bytes = contents(path)
-      Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b + bytes)
-    end
+    @hashes[path] ||= PinnedData.blob_id(contents(path))
   end
 
   def check_copy(path, oid, local)
-    bytes = contents(local)
-    matches = if path.end_with?('.meta.yaml')
-                @legacy[oid] ||= PinnedData.mapping(PinnedData.legacy_json(git('cat-file', 'blob', oid)))
-                @legacy[oid].eql?(PinnedData.mapping(bytes))
-              else
-                blob_id(local) == oid
-              end
-    raise Invalid, "#{local} differs from pinned inventory" unless matches
+    return if !path.end_with?('.meta.yaml') && blob_id(local) == oid
+    if path.end_with?('.meta.yaml', '.meta.json')
+      original = @legacy[oid] ||= git('cat-file', 'blob', oid)
+      return if PinnedData.historical_copy?(path, oid, original, contents(local))
+    end
+    raise Invalid, "#{local} differs from pinned inventory"
   end
 
   def unavailable(detail)
@@ -175,7 +169,7 @@ class CorpusCompositions
           check_copy(path, entries[path].last, local)
           expected << local
         end
-        metadata = PinnedData.mapping(contents(directory + id + '.meta.json'))
+        metadata = PinnedData.current_metadata(contents(directory + id + '.meta.json'))
         raise Invalid, "#{meta} declares a different id" unless metadata['id'] == id
         conflicts[id] = ids(metadata.fetch('conflicts', []), 'conflicts')
         ids(metadata.fetch('requires', []), 'requires').each { |dep| walk.call(dep, pending + [id]) }

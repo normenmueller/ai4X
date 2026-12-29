@@ -15,7 +15,7 @@
 | What is the current assignment, status or approval? | GitHub Issues, Projects, pull requests and their histories | A fresh session can verify the decision at its source. |
 | Does a consumer need an offline snapshot? | Generate JSON with the source and observation time only when required. | The snapshot can be discarded and rebuilt. It grants no authority. |
 
-For a concrete decision, follow [Who moved the Story to Ready?](README.md#who-moved-the-story-to-ready). The [project policy](../../../.ai4x/governance/work-authority.json) owns the rule. GitHub owns the event. The [binding](../../../.ai4x/binding/work-continuity.json) stores a lookup route. Maintaining a second status file would leave a returning agent with two potentially different answers.
+For a concrete decision, follow [Who moved the Story to Ready?](README.md#who-moved-the-story-to-ready). The [project policy](../../../.ai4x/governance/work-authority.json) owns the rule. GitHub owns the event. The [binding](../../../.ai4x/binding/github.json) stores a lookup route. Maintaining a second status file would leave a returning agent with two potentially different answers.
 
 ## Three layers of the Corpus
 
@@ -31,7 +31,7 @@ The [baseline](https://github.com/normenmueller/ai4X/tree/65c76161e96a4f9b713c85
 
 | Project Memory group under `.ai4x/` | Decision and authoritative source | Who uses it and why |
 | --- | --- | --- |
-| `STATE.md`, `binding/work-continuity.md` | Consolidate the stable lookup in `binding/work-continuity.json`. Move the explanation to `operation/session-continuity.md`. | The session reader checks the branch and repository before remote access. A direct assignment without an Issue uses the verified topic commit message as its historical return point. |
+| `STATE.md`, `binding/work-continuity.md` | Consolidate the stable lookup in `binding/github.json`. Move the explanation to `operation/session-continuity.md`. | The session reader checks the branch and repository before remote access. A direct assignment without an Issue uses the verified topic commit message as its historical return point. |
 | Eight `agent/*/ROLE.md` files | Split selection, version and provenance into sibling `cap.compose.json` files. | The project verifier checks source pairs without parsing Markdown tables. |
 | `TEAM.md`, `CONTEXT.md` | Split assignments and routes into `team.json` and `startup.json`. | Agents resolve profiles and context directly. The policy checker verifies targets and headings. |
 | `governance/work-authority.md` | Split actors, risks, reserved actions and moves into the sibling JSON policy. | The checker can reject agent ownership of a reserved move. A human assesses scope and evidence. |
@@ -56,6 +56,6 @@ make structure-check
 make verify
 ```
 
-The audit compares old Git objects with the converted files. Calendar dates become ISO date strings. Known source annotations become explicit metadata. The [historical reader](../../../utl/repository/pinned-data.rb) handles old pinned YAML objects. Active files use JSON. For a historical pair, verify the original revision and bytes before comparing normalized values. New JSON copies and unchanged descriptions use byte equality. A pinned copy records an earlier selection and is refreshed through its source.
+The audit compares old Git objects with the converted files. Calendar dates become ISO date strings. Known source annotations become explicit metadata. The [historical reader](../../../utl/repository/pinned-data.rb) verifies the original metadata bytes against the pinned Git object ID before comparing a migrated copy. For historical YAML it compares converted values after dropping the obsolete top-level `owner` field. For JSON it requires byte equality outside that field’s original line. Descriptions always use byte equality. A pinned copy records an earlier selection and is refreshed through its source.
 
 The [offline checker](../../../.ai4x/utl/check_policy.py) validates local data. [Mutation tests](../../../utl/repository/tst/test-policy.py) exercise invalid inputs. A passing run provides no evidence of a particular GitHub event or of successful behavior on a hosted client. See the [design and evaluation plan](../../../.ai4x/context/hybrid-project-memory.md) for the separate experiments.

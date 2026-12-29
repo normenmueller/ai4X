@@ -219,11 +219,9 @@ class PolicyTests(unittest.TestCase):
                      "adoption-readiness-assessment", "adoption-roadmapping"):
             scoped = next((CORPUS / "cognition/capability").rglob(name + ".meta.json"))
             self.assertIn("AI application", policy.load(scoped)["source_scope"])
-        optional = deepcopy(meta)
-        del optional["owner"]
-        validator.validate({**optional, "migration_note": "Use the revised source."})
+        validator.validate({**meta, "migration_note": "Use the revised source."})
         for patch in ({"version": ""}, {"version": "1.0.0-01"}, {"requires": ["a", "a"]},
-                      {"sources": []}):
+                      {"sources": []}, {"owner": "example"}):
             with self.assertRaises(ValidationError):
                 validator.validate({**meta, **patch})
         with self.assertRaises(ValidationError):

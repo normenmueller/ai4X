@@ -1,7 +1,6 @@
 {
   "id": "category-theoretic-reasoning",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [],
   "conflicts": [],
   "do_not_use_when": [

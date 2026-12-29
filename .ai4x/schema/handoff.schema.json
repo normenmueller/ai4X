@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "ai4X uses its own GitHub reader for external handoff.",
+  "const": {
+    "state": "external",
+    "binding": "../binding/github.json"
+  }
+}

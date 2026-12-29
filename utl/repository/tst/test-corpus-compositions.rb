@@ -170,11 +170,42 @@ class CorpusCompositionsTest < Minitest::Test
     end
   end
 
+  def test_historical_json_omits_only_the_owner_line
+    fixture do
+      original = JSON.parse(File.read("#{INV}/group/c.meta.json"))
+      current = original.merge('sources' => [{'url' => 'https://example.org'}], 'source_scope' => 'Example')
+      historical = JSON.pretty_generate({ 'owner' => 'former' }.merge(current))
+      path = "#{INV}/group/c.meta.json"
+      write(path, historical)
+      rev = commit('Publish a historical JSON inventory')
+      oid = git('hash-object', path)
+      assert_raises(PinnedData::Invalid) do
+        PinnedData.historical_copy?(path, oid, historical.sub('former', 'other'), JSON.pretty_generate(current))
+      end
+      tree = git('rev-parse', "#{rev}:#{INV}")
+      local = "#{CAP}/c.meta.json"
+      write(local, JSON.pretty_generate(current))
+      [{ 'ref' => rev }, { 'inventory_tree' => tree }].each do |pin|
+        manifest(pin)
+        assert_empty audit.errors
+        assert_empty audit.unverified
+      end
+      [historical, JSON.pretty_generate(current) + "\n",
+       JSON.pretty_generate(current.merge('sources' => [])),
+       JSON.pretty_generate(current.merge('source_scope' => 'Different'))].each do |edited|
+        write(local, edited)
+        refute_empty audit.errors
+      end
+    end
+  end
+
   def test_legacy_inventory_keeps_its_pin_and_detects_edited_json
     fixture(PREVIOUS) do
       %w[a b c].each do |id|
         json = "#{PREVIOUS}/group/#{id}.meta.json"
-        write(json.sub(/json$/, 'yaml'), JSON.parse(File.read(json)).to_yaml)
+        metadata = JSON.parse(File.read(json))
+        metadata['owner'] = 'former' if id == 'c'
+        write(json.sub(/json$/, 'yaml'), metadata.to_yaml)
         File.unlink(json)
       end
       rev = commit('Publish a YAML inventory')

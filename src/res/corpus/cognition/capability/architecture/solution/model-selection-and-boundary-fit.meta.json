@@ -1,7 +1,6 @@
 {
   "id": "model-selection-and-boundary-fit",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "strategic-fit"

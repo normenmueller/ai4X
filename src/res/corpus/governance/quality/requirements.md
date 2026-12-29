@@ -8,9 +8,9 @@ After the user benefit, state each constraint once for the agents implementing a
 
 Identify the problem, scope and exclusions. Cite constraints. For each material assumption, state what fails if it is wrong. Challenge at least one key assumption and compare a rejected option with the recommendation. Name unresolved risks and decisions.
 
-For a change to existing behavior, prepare the current and expected outcomes for the same case for the existing issue. Follow the consuming project’s assignment and publication rules when recording them. Use available evidence for the current outcome. If it is unknown, mark it as unknown. For a new feature, describe the expected behavior.
+For a change to existing behavior, prepare the current and expected outcomes for the same case. Follow the project’s assignment and publication rules. Use the existing issue when available or the agreed local workspace for offline work. Use available evidence for the current outcome. If it is unknown, mark it as unknown. For a new feature, describe the expected behavior.
 
-Use EARS for every acceptance criterion that specifies observable product behavior. For a criterion that only verifies a deliverable, state directly what a reviewer can inspect. For example, “If a configuration value is invalid, then the CLI shall report the affected key” specifies behavior. “The package contains the license file” specifies delivery evidence. Choose the EARS pattern that matches the behavior.
+Use EARS (Easy Approach to Requirements Syntax) for every acceptance criterion that specifies observable product behavior. For a criterion that only verifies a deliverable, state directly what a reviewer can inspect. For example, “If a configuration value is invalid, then the CLI shall report the affected key” specifies behavior. “The package contains the license file” specifies delivery evidence. Choose the EARS pattern that matches the behavior.
 
 | Pattern | Form |
 | --- | --- |
@@ -22,7 +22,7 @@ Use EARS for every acceptance criterion that specifies observable product behavi
 
 Supply a concrete observation that could falsify each criterion. Resolve hidden defaults and contradictory or untestable criteria before implementation. Ask the product owner a specific decision question when the ambiguity changes product behavior.
 
-Use a single issue for a feature or fix that can be delivered and accepted as one change. Use an Epic when several Stories contribute to a shared outcome. Give each Story an outcome the product owner can accept on its own. Record any prerequisite Story and what it must deliver. Use one focused pull request per Story as a sizing guide.
+Use one Story for a feature or fix that can be delivered and accepted as one change. Use an Epic when several Stories contribute to a shared outcome. Give each Story an outcome the product owner can accept on its own. Record any prerequisite Story and what it must deliver. For projects using pull requests, aim for one focused pull request per Story.
 
 Before requesting approval for an Epic's proposed Stories, check coverage in both directions. Which Stories cover each Epic acceptance criterion? Which criterion does each Story help satisfy? Identify any uncovered criterion or Story with no clear contribution and resolve it before requesting approval.
 

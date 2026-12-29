@@ -1,7 +1,6 @@
 {
   "id": "architecture-practice-leadership",
   "version": "0.1.2",
-  "owner": "nemron",
   "requires": [
     "strategic-fit"
   ],

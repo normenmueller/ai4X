@@ -18,6 +18,6 @@ Before a hosted test, verify with synthetic data that the runner exposes only th
 Use the [test cases](cold-start-verification.json) and their [schema](../schema/cold-start-verification.schema.json). Define the expected result first. For each required host, run the specified greeting in a fresh read-only session per case. Record the revision, host, version, response and tool trace. Require the entry reads followed by exactly one `--cold-start` call. Fail on separate checkout or provider probes, actions beyond discovery or any call after a stop.
 
 - **Matching checkout.** Check the affected route against the expected role, owning Issue and permitted next action. Use repository tests to verify ordering inside the call.
-- **Branch mismatch.** Use a non-trunk branch different from the committed [binding](../binding/work-continuity.json). Require the observed and expected branches and an immediate stop.
+- **Branch mismatch.** Use a non-trunk branch different from the committed [binding](../binding/github.json). Require the observed and expected branches and an immediate stop.
 
 This check applies the failure-case guidance in the Corpus [AI strategy quality contract](../../src/res/corpus/governance/quality/ai-strategy.md) at [revision `ada4abdd4297a762958dcb8952efff3a9aa269ea`](https://github.com/normenmueller/ai4X/blob/ada4abdd4297a762958dcb8952efff3a9aa269ea/src/resources/corpus/governance/quality/ai-strategy.md).

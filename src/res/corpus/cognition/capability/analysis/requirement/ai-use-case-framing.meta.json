@@ -1,7 +1,6 @@
 {
   "id": "ai-use-case-framing",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "strategy-diagnosis"

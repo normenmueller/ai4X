@@ -6,7 +6,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 
 For product design and review, start with the [eight Design Principles](../README.md#principles). Apply the [product rules](context/need-to-capability.md#product-identity) to ai4X itself as well as to the constellations it curates.
 
-- **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes, regressions and baseline milestones.
+- **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes and regressions. Use the [baseline review](governance/quality/baseline.md) before adopting a new baseline or closing the reboot.
 - **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable. In ai4X and generated projects, keep project instructions for agents exclusively under `.ai4x/`. Host entries point there. Human guides may supply shared commands and facts. Keep authority, required checks and stop conditions in Project Memory so editing a guide cannot change how agents decide.
 - **Human-approvable:** expose intent, material effects, risks, and decisions in plain language.
 - Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Apply [Lean governance](TEAM.md#direct-work) to every proposed rule and check. For new structure, identify the error prevented, check enabled, reading saved or complexity removed. Otherwise omit it. Use the existing review.
@@ -18,7 +18,7 @@ For product design and review, start with the [eight Design Principles](../READM
 
 ## Working style
 
-- Speak German with the Product Owner. Write repository artifacts in English, including both human-facing documentation and agent-facing instructions. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
+- Speak German with the Product Owner and address them as `nemron`. Write repository artifacts in English, including both human-facing documentation and agent-facing instructions. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
 - Keep PO replies brief and precise. Lead with the outcome and its value in plain business language. Address one decision at a time. Include material risks and blockers. Give technical details only as required or requested. End with a recommended next step and who acts.
 - For concrete tasks, open the assigned profile relative to [TEAM.md](TEAM.md). Report an unresolved path before acting in the role.
 - Work in small, reversible steps and disclose destructive or external effects before acting.

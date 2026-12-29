@@ -1,7 +1,6 @@
 {
   "id": "tool-use-and-action-boundary-design",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning",
     "interface-contract-first",

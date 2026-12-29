@@ -6,7 +6,7 @@ Use this decision when authoring, migrating or reviewing Project Memory and Corp
 
 At [revision 7cf76e4](https://github.com/normenmueller/ai4X/tree/7cf76e4740116a2b0e16cf86209d1dd85dacba24), Project Memory contained 70 Markdown and 48 YAML files. The Corpus contained 307 Markdown and 286 YAML files. Neither tree contained JSON files. The count covers tracked files in `.ai4x/` and `src/res/corpus/`. It includes copies bound to specific revisions.
 
-The existing split already helps. A capability's Markdown explains its purpose and trigger. Its metadata records its identity and relationships. Seventeen profile manifests select capabilities from pinned inventories. The comparison design uses JSON for role selection, startup files and transition prerequisites. A useful test is to omit the owner reference, then supply a well-formed but invented one. A structural check can reject the omission. Verifying the reference requires separate evidence.
+The existing split already helps. A capability's Markdown explains its purpose and trigger. Its metadata records its identity and relationships. Seventeen profile manifests select capabilities from pinned inventories. The comparison design uses JSON for role selection, startup files and transition prerequisites. A useful test is to omit the project binding, then supply a well-formed but invented one. A structural check can reject the omission. Verifying the reference requires separate evidence.
 
 ## 2. Choose the format by function
 
@@ -49,7 +49,7 @@ Prioritize the switch to JSON. Introduce a new group of structured files in JSON
 
 A common representation lets consumers share schemas, fixtures and validation logic. Conversion costs include updating readers, preserving types and proving that references to historical inventories still resolve.
 
-Preserve meaning across the conversion. A renamed file can have different bytes even when its decoded fields agree. Validate the original against its pinned revision, then compare the converted values and selected capabilities. Preserve version history and cite the conversion evidence. Treat the [existing schema proposal](../../src/res/corpus/schema/capability-meta.schema.json) as a draft. Changing formats cannot approve new requirements.
+Preserve meaning across the conversion. A renamed file can have different bytes even when its decoded fields agree. Validate the original against its pinned revision, then compare the converted values and selected capabilities. Preserve version history and cite the conversion evidence. Keep the [obsolete schema proposal](../../src/res/corpus/schema/capability-meta.schema.json) as historical evidence only. Changing formats cannot approve new requirements.
 
 ## 6. Verify adoption
 

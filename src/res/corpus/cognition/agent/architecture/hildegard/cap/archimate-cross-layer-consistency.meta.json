@@ -1,7 +1,6 @@
 {
   "id": "archimate-cross-layer-consistency",
   "version": "0.2.2",
-  "owner": "nemron",
   "requires": [],
   "conflicts": [],
   "do_not_use_when": [

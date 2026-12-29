@@ -5,10 +5,15 @@ import os
 from pathlib import Path
 import re
 import resource
+import runpy
 import subprocess
 import sys
 import tempfile
 import unittest
+
+
+ROOT = Path(__file__).resolve().parents[3]
+HANDOFF = ".ai4x/coordination/handoff.json"
 
 
 def snapshot(root, exclude=None):
@@ -361,7 +366,7 @@ class SpawnTest(unittest.TestCase):
         self.assertIsNotNone(alert)
         for topic in ("priorities", "approve", "accept", "alone", "delegation"):
             self.assertIn(topic, alert.group(1).lower())
-        self.assertIn("(.ai4x/work.md#authority)", alert.group(1))
+        self.assertIn("(.ai4x/governance/work-authority.md#authority)", alert.group(1))
         self.assertIn("(.ai4x/release.json)", readme)
         for link in re.findall(r"\]\(([^)]+)\)", readme):
             path, _, anchor = link.partition("#")
@@ -375,20 +380,84 @@ class SpawnTest(unittest.TestCase):
         repo = self.fresh("guidance")
         self.created(repo, ".", cwd=repo)
         memory = repo / ".ai4x"
-        headings = {line[3:].lower().replace(" ", "-") for line in (memory / "work.md").read_text().splitlines()
-                    if line.startswith("## ")}
-        for source, sections in {
-            "BEHAVIOR.md": ("authority", "delivery"),
-            "CONTEXT.md": ("authority",),
-            "TEAM.md": ("authority", "agent-facing-changes"),
-            "agent/ai-strategy/ROLE.md": ("agent-facing-changes",),
-            "agent/requirements/ROLE.md": ("refinement",),
+        for path in ["state.json", "work.md", "requirements.md", "binding", "local", "generated",
+                     "intent", "assurance", "record", "context/architecture.md"]:
+            self.assertFalse((memory / path).exists(), path)
+        for path in ["TEAM.md", "team.json", "context/project.md", "coordination/work-management.md",
+                     "coordination/collaboration.md", "governance/quality/agentic-artifacts.md",
+                     "governance/quality/requirements.md", "operation/delivery.md"]:
+            self.assertEqual((memory / path).read_bytes(), (ROOT / ".ai4x" / path).read_bytes(), path)
+        for document in memory.rglob("*.md"):
+            if document.name == "attribution.md":
+                continue
+            for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
+                path, _, anchor = link.partition("#")
+                target = (document.parent / path).resolve() if path else document
+                if target == repo / "README.md":
+                    continue
+                self.assertTrue(target.is_relative_to(memory) and target.is_file(), (document, link))
+                if anchor:
+                    headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
+                    self.assertIn(anchor, [h.lower().replace(" ", "-") for h in headings], link)
+        for source, links in {
+            "BEHAVIOR.md": ("coordination/work-management.md", "operation/delivery.md"),
+            "CONTEXT.md": ("context/project.md", "governance/work-authority.md"),
+            "TEAM.md": ("coordination/collaboration.md", "governance/quality/agentic-artifacts.md"),
+            "agent/ai-strategy/ROLE.md": ("../../governance/quality/agentic-artifacts.md",),
+            "agent/requirements/ROLE.md": ("../../coordination/work-management.md#refinement",
+                                           "../../governance/quality/requirements.md"),
         }.items():
-            document = memory / source
-            for section in sections:
-                link = os.path.relpath(memory / "work.md", document.parent) + "#" + section
-                self.assertIn(f"]({link})", document.read_text(), source)
-                self.assertIn(section, headings)
+            for link in links:
+                self.assertIn("](" + link, (memory / source).read_text(), source)
+
+    def test_local_requirement_rules_follow_the_corpus(self):
+        path = "governance/quality/requirements.md"
+        source = (ROOT / "src/res/corpus" / path).read_text()
+        self.assertEqual((ROOT / ".ai4x" / path).read_text(), source.replace("Draft for review.\n\n", "", 1))
+
+    def test_role_projection_preserves_every_instruction(self):
+        project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]
+        reviewer = ".ai4x/agent/critical-reviewer/ROLE.md"
+        adviser = ".ai4x/agent/principal-adviser/ROLE.md"
+        for target, body in [(reviewer, "Check the first case.\nThe reviewer retains a [pre-squash note](test).\n"
+                                        "Check the last case.\n"),
+                             (adviser, "Advise concisely in the project language.\n"),
+                             (".ai4x/TEAM.md", "Use the selected team.\n"),
+                             (".ai4x/governance/quality/agentic-artifacts.md", "Check neighboring routes.\n")]:
+            with self.subTest(target=target):
+                result = project(lambda path: body if path == target else (ROOT / path).read_text())
+                self.assertEqual(result[target], body)
+
+    def test_source_reference_is_not_a_project_identity(self):
+        check = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["check_identity"]
+        citation = {"url": "https://github.com/normenmueller/o2i"}
+        check("test.meta.json", json.dumps({"sources": [citation]}))
+        for extra in ({"owner": "anyone"}, {"requires": ["nemron"]}, {"source_scope": "gertrud-ai4x"}):
+            with self.assertRaises(ValueError):
+                check("test.meta.json", json.dumps({"sources": [citation], **extra}))
+        with self.assertRaises(ValueError):
+            check("ROLE.md", "Delegate to normenmueller")
+
+    def test_team_matches_selected_release(self):
+        repo = self.fresh("team")
+        self.created(repo, ".", cwd=repo)
+        for role in json.loads((repo / ".ai4x/team.json").read_text())["roles"].values():
+            path = Path(".ai4x") / role
+            self.assertEqual((repo / path).read_bytes(), (ROOT / path).read_bytes(), path)
+            self.assertNotIn("pre-squash", (repo / path).read_text())
+            self.assertNotIn("concise German", (repo / path).read_text())
+            manifest = path.parent / "cap.compose.json"
+            selected = json.loads((ROOT / manifest).read_text())["capabilities"]
+            actual = json.loads((repo / manifest).read_text())["capabilities"]
+            self.assertEqual(selected.keys(), actual.keys())
+            for key, pin in actual.items():
+                self.assertEqual(pin["origin"], selected[key])
+                for suffix in (".md", ".meta.json"):
+                    file = path.parent / "cap" / (key + suffix)
+                    self.assertEqual((repo / file).read_bytes(), (ROOT / file).read_bytes(), file)
+                meta = json.loads((repo / file).read_text())
+                self.assertNotIn("owner", meta)
+                self.assertIn("sources", meta)
 
     def test_self_application_and_local_handoff(self):
         repo = self.fresh("ai4X")
@@ -396,7 +465,7 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(self.git(repo, "ls-files"), "")
         self.assertEqual(self.git(repo, "rev-list", "--all"), "")
         initial = {"state": "not_started"}
-        self.assertEqual(json.loads((repo / ".ai4x/state.json").read_text()), initial)
+        self.assertEqual(json.loads((repo / HANDOFF).read_text()), initial)
         provenance = (repo / ".ai4x/release.json").read_bytes()
         self.assertRegex(json.loads(provenance)["template"], r"^sha256:[0-9a-f]{64}$")
         (repo / "README.md").write_text("# A project of my own\n")
@@ -405,10 +474,10 @@ class SpawnTest(unittest.TestCase):
         copy = self.clean_copy(repo, "first")
         memory = copy / ".ai4x"
         self.assertEqual((memory / "release.json").read_bytes(), provenance)
-        self.assertEqual(json.loads((memory / "state.json").read_text()), initial)
+        self.assertEqual(json.loads((copy / HANDOFF).read_text()), initial)
         for directory in ("doc", "src", "utl"):
             self.assertTrue((copy / directory).is_dir(), directory)
-        for name in (".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md", ".ai4x/work.md"):
+        for name in (".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md", ".ai4x/coordination/work-management.md"):
             self.assertTrue((copy / name).read_text().strip(), name)
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())
@@ -419,7 +488,7 @@ class SpawnTest(unittest.TestCase):
             for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):
                 self.assertIn(path, instructions)
                 self.assertTrue((copy / path).is_file())
-        # A local project must resolve the operating model without the source tree.
+        # The committed copy must resolve the operating model without the source tree.
         for document in memory.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
                 if document == memory / "attribution.md" and link.startswith("https://"):
@@ -448,11 +517,17 @@ class SpawnTest(unittest.TestCase):
 
         handoff = {"state": "handoff", "last_result": "Created a project",
                    "current_goal": "Write a guide", "next_decision": "Who will read it?"}
-        (memory / "state.json").write_text(json.dumps(handoff))
-        self.git(copy, "add", ".ai4x/state.json")
-        self.commit(copy, "Pause")
-        resumed = self.clean_copy(copy, "resume")
-        self.assertEqual(json.loads((resumed / ".ai4x/state.json").read_text()), handoff)
+        # Simulate the user's two handoffs and check what survives each transfer.
+        for label, current in [("interim", dict(handoff, last_result="Outdated.")),
+                               ("resume", handoff)]:
+            (copy / HANDOFF).write_text(json.dumps(current))
+            self.git(copy, "add", HANDOFF)
+            self.commit(copy, "Pause")
+            copy = self.clean_copy(copy, label)
+            self.assertEqual(json.loads((copy / HANDOFF).read_text()), current)
+            self.assertEqual((copy / ".ai4x/release.json").read_bytes(), provenance)
+            self.assertFalse((copy / ".ai4x/state.json").exists())
+            self.assertFalse((copy / ".ai4x/binding").exists())
 
 
 if __name__ == "__main__":

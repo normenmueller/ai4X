@@ -252,7 +252,8 @@ def verify(repo):
     check_authority(project("governance/work-authority.json"))
     project("governance/quality/agentic-artifacts.json")
     project("governance/cold-start-verification.json")
-    project("binding/work-continuity.json")
+    project("coordination/handoff.json")
+    read(memory / "binding/github.json", memory / "schema/work-continuity.schema.json")
     index = read(corpus / "governance/index.json", corpus / "schema/governance-index.schema.json")
     for row in index["library"]:
         require_document(corpus / "governance", row["path"])

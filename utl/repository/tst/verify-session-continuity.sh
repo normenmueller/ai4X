@@ -44,12 +44,14 @@ make_fixture() {
   cp "$repository/.github/workflows/verify.yml" "$target/.github/workflows/verify.yml"
   cp "$repository/.ai4x/BEHAVIOR.md" "$target/.ai4x/BEHAVIOR.md"
   cp "$repository/.ai4x/CONTEXT.md" "$target/.ai4x/CONTEXT.md"
-  mkdir -p "$target/.ai4x/binding"
-  cp "$repository/.ai4x/binding/work-continuity.json" "$target/.ai4x/binding/work-continuity.json"
-  change "$target/.ai4x/binding/work-continuity.json" branch "$fixture_branch"
-  change "$target/.ai4x/binding/work-continuity.json" issue '#188'
+  mkdir -p "$target/.ai4x/binding" "$target/.ai4x/coordination"
+  cp "$repository/.ai4x/coordination/handoff.json" "$target/.ai4x/coordination/handoff.json"
+  touch "$target/.ai4x/coordination/work-management.md"
+  cp "$repository/.ai4x/binding/github.json" "$target/.ai4x/binding/github.json"
+  change "$target/.ai4x/binding/github.json" branch "$fixture_branch"
+  change "$target/.ai4x/binding/github.json" issue '#188'
   git -C "$target" init -q
-  git -C "$target" add .ai4x/binding/work-continuity.json
+  git -C "$target" add .ai4x/coordination/handoff.json .ai4x/binding/github.json
   for owner in team.json startup.json governance/work-authority.json; do
     cp "$repository/.ai4x/$owner" "$target/.ai4x/$owner"
   done
@@ -100,13 +102,13 @@ expect_failure() {
 
 valid=$scratch_root/valid
 make_fixture "$valid"
-change "$valid/.ai4x/binding/work-continuity.json" issue '#188'
+change "$valid/.ai4x/binding/github.json" issue '#188'
 "$verifier" "$valid" "$fixture_branch" clean | grep -F '#188' >/dev/null
-change "$valid/.ai4x/binding/work-continuity.json" issue 'none'
+change "$valid/.ai4x/binding/github.json" issue 'none'
 "$verifier" "$valid" "$fixture_branch" clean | grep -F 'direct PO assignment' >/dev/null
-change "$valid/.ai4x/binding/work-continuity.json" issue 'unknown'
+change "$valid/.ai4x/binding/github.json" issue 'unknown'
 expect_failure malformed-owner "$verifier" "$valid" "$fixture_branch" clean
-change "$valid/.ai4x/binding/work-continuity.json" issue 'signal:cold-start'
+change "$valid/.ai4x/binding/github.json" issue 'signal:cold-start'
 expect_failure label-on-topic-branch "$verifier" "$valid" "$fixture_branch" clean
 
 entry_source=$scratch_root/entry-source
@@ -114,10 +116,10 @@ make_git_fixture "$entry_source"
 entry_target=$entry_source/.ai4x/local/worktrees/entry
 git -C "$entry_source" worktree add -q -b "$fixture_branch" "$entry_target"
 write_active_pointer "$entry_source" '.ai4x/local/worktrees/entry' "$fixture_branch"
-entry_state=$entry_target/.ai4x/binding/work-continuity.json
+entry_state=$entry_target/.ai4x/binding/github.json
 # Pin the fixture binding independently of the development branch's current Issue.
 change "$entry_state" issue 'none'
-git -C "$entry_target" add .ai4x/binding/work-continuity.json
+git -C "$entry_target" add .ai4x/binding/github.json
 git -C "$entry_target" commit -q --allow-empty -m 'Bind fixture to direct assignment'
 expect_failure no-direct-return "$verifier" "$entry_target" --enter
 grep -F 'missing or ambiguous direct return point' "$scratch_root/no-direct-return.out" >/dev/null
@@ -136,7 +138,7 @@ done
 
 change "$entry_state" issue '#188'
 for change in unstaged staged; do
-  if test "$change" = staged; then git -C "$entry_target" add .ai4x/binding/work-continuity.json; fi
+  if test "$change" = staged; then git -C "$entry_target" add .ai4x/binding/github.json; fi
   "$verifier" "$entry_target" | grep -F 'active (#188,' >/dev/null
   for route in direct referred; do
     root=$entry_target
@@ -148,10 +150,10 @@ for change in unstaged staged; do
 done
 
 # A staged change is still ambiguous when the working file looks unchanged.
-git -C "$entry_target" show HEAD:.ai4x/binding/work-continuity.json >"$entry_state"
+git -C "$entry_target" show HEAD:.ai4x/binding/github.json >"$entry_state"
 expect_failure staged-only "$verifier" "$entry_target" --enter
 grep -F 'staged binding differs' "$scratch_root/staged-only.out" >/dev/null
-git -C "$entry_target" restore --source=HEAD --staged --worktree .ai4x/binding/work-continuity.json
+git -C "$entry_target" restore --source=HEAD --staged --worktree .ai4x/binding/github.json
 printf '\n' >> "$entry_state"
 "$verifier" "$entry_target" --enter | grep -F 'active (direct PO assignment,' >/dev/null
 "$verifier" "$entry_source" --enter | grep -F 'active-worktree (direct PO assignment,' >/dev/null
@@ -161,28 +163,28 @@ expect_failure entry-branch-drift "$verifier" "$entry_target" --enter
 grep -F "HEAD (branch=$fixture_branch, issue=none), worktree (branch=feature/other, issue=none)" "$scratch_root/entry-branch-drift.out" >/dev/null
 
 # The file can be tracked in the index without any binding at HEAD.
-git -C "$entry_target" rm -q --cached .ai4x/binding/work-continuity.json
+git -C "$entry_target" rm -q --cached .ai4x/binding/github.json
 git -C "$entry_target" commit -qm 'Remove committed fixture binding'
-git -C "$entry_target" add .ai4x/binding/work-continuity.json
+git -C "$entry_target" add .ai4x/binding/github.json
 expect_failure entry-no-head-state "$verifier" "$entry_target" --enter
 grep -F 'HEAD binding is unavailable' "$scratch_root/entry-no-head-state.out" >/dev/null
 
 # An ambiguous committed owner cannot be repaired silently by a working edit.
-git -C "$entry_target" show HEAD^:.ai4x/binding/work-continuity.json >"$entry_state"
+git -C "$entry_target" show HEAD^:.ai4x/binding/github.json >"$entry_state"
 duplicate_key "$entry_state"
-git -C "$entry_target" add .ai4x/binding/work-continuity.json
+git -C "$entry_target" add .ai4x/binding/github.json
 git -C "$entry_target" commit -qm 'Record ambiguous fixture binding'
-git -C "$entry_target" show HEAD~2:.ai4x/binding/work-continuity.json >"$entry_state"
+git -C "$entry_target" show HEAD~2:.ai4x/binding/github.json >"$entry_state"
 expect_failure entry-ambiguous-head "$verifier" "$entry_target" --enter
 grep -F 'duplicate JSON key' "$scratch_root/entry-ambiguous-head.out" >/dev/null
 
 # Even a manually restored working file cannot resolve competing index stages.
-git -C "$entry_target" add .ai4x/binding/work-continuity.json
+git -C "$entry_target" add .ai4x/binding/github.json
 git -C "$entry_target" commit -qm 'Restore fixture binding'
-binding_blob=$(git -C "$entry_target" rev-parse HEAD:.ai4x/binding/work-continuity.json)
-other_blob=$(git -C "$entry_target" rev-parse HEAD^:.ai4x/binding/work-continuity.json)
-git -C "$entry_target" rm -q --cached .ai4x/binding/work-continuity.json
-printf '100644 %s 2\t.ai4x/binding/work-continuity.json\n100644 %s 3\t.ai4x/binding/work-continuity.json\n' "$binding_blob" "$other_blob" |
+binding_blob=$(git -C "$entry_target" rev-parse HEAD:.ai4x/binding/github.json)
+other_blob=$(git -C "$entry_target" rev-parse HEAD^:.ai4x/binding/github.json)
+git -C "$entry_target" rm -q --cached .ai4x/binding/github.json
+printf '100644 %s 2\t.ai4x/binding/github.json\n100644 %s 3\t.ai4x/binding/github.json\n' "$binding_blob" "$other_blob" |
   git -C "$entry_target" update-index --index-info
 expect_failure entry-unmerged-index "$verifier" "$entry_target" --enter
 grep -F 'binding has unresolved merge stages' "$scratch_root/entry-unmerged-index.out" >/dev/null
@@ -191,21 +193,21 @@ untracked_source=$scratch_root/untracked-source
 make_git_fixture "$untracked_source"
 git -C "$untracked_source" switch -q -c "$fixture_branch"
 "$verifier" "$untracked_source" | grep -F "session-continuity: active (" >/dev/null
-git -C "$untracked_source" rm -q --cached .ai4x/binding/work-continuity.json
-test -f "$untracked_source/.ai4x/binding/work-continuity.json"
+git -C "$untracked_source" rm -q --cached .ai4x/binding/github.json
+test -f "$untracked_source/.ai4x/binding/github.json"
 expect_failure untracked-source-state "$verifier" "$untracked_source"
 grep -F 'source binding is not tracked' "$scratch_root/untracked-source-state.out" >/dev/null
 
 provider=$scratch_root/provider
 make_git_fixture "$provider"
 git -C "$provider" switch -qc "$fixture_branch"
-binding=$provider/.ai4x/binding/work-continuity.json
+binding=$provider/.ai4x/binding/github.json
 change "$binding" repository other/repository
 expect_failure redirected-provider "$verifier" "$provider" --enter
 grep -F 'binding differs' "$scratch_root/redirected-provider.out" >/dev/null
 change "$binding" project_number string
 expect_failure invalid-project-number "$verifier" "$provider" --static
-git -C "$provider" restore .ai4x/binding/work-continuity.json
+git -C "$provider" restore .ai4x/binding/github.json
 touch "$provider/.ai4x/STATE.md"
 expect_failure competing-source "$verifier" "$provider" --enter
 rm "$provider/.ai4x/STATE.md"
@@ -237,16 +239,16 @@ make_fixture "$dormant"
 
 trunk_entry=$scratch_root/trunk-entry
 make_git_fixture "$trunk_entry"
-change "$trunk_entry/.ai4x/binding/work-continuity.json" branch 'trunk'
+change "$trunk_entry/.ai4x/binding/github.json" branch 'trunk'
 "$verifier" "$trunk_entry" trunk clean | grep -F 'read-only entry' >/dev/null
-git -C "$trunk_entry" add .ai4x/binding/work-continuity.json
+git -C "$trunk_entry" add .ai4x/binding/github.json
 git -C "$trunk_entry" commit -q -m "Bind fixture to trunk"
 git -C "$trunk_entry" config status.showUntrackedFiles no
 touch "$trunk_entry/untracked"
 expect_failure dirty-trunk-entry "$verifier" "$trunk_entry"
 
 rm "$trunk_entry/untracked"
-change "$trunk_entry/.ai4x/binding/work-continuity.json" issue 'signal:cold-start'
+change "$trunk_entry/.ai4x/binding/github.json" issue 'signal:cold-start'
 expect_failure uncommitted-label-binding "$verifier" "$trunk_entry" --enter
 grep -F 'binding differs' "$scratch_root/uncommitted-label-binding.out" >/dev/null
 git -C "$trunk_entry" commit -qam 'Bind trunk to the Cold Start label'
@@ -279,23 +281,23 @@ expect_failure dirty-trunk "$verifier" "$dirty_trunk" trunk dirty
 
 duplicate_issue=$scratch_root/duplicate-issue
 make_fixture "$duplicate_issue"
-duplicate_key "$duplicate_issue/.ai4x/binding/work-continuity.json"
+duplicate_key "$duplicate_issue/.ai4x/binding/github.json"
 expect_failure duplicate-issue "$verifier" "$duplicate_issue" "$fixture_branch" clean
 grep -F 'duplicate JSON key' "$scratch_root/duplicate-issue.out" >/dev/null
 
 live_status=$scratch_root/live-status
 make_fixture "$live_status"
-change "$live_status/.ai4x/binding/work-continuity.json" status "In progress"
+change "$live_status/.ai4x/binding/github.json" status "In progress"
 expect_failure live-status "$verifier" "$live_status" "$fixture_branch" clean
 
 bad_state_branch=$scratch_root/bad-state-branch
 make_fixture "$bad_state_branch"
-change "$bad_state_branch/.ai4x/binding/work-continuity.json" branch '../escape'
+change "$bad_state_branch/.ai4x/binding/github.json" branch '../escape'
 expect_failure bad-state-branch "$verifier" "$bad_state_branch" "$fixture_branch" clean
 
 absolute_state_path=$scratch_root/absolute-state-path
 make_fixture "$absolute_state_path"
-printf '\n- /Users/person/unsafe\n' >> "$absolute_state_path/.ai4x/binding/work-continuity.json"
+printf '\n- /Users/person/unsafe\n' >> "$absolute_state_path/.ai4x/binding/github.json"
 expect_failure absolute-state-path "$verifier" "$absolute_state_path" "$fixture_branch" clean
 
 persisted_credentials=$scratch_root/persisted-credentials
@@ -326,7 +328,7 @@ make_git_fixture "$provider_source"
 provider_target=$provider_source/.ai4x/local/worktrees/alternate
 git -C "$provider_source" worktree add -q -b "$fixture_branch" "$provider_target"
 write_active_pointer "$provider_source" '.ai4x/local/worktrees/alternate' "$fixture_branch"
-change "$provider_target/.ai4x/binding/work-continuity.json" project_owner other
+change "$provider_target/.ai4x/binding/github.json" project_owner other
 git -C "$provider_target" commit -qam 'Use a different project owner'
 expect_failure conflicting-provider "$verifier" "$provider_source" --enter
 grep -F 'repository or project differs' "$scratch_root/conflicting-provider.out" >/dev/null
@@ -334,6 +336,11 @@ grep -F 'repository or project differs' "$scratch_root/conflicting-provider.out"
 # The target branch can still own the committed pre-migration entry layout.
 old_target=$safe_active/.ai4x/local/worktrees/188
 git -C "$old_target" restore .ai4x/agent/principal-adviser/ROLE.md
+git -C "$old_target" rm -q .ai4x/coordination/handoff.json
+git -C "$old_target" mv .ai4x/binding/github.json .ai4x/binding/work-continuity.json
+git -C "$old_target" commit -qm 'Refer to the previous JSON binding'
+"$verifier" "$safe_active" --enter | grep -F 'active-worktree' >/dev/null
+expect_failure previous-source "$verifier" "$old_target" --enter
 git -C "$old_target" rm -q .ai4x/binding/work-continuity.json
 cat >"$old_target/.ai4x/STATE.md" <<EOF
 # ai4X Work State
@@ -392,7 +399,7 @@ make_git_fixture "$wrong_target_state"
 mkdir -p "$wrong_target_state/.ai4x/local/worktrees"
 git -C "$wrong_target_state" worktree add -q -b "$fixture_branch" \
   "$wrong_target_state/.ai4x/local/worktrees/188"
-change "$wrong_target_state/.ai4x/local/worktrees/188/.ai4x/binding/work-continuity.json" branch 'feature/other'
+change "$wrong_target_state/.ai4x/local/worktrees/188/.ai4x/binding/github.json" branch 'feature/other'
 write_active_pointer "$wrong_target_state" '.ai4x/local/worktrees/188' \
   "$fixture_branch"
 expect_failure wrong-target-state "$verifier" "$wrong_target_state" trunk clean
@@ -402,7 +409,7 @@ make_git_fixture "$untracked_target_state"
 mkdir -p "$untracked_target_state/.ai4x/local/worktrees"
 git -C "$untracked_target_state" worktree add -q -b "$fixture_branch" \
   "$untracked_target_state/.ai4x/local/worktrees/188"
-git -C "$untracked_target_state/.ai4x/local/worktrees/188" rm -q --cached .ai4x/binding/work-continuity.json
+git -C "$untracked_target_state/.ai4x/local/worktrees/188" rm -q --cached .ai4x/binding/github.json
 write_active_pointer "$untracked_target_state" '.ai4x/local/worktrees/188' \
   "$fixture_branch"
 expect_failure untracked-target-state "$verifier" "$untracked_target_state" trunk clean
@@ -413,7 +420,7 @@ mkdir -p "$absolute_target_state/.ai4x/local/worktrees"
 git -C "$absolute_target_state" worktree add -q -b "$fixture_branch" \
   "$absolute_target_state/.ai4x/local/worktrees/188"
 printf '\n- /Users/person/unsafe\n' >> \
-  "$absolute_target_state/.ai4x/local/worktrees/188/.ai4x/binding/work-continuity.json"
+  "$absolute_target_state/.ai4x/local/worktrees/188/.ai4x/binding/github.json"
 write_active_pointer "$absolute_target_state" '.ai4x/local/worktrees/188' \
   "$fixture_branch"
 expect_failure absolute-target-state "$verifier" "$absolute_target_state" trunk clean
@@ -514,7 +521,7 @@ trace = tmp / "git.trace"
 env["GIT_TRACE2_EVENT"] = str(trace)
 check(root, [], "feature/not-trunk differs from committed branch trunk")
 commands = [line["argv"][3:] for line in map(json.loads, trace.read_text().splitlines()) if line["event"] == "start"]
-assert commands == [["branch", "--show-current"], ["show", "HEAD:.ai4x/binding/work-continuity.json"]], commands
+assert commands == [["branch", "--show-current"], ["show", "HEAD:.ai4x/binding/github.json"]], commands
 del env["GIT_TRACE2_EVENT"]
 subprocess.run(["git", "switch", "-q", "trunk"], cwd=root, check=True)
 (root / "dirty").touch()
@@ -691,7 +698,7 @@ subprocess.run(["git", "clone", "-q", str(root), other], check=True)
 
 
 def commit(route, *extra, directory=other, topic=branch):
-    binding = directory / ".ai4x/binding/work-continuity.json"
+    binding = directory / ".ai4x/binding/github.json"
     data = json.loads(binding.read_bytes())
     data.update(branch=topic, issue=route)
     binding.write_text(json.dumps(data))
@@ -702,6 +709,38 @@ def commit(route, *extra, directory=other, topic=branch):
 commit("#188")
 check(other, [], "dormant")
 subprocess.run(["git", "switch", "-qc", branch], cwd=other, check=True)
+selector = other / ".ai4x/coordination/handoff.json"
+original = selector.read_bytes()
+for invalid in ('{"state":"local"}', '{"state":"external","binding":"../binding/other.json"}',
+                '{"state":"external","binding":"../binding/github.json","issue":"#188"}'):
+    selector.write_text(invalid)
+    check(other, [], "invalid handoff")
+selector.write_text('{"state":"local","state":"external","binding":"../binding/github.json"}')
+check(other, [], "duplicate JSON key")
+selector.unlink()
+check(other, [], "missing handoff")
+selector.symlink_to(root / ".ai4x/coordination/handoff.json")
+check(other, [], "symlink")
+selector.unlink()
+selector.write_text('{"state":"local"}')
+subprocess.run(["git", "add", str(selector)], cwd=other, check=True)
+selector.write_bytes(original)
+check(other, [], "invalid handoff")
+subprocess.run(["git", "restore", "--staged", str(selector)], cwd=other, check=True)
+for path in ("binding/work-continuity.json", "binding/alternate.json", "coordination/other.json"):
+    extra = other / ".ai4x" / path
+    extra.write_bytes(original)
+    check(other, [], "competing")
+    subprocess.run(["git", "add", str(extra)], cwd=other, check=True)
+    extra.unlink()
+    check(other, [], "competing")
+    subprocess.run(["git", "restore", "--staged", str(extra)], cwd=other, check=True)
+selector.write_text('{"state":"local"}')
+commit("#188")
+selector.write_bytes(original)
+subprocess.run(["git", "add", str(selector)], cwd=other, check=True)
+check(other, [], "invalid handoff")
+commit("#188")
 plain = check(other, ["api graphql"], number=188, mode="lost", body=example)["issue"]
 assert "gap" not in plain and "focus_notes" not in plain
 for directory, expected_calls in [(other, ["api graphql"]), (root, lookup)]:
@@ -724,6 +763,14 @@ commit("none", "-m", "AI4X-Return: Verified the sample. Next check the links.",
 (other / ".ai4x/local/ACTIVE.md").write_text(
     "# ai4X Active Worktree Pointer\nSchema: ai4x-active-worktree-pointer-v1\n"
     "Worktree: .ai4x/local/referred\nExpected Branch: topic/referred\n")
+assert check(other, [])["branch"] == "topic/referred"
+# Only an explicitly referred historical checkout can omit the selector.
+subprocess.run(["git", "rm", "-q", ".ai4x/coordination/handoff.json"], cwd=referred, check=True)
+subprocess.run(["git", "mv", ".ai4x/binding/github.json", ".ai4x/binding/work-continuity.json"],
+               cwd=referred, check=True)
+subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=test@fixture.invalid",
+                "commit", "-qm", "Previous JSON binding", "-m", "AI4X-Return: Next check the links."],
+               cwd=referred, check=True)
 assert check(other, [])["branch"] == "topic/referred"
 legacy = tmp / "safe-active"
 target = legacy / ".ai4x/local/worktrees/188"

@@ -7,5 +7,3 @@ Use [Haskell contract verification](cap/haskell-contract-verification.md) for ty
 ## Local capabilities
 
 [Selection, versions and sources](cap.compose.json) · [How to apply a capability](../../TEAM.md)
-
-The reviewer retains a [pre-squash critical peer contract](https://github.com/normenmueller/ai4X/blob/218a5bfa405c22f4696da8bf8d140e64d6107dfd/src/resources/corpus/capabilities/foundation/critical-peer-discipline.md). Its retained project revision proves the installed pair. The Corpus path identifies the corresponding capability.

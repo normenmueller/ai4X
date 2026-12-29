@@ -1,7 +1,6 @@
 {
   "id": "goal-cascade-and-alignment",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "goal-quality-discipline",
     "critical-peer-discipline"

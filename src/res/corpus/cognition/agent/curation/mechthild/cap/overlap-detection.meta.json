@@ -1,7 +1,6 @@
 {
   "id": "overlap-detection",
   "version": "0.3.0",
-  "owner": "nemron",
   "requires": [
     "statement-extraction-rigor"
   ],

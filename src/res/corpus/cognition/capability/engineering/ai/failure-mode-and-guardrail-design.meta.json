@@ -1,7 +1,6 @@
 {
   "id": "failure-mode-and-guardrail-design",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning",
     "critical-peer-discipline",

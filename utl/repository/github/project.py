@@ -9,7 +9,13 @@ import subprocess
 import sys
 
 MEMORY = Path(__file__).resolve().parents[3] / ".ai4x"
-BINDING = json.loads((MEMORY / "binding/work-continuity.json").read_text())
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from github_binding import verified_binding
+
+try:
+    BINDING = verified_binding(MEMORY.parent)
+except (ValueError, OSError, subprocess.SubprocessError, RuntimeError):
+    sys.exit("Project check: unavailable or invalid handoff or GitHub binding.")
 POLICY = json.loads((MEMORY / "governance/work-authority.json").read_text())
 AGENT = POLICY["actors"]["primary agent"]
 PO = POLICY["actors"]["Product Owner"]

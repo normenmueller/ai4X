@@ -1,7 +1,6 @@
 {
   "id": "ai-evaluation-and-control-architecture",
   "version": "0.1.1",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "architecture-decision-rigor"

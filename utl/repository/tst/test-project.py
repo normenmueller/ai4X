@@ -4,8 +4,14 @@ import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "github"))
-import project as p
+REPOSITORY = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(REPOSITORY), str(REPOSITORY / "github")]
+import github_binding
+
+# The continuity suite verifies HEAD and the index. Use the candidate data here.
+binding = github_binding.verified_binding(REPOSITORY.parents[1], mode="static")
+with patch.object(github_binding, "verified_binding", return_value=binding):
+    import project as p
 
 
 def issue(number, status):

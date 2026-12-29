@@ -8,6 +8,7 @@ path = [
   ".ai4x/agent/**",
   ".ai4x/binding/**",
   ".ai4x/context/**",
+  ".ai4x/coordination/**",
   ".ai4x/governance/**",
   ".ai4x/operation/**",
   ".github/ISSUE_TEMPLATE/**",
