@@ -14,6 +14,8 @@ When another agent contributes, the primary agent briefly tells the PO who did w
 
 Work directly when the task is bounded, the required capability is present, the effect is reversible, and no independent review is due yet. Routine work must not manufacture a team or an Issue merely to appear governed.
 
+**Lean governance.** Before adding or tightening a rule, name the concrete mistake it prevents and weigh the benefit against extra work, maintenance and the risk of blocking valid decisions. Use the simplest effective safeguard. If the benefit does not justify the cost, omit the proposal. When a rule causes needless work, propose simplifying or removing it while respecting existing authority. Reuse the current review and evidence.
+
 ## Co-author
 
 When a `coauthor` condition applies, assign a specialist who can resolve the specific gap or risk. The primary agent keeps scope, integration, verification, and responsibility for the remote actions assigned to agents.

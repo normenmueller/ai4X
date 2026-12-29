@@ -73,21 +73,23 @@ class SpawnTest(unittest.TestCase):
     def test_help(self):
         repo = self.fresh("yap")
         before = snapshot(self.root)
-        summary = "Spawn an Agentic Constellation for your new project."
+        summary = "Spawn a fit-for-purpose Agentic Constellation for your project."
         for args in [(), ("--help",), ("spawn", "--help"), ("spawn", "--help", "--json")]:
             with self.subTest(args=args):
                 result = self.cli(*args, cwd=repo)
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
                 self.assertNotIn("[ai4X|", result.stdout)
                 self.assertNotRegex(result.stdout, r"\b(init|inject)\b")
+                self.assertTrue(all(len(line) <= 80 for line in result.stdout.splitlines()))
                 if "spawn" in args:
-                    self.assertEqual(result.stdout.splitlines()[0], summary)
+                    self.assertEqual(result.stdout.splitlines()[0], "Spawn an Agentic Constellation suited to your project's needs.")
                     self.assertIn("Usage: ai4x spawn --bare <path> [--json]", result.stdout)
                     for part in ("--bare", "--json", "--help", "ai4x spawn --bare ."):
                         self.assertIn(part, result.stdout)
                     mentions = [s for s in result.stdout.splitlines() if "Gertrud" in s]
                     self.assertEqual(len(mentions), 1)
-                    self.assertIn("--bare", mentions[0])
+                    self.assertEqual(mentions[0], "  --bare    Start a new project with Gertrud and all seven specialists.")
+                    self.assertIn("            Skip scouting and curation.", result.stdout.splitlines())
                 else:
                     self.assertIn("  spawn        " + summary, result.stdout.splitlines())
                     for detail in ("--bare", "--json", "<path>", "Gertrud"):
@@ -357,6 +359,8 @@ class SpawnTest(unittest.TestCase):
             self.assertTrue((copy / directory).is_dir(), directory)
         for name in ("GOVERNANCE.md", "CONTRIBUTING.md", ".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md"):
             self.assertTrue((copy / name).read_text().strip(), name)
+        self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
+        self.assertFalse((memory / "utl/check_ready.py").exists())
         for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
             instructions = (copy / entry).read_text()
             self.assertIn("You are Gertrud", instructions)

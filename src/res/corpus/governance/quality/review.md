@@ -4,6 +4,8 @@ Draft for review.
 
 Review refined requirements or architecture before implementation when the workflow calls for it. Before merge, an independent reviewer checks the current implementation, tests and acceptance contract. Name the revision, affected components and evidence inspected.
 
+For a new or stricter rule, check which concrete mistake it prevents, whether a simpler safeguard would work and whether the benefit justifies the effort and the risk of blocking valid work. Use the existing review.
+
 Rate each finding by its impact and report findings in severity order (high, medium, low). For each, identify the affected artifact, evidence, consequence and corrective action. State open questions, unverified assumptions and residual risk. If no findings or risks were identified, explain what was exercised and the limits of the review.
 
 Record non-blocking observations with the review. If follow-up work is agreed, link the work item that tracks it. Reuse an existing item when it covers the action.

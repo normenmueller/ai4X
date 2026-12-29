@@ -12,7 +12,8 @@ data Flag = Bare | JsonOutput | Help deriving stock (Eq)
 
 flags :: [(String, Flag, String)]
 flags =
-  [ ("--bare", Bare, "Create a new project with Gertrud and her team."),
+  [ ("--bare", Bare, "Start a new project with Gertrud and all seven specialists."
+        ++ "\n            Skip scouting and curation."),
     ("--json", JsonOutput, "Return the result as JSON."),
     ("--help", Help, "Show this help.")
   ]
@@ -53,7 +54,7 @@ parseSpawn args
     invalid = reject InvalidArguments
 
 spawnSummary :: String
-spawnSummary = "Spawn an Agentic Constellation for your new project."
+spawnSummary = "Spawn a fit-for-purpose Agentic Constellation for your project."
 
 invocation :: String
 invocation = "spawn " ++ option Bare ++ " <path>"
@@ -71,6 +72,6 @@ overview = unlines
 
 spawnHelp :: String
 spawnHelp = unlines $
-  [spawnSummary, "", usage, "", "Options:"]
+  ["Spawn an Agentic Constellation suited to your project's needs.", "", usage, "", "Options:"]
     ++ ["  " ++ name ++ "    " ++ description | (name, _, description) <- flags]
     ++ ["", "Example:", "  ai4x spawn " ++ option Bare ++ " ."]
