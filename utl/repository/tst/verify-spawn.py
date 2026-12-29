@@ -247,6 +247,20 @@ class SpawnTest(unittest.TestCase):
         diagnostic = self.rejected("target_check_failed", "./repo", "--bare", "./repo")
         self.assertNotIn("git init", diagnostic)
 
+    def test_path_before_sentence_period(self):
+        for folder, path, shown in (
+            ("here", ".", "`.`"),
+            ("ends.", "./ends.", "`./ends.`"),
+            ("a`b", "./a`b", '"./a`b"'),
+        ):
+            with self.subTest(path=path):
+                repo = self.fresh(folder)
+                (repo / ".git/HEAD").write_text("invalid\n")
+                diagnostic = self.rejected("target_check_failed", path, "--bare", path,
+                                           cwd=repo if path == "." else self.root)
+                self.assertEqual(diagnostic.splitlines()[0],
+                                 f"[ai4X|error]: Cannot verify the working tree at {shown}.")
+
     def test_occupied(self):
         committed = self.fresh("committed")
         self.commit(committed, "Empty")

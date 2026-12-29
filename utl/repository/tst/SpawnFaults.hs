@@ -78,5 +78,5 @@ check result code extra details = do
         ["[ai4X|error]: ", "[ai4X|info]: ", "[ai4X|warn]: ", replicate 13 ' ']
   unless (err == humanErr && all fits (lines err)
           && exit /= ExitSuccess && humanExit == exit && null humanOut && out == expected
-          && all (\s -> s `isInfixOf` humanErr && s `isInfixOf` err) ("./yap" : details)) $
+          && all (\s -> s `isInfixOf` humanErr && s `isInfixOf` err) ("`./yap`." : details)) $
     fail (show (result, out, humanErr))

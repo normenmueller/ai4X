@@ -45,7 +45,7 @@ parserError args diagnostic = message err parts ++ "\n"
 render :: Format -> Maybe FilePath -> String -> SpawnResult -> (ExitCode, String, String)
 render format path syntax result = (exit, output, diagnostic)
   where
-    name = maybe "" display path
+    locationAtEnd = maybe "" location path ++ "."
     (exit, status, code, report, rollback) = case result of
       ProjectCreated -> (ExitSuccess, "success", "project_created", [], NotAttempted)
       Rejected why ->
@@ -55,8 +55,8 @@ render format path syntax result = (exit, output, diagnostic)
         let (key, remedy) = failure why
          in (ExitFailure 1, "error", key, remedy, cleanup)
     syntaxError key = (key, [brief syntax, usage])
-    atTarget issue = pair err name issue
-    problem issue = pair err issue (name ++ ".")
+    atTarget issue = pair err (maybe "" display path) issue
+    problem issue = pair err issue locationAtEnd
     rejection MissingOption = syntaxError "missing_option"
     rejection MissingTarget = syntaxError "missing_target"
     rejection InvalidArguments = syntaxError "invalid_arguments"
@@ -81,7 +81,7 @@ render format path syntax result = (exit, output, diagnostic)
     output = case format of
       Human -> case exit of
         ExitSuccess -> unlines
-          [ message info (pair info "Project created at" (maybe "" location path ++ ".")),
+          [ message info (pair info "Project created at" locationAtEnd),
             info ++ "Review, stage and commit your changes.",
             info ++ "Include Project Memory and provenance."
           ]
