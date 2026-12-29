@@ -23,7 +23,8 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
     take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [<args>]"]
   mapM_
     (\entry -> check ("missing help entry: " ++ entry) (entry `elem` lines overview))
-    [ "  spawn        Spawn a fit-for-purpose Agentic Constellation for your project.",
+    [ "  spawn        Spawn a fit-for-purpose Agentic Constellation",
+      "               for your project.",
       "  --help       Show this help",
       "  --version    Show version information",
       "See 'ai4x <command> --help' for more information."
