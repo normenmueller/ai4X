@@ -49,6 +49,7 @@ See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/st
 - Keep one coherent, reviewable change per pull request.
 - Add tests in proportion to behavior and risk.
 - For changes confined to [CI’s documentation paths](.github/workflows/verify.yml), run `make structure-check licensing-check` and `git diff --check`. For technical, mixed or uncertain changes, run `make verify`. Exercise any changed entry behavior according to the [Cold Start rule](.ai4x/governance/cold-start-verification.md).
+- For CLI completion changes, run `make completion-check` with Bash, Zsh, Fish and Python 3.10 or later on your path. This exercises Tab in isolated terminals against the built CLI. The Linux job runs the same test.
 - Use clear Conventional Commit messages and squash merge.
 - When a public contract changes, update its guide. Distinguish the design from behavior verified for a particular version. Link to the [source for each claim](.ai4x/context/architecture.md#recording-architecture-decisions).
 

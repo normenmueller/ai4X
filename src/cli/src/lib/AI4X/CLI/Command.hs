@@ -9,5 +9,6 @@ data Command
   = ShowOverview
   | ShowVersion
   | ShowSpawnHelp
+  | ShowCompletions [String]
   | SpawnBare Format FilePath
   | BadSpawn Format (Maybe FilePath) Rejection String

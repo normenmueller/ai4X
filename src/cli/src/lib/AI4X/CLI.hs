@@ -27,6 +27,7 @@ runCLI = do
     ShowOverview -> putStr overview
     ShowVersion -> putStrLn versionLine
     ShowSpawnHelp -> putStr spawnHelp
+    ShowCompletions choices -> mapM_ putStrLn choices
     BadSpawn format path why message -> deliver (render format path message (Rejected why))
     SpawnBare format path -> do
       -- Let the kernel report EFBIG as a write failure so rollback can run.

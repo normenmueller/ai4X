@@ -1,4 +1,4 @@
-.PHONY: verify structure-check licensing-check haskell-check install uninstall
+.PHONY: verify structure-check licensing-check haskell-check completion-check install uninstall
 
 # Pass the user's literal directory through Make, including dollar signs.
 PREFIX ?= /usr/local
@@ -195,6 +195,10 @@ licensing-check:
 	@command -v reuse >/dev/null 2>&1 || { echo '[ai4x] ERROR reuse is required' >&2; exit 2; }
 	@reuse --no-multiprocessing lint
 	@python3 utl/repository/tst/check-license-examples.py
+
+completion-check:
+	@sh utl/cabal.sh build exe:ai4x --ghc-options=-Werror
+	@python3 -B utl/repository/tst/verify-completion.py "$$(sh utl/cabal.sh list-bin exe:ai4x)"
 
 haskell-check:
 	@command -v ghc >/dev/null 2>&1 || { echo '[ai4x] ERROR GHC $(GHC_VERSION) is required' >&2; exit 2; }

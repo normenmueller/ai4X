@@ -143,6 +143,10 @@ def build(number):
         if (output(binary, "--version", cwd=work) != "ai4X, v0.1, (C) 2026 nemron"
                 or "Usage: ai4x" not in output(binary, "--help", cwd=work)):
             raise ValueError("Unexpected CLI version or help")
+        completion = payload / "completions"
+        completion.mkdir()
+        for name in ("ai4x.bash", "_ai4x", "ai4x.fish"):
+            shutil.copyfile(src / "cli/completions" / name, completion / name)
         shutil.copyfile(src / "cli/LICENSE", payload / "LICENSE")
         licenses(plan, payload / "licenses", src)
         shutil.copyfile(work / "LICENSES/CC-BY-4.0.txt", payload / "licenses/CC-BY-4.0.txt")

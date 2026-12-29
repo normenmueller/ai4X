@@ -12,6 +12,10 @@ author: ai4X contributors
 maintainer: ai4X contributors
 category: Development
 build-type: Simple
+extra-source-files:
+  completions/ai4x.bash
+  completions/_ai4x
+  completions/ai4x.fish
 
 common language-and-warnings
   default-language: GHC2024
