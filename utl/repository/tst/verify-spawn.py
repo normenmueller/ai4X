@@ -337,7 +337,12 @@ class SpawnTest(unittest.TestCase):
         for name in ("GOVERNANCE.md", "CONTRIBUTING.md", ".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md"):
             self.assertTrue((copy / name).read_text().strip(), name)
         for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
-            self.assertIn(".ai4x/", (copy / entry).read_text())
+            instructions = (copy / entry).read_text()
+            self.assertIn("You are Gertrud", instructions)
+            self.assertIn("within that root", instructions)
+            for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):
+                self.assertIn(path, instructions)
+                self.assertTrue((copy / path).is_file())
         # A local project must resolve the operating model without the source tree.
         for document in memory.rglob("*.md"):
             for link in re.findall(r"\]\(([^)]+)\)", document.read_text()):
