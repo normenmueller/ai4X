@@ -345,6 +345,32 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(files(copy), files(repo))
         return copy
 
+    def test_agent_guidance_survives_replacing_human_guides(self):
+        repo = self.fresh("guidance")
+        self.created(repo, ".", cwd=repo)
+        for guide in ("CONTRIBUTING.md", "GOVERNANCE.md"):
+            (repo / guide).rename(repo / ("original-" + guide))
+        memory = repo / ".ai4x"
+        # The bare project has no shared commands that need either guide.
+        for document in memory.rglob("*.md"):
+            for link in re.findall(r"\]\(([^)#]+)", document.read_text()):
+                if not link.startswith("https://"):
+                    self.assertTrue((document.parent / link).is_file(), (document, link))
+        headings = {line[3:].lower().replace(" ", "-") for line in (memory / "work.md").read_text().splitlines()
+                    if line.startswith("## ")}
+        for source, sections in {
+            "BEHAVIOR.md": ("authority", "delivery"),
+            "CONTEXT.md": ("authority",),
+            "TEAM.md": ("authority", "agent-facing-changes"),
+            "agent/ai-strategy/ROLE.md": ("agent-facing-changes",),
+            "agent/requirements/ROLE.md": ("refinement",),
+        }.items():
+            document = memory / source
+            for section in sections:
+                link = os.path.relpath(memory / "work.md", document.parent) + "#" + section
+                self.assertIn(f"]({link})", document.read_text(), source)
+                self.assertIn(section, headings)
+
     def test_self_application_and_local_handoff(self):
         repo = self.fresh("ai4X")
         self.created(repo, ".", cwd=repo)
@@ -367,9 +393,9 @@ class SpawnTest(unittest.TestCase):
             self.assertTrue((copy / name).read_text().strip(), name)
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())
+        self.assertIn("You are Gertrud", (memory / "BEHAVIOR.md").read_text())
         for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
             instructions = (copy / entry).read_text()
-            self.assertIn("You are Gertrud", instructions)
             self.assertIn("within that root", instructions)
             for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):
                 self.assertIn(path, instructions)

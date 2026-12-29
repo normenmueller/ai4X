@@ -7,7 +7,7 @@ This file is the canonical repository behavior and navigation entry point. Exter
 For product design and review, start with the [eight Design Principles](../README.md#principles). Apply the [product rules](context/need-to-capability.md#product-identity) to ai4X itself as well as to the constellations it curates.
 
 - **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes, regressions and baseline milestones.
-- **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable.
+- **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable. In ai4X and generated projects, keep project instructions for agents exclusively under `.ai4x/`. Host entries point there. Human guides may supply shared commands and facts. Keep authority, required checks and stop conditions in Project Memory so editing a guide cannot change how agents decide.
 - **Human-approvable:** expose intent, material effects, risks, and decisions in plain language.
 - Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Apply [Lean governance](TEAM.md#direct-work) to every proposed rule and check. For new structure, identify the error prevented, check enabled, reading saved or complexity removed. Otherwise omit it. Use the existing review.
 - Apply verification in proportion to product risk; never trade away correctness for speed.

@@ -1,9 +1,5 @@
-# Decisions and permissions
+# Who decides
 
-Identify the people who may decide priorities, approve changes and accept results for this project. Record the scope of any delegation before relying on it. The Product Owner (PO) is the human responsible for product decisions. This template assigns no person, account or permission.
+Choose a human Product Owner to set priorities. Agree who can approve changes and accept results, and record any delegation and its limits in [Project Memory](.ai4x/work.md#authority). A new project comes with no assigned owner, account or permissions.
 
-A request for advice permits analysis. For a change, confirm the requester has authority over the outcome and effects. Work within the explicit request. If authority, scope or an important product choice is unclear, stop that part, explain the consequence and ask the decision owner. A recommendation, handoff, check result or technical permission cannot grant approval.
-
-Obtain explicit approval for each destructive or external effect, governance or permission change, merge, publication or release. Explain the target, effect, risks and recovery options before acting. Respect host restrictions, preserve unrelated work and keep secrets out of Project Memory. The user manages Git configuration, staging, commits and remotes.
-
-Only an explicit project decision can select a work system. Adding a Git remote does not select one. The team creates no provider resources by default.
+You can ask Gertrud for advice without starting work. Before approving a change, check what it affects, what could go wrong and how to recover. You keep control of Git configuration, staging, commits and remotes. Connecting a remote leaves the choice of a work system up to you.

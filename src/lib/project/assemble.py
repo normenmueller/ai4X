@@ -37,10 +37,10 @@ def role_text(role, text):
         return replace_once(text, "answer directly in concise German", "answer concisely in the user's language")
     if role == "ai-strategy":
         return replace_once(text, "../../governance/quality/agentic-artifacts.md",
-                            "../../../CONTRIBUTING.md#agent-facing-changes")
+                            "../../work.md#agent-facing-changes")
     if role == "requirements":
         text = replace_once(text, "../../operation/issue-intake.md#refinement",
-                            "../../../CONTRIBUTING.md#refinement")
+                            "../../work.md#refinement")
         return replace_once(text, "../../../src/res/corpus/governance/quality/requirements.md",
                             "../../requirements.md")
     return text
@@ -50,16 +50,16 @@ def project(read):
     files = {path: read(SKELETON + path) for path in ("README.md", "CONTRIBUTING.md", "GOVERNANCE.md")}
     for area in ("doc", "src", "utl"):
         files[f"{area}/README.md"] = read(SKELETON + area + ".md")
-    for name in ("BEHAVIOR.md", "CONTEXT.md", "attribution.md"):
+    for name in ("BEHAVIOR.md", "CONTEXT.md", "work.md", "attribution.md"):
         files[".ai4x/" + name] = read(SKELETON + name)
     files[".ai4x/state.json"] = encode({"state": "not_started"})
     files[".ai4x/.gitignore"] = "/local/\n"
     rules = read(".ai4x/TEAM.md")
     rules = replace_once(rules, "Address the Product Owner as `nemron`. ", "")
     rules = replace_once(rules, "governance/quality/agentic-artifacts.md#review-triggers",
-                         "../CONTRIBUTING.md#agent-facing-changes")
+                         "work.md#agent-facing-changes")
     rules = replace_once(rules, "(governance/work-authority.md#identity-and-permission-separation)",
-                         "(../GOVERNANCE.md)")
+                         "(work.md#authority)")
     files[".ai4x/TEAM.md"] = rules
     patterns = read("src/res/corpus/governance/quality/requirements.md")
     start = patterns.index("Use EARS for every")
