@@ -2,7 +2,7 @@
 
 local -a args choices
 args=("${(@)words[2,CURRENT-1]}")
-choices=("${(@f)$(command ai4x --complete "${args[@]}")}")
+choices=("${(@f)$(command ai4x --complete "$((CURRENT - 2))" "${args[@]}" "${(@)words[CURRENT+1,-1]}")}")
 if (( ${choices[(I):directory]} )); then
     choices=(${choices:#:directory})
     if [[ $PREFIX != -* || $args[-1] == -- ]]; then

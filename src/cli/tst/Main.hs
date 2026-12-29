@@ -29,10 +29,11 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
       "See 'ai4x <command> --help' for more information."
     ]
 
-  -- The shell filters the unfinished word. Only completed arguments reach the CLI.
-  let complete args expected = do
-        result <- run ("--complete" : args)
-        check ("completion for " ++ show args ++ ": " ++ show result) $
+  -- The shell filters the unfinished word. The count separates words before and after the cursor.
+  let complete args = between args []
+      between before after expected = do
+        result <- run ("--complete" : show (length before) : before ++ after)
+        check ("completion for " ++ show (before, after) ++ ": " ++ show result) $
           result == (ExitSuccess, unlines expected, "")
   complete [] ["spawn", "--help", "--version"]
   complete ["spawn"] ["--bare", "--json", "--help", ":directory"]
@@ -44,6 +45,10 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
   complete ["spawn", "--help"] []
   complete ["spawn", "--bad"] []
   complete ["other"] []
+  between ["spawn"] ["--bare"] ["--json", "--help", ":directory"]
+  between ["spawn", "--bare"] ["./target"] ["--json", "--help"]
+  between ["spawn"] ["--", "--bare"] ["--bare", "--json", "--help"]
+  between ["spawn", "--"] ["-demo"] []
 
   version <- run ["--version"]
   check "version identifies the release exactly" $

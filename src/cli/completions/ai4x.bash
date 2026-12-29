@@ -12,6 +12,6 @@ _ai4x() {
         elif [[ $choice == "$cur"* ]]; then
             COMPREPLY+=("$choice")
         fi
-    done < <(command ai4x --complete "${args[@]}")
+    done < <(command ai4x --complete "$((COMP_CWORD - 1))" "${args[@]}" "${COMP_WORDS[@]:COMP_CWORD+1}")
 }
 complete -o filenames -F _ai4x ai4x

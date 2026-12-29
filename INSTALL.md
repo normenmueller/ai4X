@@ -19,7 +19,9 @@ The first executable must be `$(brew --prefix)/bin/ai4x` linked to the installed
 
 ## Complete commands with Tab
 
-The proposed Preview 8 package includes completion for Zsh, Bash and Fish. Start a fresh shell after installing or upgrading. Type `ai4x sp` and press Tab to complete `spawn`. Try `ai4x spawn --` for options or `ai4x spawn --bare ./` for directories. A space after a standalone `--` ends option processing. Use `ai4x spawn --bare -- -` to complete a directory starting with a dash.
+The proposed v0.1 package includes completion for Zsh, Bash and Fish. Preview 7 predates these scripts. Start a fresh shell after installing or upgrading. Type `ai4x sp` and press Tab to complete `spawn`. Try `ai4x spawn --` for options or `ai4x spawn --bare ./` for directories. A space after a standalone `--` ends option processing. Use `ai4x spawn --bare -- -` to complete a directory starting with a dash.
+
+When editing an existing line, Bash and Zsh also take later arguments into account. Fish 4.10 supplies only the text up to the cursor. In Fish, complete at the end of the line to avoid repeating a flag or target that is already to the right.
 
 If completion is unavailable, run the matching setup in your current session. Homebrew must be on your path. Installation leaves your shell startup files untouched.
 

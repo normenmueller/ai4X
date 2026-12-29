@@ -78,10 +78,10 @@ def exercise(shell, root, binary, scripts):
             args.extend(["-C", 'source "$HOME/setup"'])
         os.execvpe(shell, args, env)
 
-    def complete(line, *expected):
+    def complete(line, *expected, suffix=""):
         before = snapshot(project)
         record.write_bytes(b"")
-        os.write(fd, (line + "\t\r").encode())
+        os.write(fd, (line + suffix + "\x02" * len(suffix) + "\t\r").encode())
         try:
             wait_for_prompt(fd)
         except AssertionError as error:
@@ -122,6 +122,11 @@ def exercise(shell, root, binary, scripts):
             (project / path).mkdir()
             complete("ai4x spawn --bare ./" + path[:2], "spawn", "--bare", "./" + path)
         complete("ai4x spawn --bare ./target ./My", "spawn", "--bare", "./target", "./My")
+        if shell != "fish":
+            # Move left with Ctrl-B so Tab must respect arguments after the cursor.
+            complete("ai4x spawn --ba", "spawn", "--ba", "--bare", suffix=" --bare")
+            complete("ai4x spawn --bare ./My", "spawn", "--bare", "./My", "./target", suffix=" ./target")
+            complete("ai4x spawn --js", "spawn", "--json", "--", "-demo", suffix=" -- -demo")
         print(f"[ai4x] {shell} completion: passed")
     finally:
         os.kill(pid, signal.SIGKILL)

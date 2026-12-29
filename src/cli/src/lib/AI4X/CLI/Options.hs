@@ -8,6 +8,7 @@ import Control.Applicative ((<|>))
 import Data.Foldable (asum)
 import Data.List (partition, (\\))
 import Options.Applicative (ParserResult (Success), defaultPrefs, execParserPure, flag', help, info, long)
+import Text.Read (readMaybe)
 
 data Flag = Bare | JsonOutput | Help deriving stock (Eq)
 
@@ -32,7 +33,10 @@ globals =
   ]
 
 parseCommand :: [String] -> ParserResult Command
-parseCommand ("--complete" : wordsBeforeCursor) = Success (ShowCompletions (complete wordsBeforeCursor))
+parseCommand ("--complete" : count : args) = Success . ShowCompletions $
+  case readMaybe count of
+    Just n | n >= 0 && n <= length args -> complete (splitAt n args)
+    _ -> []
 parseCommand (name : args) | name == spawnName = Success (parseSpawn args)
 parseCommand args = execParserPure defaultPrefs (info parser mempty) args
   where
@@ -40,10 +44,10 @@ parseCommand args = execParserPure defaultPrefs (info parser mempty) args
       <|> pure ShowOverview
 
 -- Parsing and completion must agree on when a dash belongs to a path.
-data SpawnArgs = SpawnArgs [String] [FilePath] Bool
+data SpawnArgs = SpawnArgs [String] [FilePath]
 
 splitSpawn :: [String] -> SpawnArgs
-splitSpawn args = SpawnArgs options (positions ++ drop 1 after) (null after)
+splitSpawn args = SpawnArgs options (positions ++ drop 1 after)
   where
     (before, after) = break (== "--") args
     (options, positions) = partition isOption before
@@ -53,16 +57,19 @@ splitSpawn args = SpawnArgs options (positions ++ drop 1 after) (null after)
 flagNames :: [String]
 flagNames = [name | (name, _, _) <- flags]
 
--- Private shell protocol. Only constant words leave the CLI. The shell
--- filters the current token and handles directory lookup and quoting.
-complete :: [String] -> [String]
-complete [] = spawnName : ["--" ++ name | (name, _, _) <- globals]
-complete (name : args)
+-- The shell omits the current word and tells us how many words precede it.
+-- Both sides occupy slots, but only a preceding -- ends option processing.
+-- Only constants leave the CLI. Directory lookup and quoting stay in the shell.
+complete :: ([String], [String]) -> [String]
+complete ([], []) = spawnName : ["--" ++ name | (name, _, _) <- globals]
+complete ([], _) = [spawnName]
+complete (name : before, after)
   | name /= spawnName || not (null (used \\ flagNames)) = []
   | elem (option Help) used || length paths > 1 = []
   | otherwise = [flag | acceptFlags, flag <- flagNames \\ used] ++ [":directory" | null paths]
   where
-    SpawnArgs used paths acceptFlags = splitSpawn args
+    SpawnArgs used paths = splitSpawn (before ++ after)
+    acceptFlags = notElem "--" before
 
 parseSpawn :: [String] -> Command
 parseSpawn args
@@ -74,7 +81,7 @@ parseSpawn args
   | Just path <- target = SpawnBare format path
   | otherwise = reject MissingTarget "Supply a non-empty target path. Use . for the current directory."
   where
-    SpawnArgs options paths _ = splitSpawn args
+    SpawnArgs options paths = splitSpawn args
     target = case paths of
       [path] | not (null path) -> Just path
       _ -> Nothing
