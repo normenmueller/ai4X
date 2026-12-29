@@ -23,8 +23,7 @@ main = withSystemTempDirectory "ai4x-cli-test" $ \workspace -> do
     take 3 (lines overview) == ["ai4X - AI for Everything", "", "Usage: ai4x <command> [options]"]
   mapM_
     (\entry -> check ("missing help entry: " ++ entry) (entry `elem` lines overview))
-    [ "  init      Start a new project with an agent",
-      "  inject    Add an agent to an existing project",
+    [ "  spawn --bare <path>    Start a new project",
       "  --help       Show this help",
       "  --version    Show version information"
     ]

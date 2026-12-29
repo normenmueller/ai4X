@@ -1,4 +1,13 @@
--- | Requests understood by the ai4X client.
-module AI4X.CLI.Command (Command (..)) where
+-- | Only a validated request can reach the project operation.
+module AI4X.CLI.Command (Command (..), Format (..)) where
 
-data Command = ShowOverview | ShowVersion
+import AI4X.Project (Rejection)
+
+data Format = Human | Json
+
+data Command
+  = ShowOverview
+  | ShowVersion
+  | ShowSpawnHelp
+  | SpawnBare Format FilePath
+  | BadSpawn Format (Maybe FilePath) Rejection String

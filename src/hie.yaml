@@ -22,3 +22,7 @@ cradle:
       component: "lib:ai4x-generation"
     - path: "lib/gen/tst"
       component: "ai4x-generation:test:ai4x-generation-test"
+    - path: "lib/project/src"
+      component: "lib:ai4x-project"
+    - path: "lib/project/tst"
+      component: "ai4x-project:test:ai4x-project-test"

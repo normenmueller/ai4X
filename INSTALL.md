@@ -19,7 +19,7 @@ The first executable must be `$(brew --prefix)/bin/ai4x` linked to the installed
 
 ## Build from source
 
-From the root of a source checkout, use GNU Make, GHC 9.10.3 and Cabal 3.16.1.0. On a fresh Cabal setup, run `cabal update` once to fetch the package index.
+From the root of a source checkout, use GNU Make, GHC 9.10.3, Cabal 3.16.1.0 and Python 3.10 or later. The build embeds the project template from the checkout. Use `sh utl/cabal.sh build exe:ai4x` for incremental builds. The wrapper keys the build directory by the projected resources because plain Cabal can miss changes outside the package. Running `spawn` requires Git and uses the embedded files without Python or a source checkout. On a fresh Cabal setup, run `cabal update` once to fetch the package index.
 
 | Destination | Build and install | Remove |
 | --- | --- | --- |

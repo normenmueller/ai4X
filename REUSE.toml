@@ -22,6 +22,7 @@ path = [
   "README.md",
   "SECURITY.md",
   "doc/**",
+  "src/res/skeleton/bare/*.md",
   "acc/**",
 ]
 precedence = "override"

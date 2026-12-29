@@ -1,0 +1,64 @@
+cabal-version: 3.12
+
+name: ai4x-project
+version: 0.1.0.0
+synopsis: Local project creation for ai4X
+description: Check a fresh Git working tree and materialize the embedded release template.
+homepage: https://github.com/normenmueller/ai4X
+bug-reports: https://github.com/normenmueller/ai4X/issues
+license: Apache-2.0 AND CC-BY-4.0
+license-file: LICENSE
+author: ai4X contributors
+maintainer: ai4X contributors
+category: Development
+build-type: Simple
+extra-source-files: assemble.py
+
+common project
+  default-language: GHC2024
+  ghc-options: -Wall
+  build-depends:
+      base ==4.20.2.0
+    , bytestring >=0.12.2 && <0.13
+    , containers >=0.7 && <0.8
+    , directory >=1.3 && <1.4
+    , filepath >=1.5 && <1.6
+    , process >=1.6 && <1.7
+    , template-haskell >=2.22 && <2.23
+    , text >=2.1.3 && <2.2
+    , unix >=2.8 && <2.9
+
+library
+  import: project
+  exposed-modules: AI4X.Project
+  other-modules:
+      AI4X.Project.Internal.Adapter.Codex
+      AI4X.Project.Internal.Adapter.Copilot
+      AI4X.Project.Internal.Entry
+      AI4X.Project.Internal.Result
+      AI4X.Project.Internal.Target
+      AI4X.Project.Internal.Template
+      AI4X.Project.Internal.TemplateEmbed
+      AI4X.Project.Internal.Write
+  hs-source-dirs: src
+  build-depends: ai4x-core >=0.1 && <0.2
+
+test-suite ai4x-project-test
+  import: project
+  type: exitcode-stdio-1.0
+  main-is: Main.hs
+  other-modules:
+      Effects
+      TemplateTest
+      AI4X.Project.Internal.Adapter.Codex
+      AI4X.Project.Internal.Adapter.Copilot
+      AI4X.Project.Internal.Entry
+      AI4X.Project.Internal.Result
+      AI4X.Project.Internal.Target
+      AI4X.Project.Internal.Template
+      AI4X.Project.Internal.TemplateEmbed
+      AI4X.Project.Internal.Write
+  hs-source-dirs: tst src
+  build-depends:
+      ai4x-core >=0.1 && <0.2
+    , temporary >=1.3 && <1.4
