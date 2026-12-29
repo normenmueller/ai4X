@@ -164,9 +164,15 @@ def check_membership(joined, creator, added, initial):
     need(isinstance(bot, dict) and bot.get("__typename") == "Bot"
          and bot.get("login") == "github-project-automation", "unverified initial status actor")
     if creator["__typename"] == "Bot":
-        # Keep the existing single-bot rule for automatically created items.
-        need(creator == bot and delay == timedelta(seconds=1) and timestamp(initial) == timestamp(added),
-             "unverified automated membership sequence")
+        need(creator == bot, "conflicting project automation identities")
+        if initial["status"] == "Inbox":
+            # The full membership window rules out competing adds or removals.
+            # Admission still requires a later personal move out of Inbox.
+            need(joined < timestamp(added) <= timestamp(initial), "unordered automated Inbox entry")
+        else:
+            # Preserve the narrow exception for direct placement in Backlog.
+            need(delay == timedelta(seconds=1) and timestamp(initial) == timestamp(added),
+                 "unverified automated membership sequence")
 
 
 def personal(event, *logins):

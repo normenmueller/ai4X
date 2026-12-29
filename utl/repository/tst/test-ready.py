@@ -132,6 +132,44 @@ class ReadyTests(unittest.TestCase):
             bad = page([added, initial, refine, dict(MOVE, **change)], item=item)
             self.assertEqual(self.run_check(bad)[0], 1)
 
+    def test_bot_can_record_inbox_after_adding_the_item(self):
+        # #302: creation, addition and Inbox were three successive seconds.
+        for created, entered in (("09:59:59", "10:00:01"), ("09:59:52", "10:00:04")):
+            item = dict(BACKLOG, createdAt=f"2026-12-27T{created}Z")
+            first = dict(INBOX, createdAt=f"2026-12-27T{entered}Z")
+            with self.subTest(created=created, entered=entered):
+                older = page([JOINED], item=item, body=SUMMARY)
+                newer = page([first, ADMIT], "older", item=item, body=SUMMARY)
+                code, out, _ = self.run_check(newer, older, newer, older, admission=True)
+                self.assertEqual(code, 0, out)
+                evidence = json.loads(out)
+                self.assertEqual((evidence["membership"], evidence["admission"]), ("add", "admit"))
+                self.assertEqual(self.run_check(newer, older)[0], 1)
+                story = page([JOINED, first, ADMIT, REFINE, READY],
+                             item=dict(item, fieldValueByName=dict(name="Ready")), body=SUMMARY)
+                code, out, _ = self.run_check(story, story)
+                self.assertEqual(code, 0, out)
+                self.assertEqual(json.loads(out)["event"], READY["id"])
+
+    def test_late_bot_inbox_still_requires_unambiguous_history_and_personal_admission(self):
+        first = dict(INBOX, createdAt="2026-12-27T10:00:01Z")
+
+        def history(*events):
+            return page([JOINED, *events], item=BACKLOG, body=SUMMARY)
+
+        for bad in (history(dict(first, actor=dict(BOT, id="other")), ADMIT),
+                    history(dict(first, actor=AGENT), ADMIT),
+                    history(dict(first, createdAt=ADMIT["createdAt"]), ADMIT),
+                    history(dict(JOINED, id="duplicate"), first, ADMIT),
+                    history(dict(JOINED, id="removed", __typename="RemovedFromProjectV2Event"), first, ADMIT)):
+            with self.subTest(bad=bad):
+                self.assertEqual(self.run_check(bad, bad, admission=True)[0], 2)
+        changed = history(dict(first, id="replacement"), ADMIT)
+        self.assertEqual(self.run_check(history(first, ADMIT), changed, admission=True)[0], 2)
+        for change in (dict(actor=BOT), dict(actor=AGENT), dict(wasAutomated=True)):
+            bad = history(first, dict(ADMIT, **change))
+            self.assertEqual(self.run_check(bad, bad, admission=True)[0], 1)
+
     def test_same_second_does_not_override_missing_or_conflicting_creator(self):
         item = dict(USER_ITEM, createdAt=USER_ADD["createdAt"])
         for creator in (None, dict(AGENT, id="other"), BOT):
