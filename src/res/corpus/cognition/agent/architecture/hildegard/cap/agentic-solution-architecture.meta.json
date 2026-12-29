@@ -1,14 +1,21 @@
 {
   "id": "agentic-solution-architecture",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "owner": "nemron",
   "requires": [
     "decision-gates",
     "architecture-decision-rigor"
   ],
   "conflicts": [],
-  "do_not_use_when": [],
-  "distinguish_from": [],
+  "do_not_use_when": [
+    "when the task covers only fixed operations such as writing files from a template or running a predefined check"
+  ],
+  "distinguish_from": [
+    {
+      "id": "solution-realization-architecture",
+      "boundary": "Solution realization defines the components, interfaces and rollout of a concrete change. Agentic solution architecture defines how an agent decides and acts within those components."
+    }
+  ],
   "sources": [
     {
       "title": "Generative AI Lens - AWS Well-Architected Framework",
