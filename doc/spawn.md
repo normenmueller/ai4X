@@ -44,12 +44,15 @@ ai4x spawn --bare ./yap --json
 
 ```text
 [ai4X|info]: Project created at `./yap`.
-[ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance.
+[ai4X|info]: Review, stage and commit your changes.
+[ai4X|info]: Include Project Memory and provenance.
 ```
 
 ```json
 {"status":"success","code":"project_created","path":"./yap"}
 ```
+
+Human messages use up to 60 characters per line, including the prefix. Continuations align under the message. A long path stays intact even when it needs more space. JSON stays on one line.
 
 Running it again in the same project stops before writing.
 

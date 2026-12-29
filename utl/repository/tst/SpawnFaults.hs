@@ -12,7 +12,7 @@ import AI4X.Project.Internal.Template (verify)
 import AI4X.Project.Internal.Write (Step (..), writeWith)
 import Control.Exception (ErrorCall (..), throwIO)
 import Control.Monad (unless)
-import Data.List (isInfixOf)
+import Data.List (isInfixOf, isPrefixOf)
 import System.Directory (createDirectory, renameFile)
 import System.Exit (ExitCode (..))
 import System.IO.Temp (withSystemTempDirectory)
@@ -74,6 +74,9 @@ check result code extra details = do
   let (exit, out, err) = render Json (Just "./yap") "" result
       (humanExit, humanOut, humanErr) = render Human (Just "./yap") "" result
       expected = "{\"status\":\"error\",\"code\":\"" ++ code ++ "\",\"path\":\"./yap\"" ++ extra ++ "}\n"
-  unless (exit /= ExitSuccess && humanExit == exit && null humanOut && out == expected
+      fits line = length line <= 60 && any (\prefix -> prefix `isPrefixOf` line)
+        ["[ai4X|error]: ", "[ai4X|info]: ", "[ai4X|warn]: ", replicate 13 ' ']
+  unless (err == humanErr && all fits (lines err)
+          && exit /= ExitSuccess && humanExit == exit && null humanOut && out == expected
           && all (\s -> s `isInfixOf` humanErr && s `isInfixOf` err) ("./yap" : details)) $
     fail (show (result, out, humanErr))

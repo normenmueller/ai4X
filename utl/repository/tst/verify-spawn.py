@@ -112,7 +112,8 @@ class SpawnTest(unittest.TestCase):
         self.assertGreater(human.returncode, 0)
         self.assertEqual(machine.returncode, human.returncode)
         self.assertEqual(human.stdout, "")
-        self.assertTrue(human.stderr.startswith("[ai4X|error]:"), human.stderr)
+        self.assertEqual(human.stderr, machine.stderr)
+        self.diagnostic(human.stderr, path)
         for diagnostic in (human.stderr, machine.stderr):
             self.assertNotIn("[ai4X|debug]", diagnostic)
             self.assertNotIn("fatal:", diagnostic)
@@ -130,6 +131,41 @@ class SpawnTest(unittest.TestCase):
             self.assertNotIn("Usage:", human.stderr)
         return human.stderr
 
+    def diagnostic(self, text, path=None):
+        prefix = "[ai4X|error]: "
+        self.assertTrue(text.startswith(prefix), text)
+        for i, line in enumerate(text.splitlines()):
+            if i:
+                self.assertTrue(line.startswith(" " * len(prefix)), line)
+            if len(line) > 60:
+                self.assertIsNotNone(path, line)
+                self.assertEqual(line[len(prefix):], path, line)
+
+    def test_global_diagnostics(self):
+        for arg in ("--unknown", "--" + "x" * 100, "--bad\n[ai4X|info]: forged", "--\x1b[31m"):
+            result = self.cli(arg)
+            self.assertEqual((result.returncode, result.stdout), (1, ""))
+            self.diagnostic(result.stderr)
+            self.assertIn("Usage: ai4x", result.stderr)
+            self.assertNotIn("\x1b", result.stderr)
+            self.assertNotIn("[ai4X|info]", result.stderr)
+
+    def test_console_layout(self):
+        repo = self.fresh("short")
+        result = self.cli("spawn", "--bare", ".", cwd=repo)
+        self.assertEqual(result.stdout, (
+            "[ai4X|info]: Project created at `.`.\n"
+            "[ai4X|info]: Review, stage and commit your changes.\n"
+            "[ai4X|info]: Include Project Memory and provenance.\n"
+        ))
+        path = "a long folder name " * 4 + "end"
+        self.fresh(path)
+        result = self.cli("spawn", "--bare", path)
+        self.assertEqual(result.stdout.splitlines()[:2], [
+            "[ai4X|info]: Project created at", " " * 13 + f"`{path}`.",
+        ])
+        self.rejected("target_not_empty", path, "--bare", path)
+
     def test_unfamiliar_code(self):
         self.assertTrue(succeeded({"status": "success", "code": "new_outcome"}))
         self.assertFalse(succeeded({"status": "error", "code": "new_failure"}))
@@ -143,6 +179,7 @@ class SpawnTest(unittest.TestCase):
             ("missing_target", None, ["--bare", ""]),
             ("invalid_arguments", None, ["--bare", "./yap", "other"]),
             ("invalid_arguments", None, ["--bare=./yap"]),
+            ("invalid_arguments", None, ["--" + "x" * 100]),
             ("invalid_arguments", "./yap", ["--unknown", "--bare", "./yap"]),
         ]:
             with self.subTest(args=args):
@@ -310,7 +347,9 @@ class SpawnTest(unittest.TestCase):
         path = "./line\nbreak\t"
         result = self.cli("spawn", "--bare", path, "--json")
         self.assertEqual(json.loads(result.stdout)["path"], path)
-        self.assertEqual(len(result.stderr.splitlines()), 1)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
+        self.assertIn(r'./line\nbreak\t', result.stderr)
+        self.diagnostic(result.stderr)
 
     def test_partial_write_and_retry(self):
         def limit_writes():
