@@ -39,7 +39,7 @@ render format path syntax result = (exit, output, diagnostic)
     output = case format of
       Human -> case exit of
         ExitSuccess -> unlines
-          [ "[ai4X|info]: Project created in " ++ name ++ ".",
+          [ "[ai4X|info]: Project created at " ++ maybe "" location path ++ ".",
             "[ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance."
           ]
         ExitFailure _ -> ""
@@ -66,9 +66,19 @@ reason NotEmpty = ("not_empty", "is not empty.")
 reason RemovalFailed = ("removal_failed", "could not be removed.")
 reason Unverified = ("unverified", "could not be verified.")
 
--- Keep paths on one diagnostic line even when they contain terminal controls.
+-- Separate the path from sentence punctuation. Fall back to an escaped
+-- string when the path contains the delimiter or a terminal control.
+location :: FilePath -> String
+location p
+  | '`' `elem` p || any needsEscape p = show p
+  | otherwise = "`" ++ p ++ "`"
+
+-- Unicode line and paragraph separators are not classified as controls.
+needsEscape :: Char -> Bool
+needsEscape c = isControl c || c == '\x2028' || c == '\x2029'
+
 display :: FilePath -> String
-display p | any isControl p = show p
+display p | any needsEscape p = show p
           | otherwise = p
 
 -- The wire format uses only objects, arrays and strings. Encode non-ASCII

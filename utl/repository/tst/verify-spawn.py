@@ -262,6 +262,21 @@ class SpawnTest(unittest.TestCase):
         human = self.fresh("human")
         self.assertEqual(self.created(human, "./human", human=True), expected)
 
+    def test_success_path_delimiters(self):
+        for folder, path, shown in (
+            ("here", ".", "`.`"),
+            ("with spaces", "./with spaces", "`./with spaces`"),
+            ("back`tick", "./back`tick", '"./back`tick"'),
+            ("line\u2028break", "./line\u2028break", r'"./line\8232break"'),
+            ("para\u2029break", "./para\u2029break", r'"./para\8233break"'),
+        ):
+            with self.subTest(path=path):
+                repo = self.fresh(folder)
+                result = self.cli("spawn", "--bare", path, cwd=repo if path == "." else self.root,
+                                  env={"LC_ALL": "en_US.UTF-8" if sys.platform == "darwin" else "C.UTF-8"})
+                self.assertEqual((result.returncode, result.stderr), (0, ""))
+                self.assertEqual(result.stdout.splitlines()[0], f"[ai4X|info]: Project created at {shown}.")
+
     def test_shell_and_literal_arguments(self):
         tilde = self.fresh("home/projects/yap")
         spaced = self.fresh("home/My Projects/yap")

@@ -43,7 +43,7 @@ ai4x spawn --bare ./yap --json
 ```
 
 ```text
-[ai4X|info]: Project created in ./yap.
+[ai4X|info]: Project created at `./yap`.
 [ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance.
 ```
 
