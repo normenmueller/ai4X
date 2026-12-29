@@ -345,17 +345,36 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(files(copy), files(repo))
         return copy
 
-    def test_agent_guidance_survives_replacing_human_guides(self):
+    def test_getting_started(self):
+        repo = self.fresh("guidance")
+        generated = self.created(repo, ".", cwd=repo)
+        readme = (repo / "README.md").read_text()
+        names = {path.name.casefold() for path in generated}
+        for guide in ("CONTRIBUTING.md", "GOVERNANCE.md"):
+            self.assertNotIn(guide.casefold(), names)
+            self.assertNotIn(guide.casefold(), readme.casefold())
+        self.assertIn("## Getting started with ai4X", readme)
+        self.assertIn("Hi Gertrud", readme)
+        for host in ("Codex CLI", "GitHub Copilot CLI"):
+            self.assertIn(host, readme)
+        alert = re.search(r"^> \[!IMPORTANT\]\n((?:> .+\n?)+)", readme, re.MULTILINE)
+        self.assertIsNotNone(alert)
+        for topic in ("priorities", "approve", "accept", "alone", "delegation"):
+            self.assertIn(topic, alert.group(1).lower())
+        self.assertIn("(.ai4x/work.md#authority)", alert.group(1))
+        self.assertIn("(.ai4x/release.json)", readme)
+        for link in re.findall(r"\]\(([^)]+)\)", readme):
+            path, _, anchor = link.partition("#")
+            target = (repo / path).resolve()
+            self.assertTrue(target.is_relative_to(repo) and target.is_file(), link)
+            if anchor:
+                headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
+                self.assertIn(anchor, [title.lower().replace(" ", "-") for title in headings])
+
+    def test_agent_guidance_is_self_contained(self):
         repo = self.fresh("guidance")
         self.created(repo, ".", cwd=repo)
-        for guide in ("CONTRIBUTING.md", "GOVERNANCE.md"):
-            (repo / guide).rename(repo / ("original-" + guide))
         memory = repo / ".ai4x"
-        # The bare project has no shared commands that need either guide.
-        for document in memory.rglob("*.md"):
-            for link in re.findall(r"\]\(([^)#]+)", document.read_text()):
-                if not link.startswith("https://"):
-                    self.assertTrue((document.parent / link).is_file(), (document, link))
         headings = {line[3:].lower().replace(" ", "-") for line in (memory / "work.md").read_text().splitlines()
                     if line.startswith("## ")}
         for source, sections in {
@@ -389,7 +408,7 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(json.loads((memory / "state.json").read_text()), initial)
         for directory in ("doc", "src", "utl"):
             self.assertTrue((copy / directory).is_dir(), directory)
-        for name in ("GOVERNANCE.md", "CONTRIBUTING.md", ".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md"):
+        for name in (".ai4x/TEAM.md", ".ai4x/BEHAVIOR.md", ".ai4x/work.md"):
             self.assertTrue((copy / name).read_text().strip(), name)
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())

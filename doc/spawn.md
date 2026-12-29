@@ -26,7 +26,9 @@ ai4x spawn --bare "${HOME}/My Projects/yap"
 
 Before writing, ai4X checks the existing directory and its Git metadata locally. Only the repository's own `.git/` may be present. Even an empty commit, a staged file removed from disk, an ignored file or an empty subdirectory prevents creation. Keep the directory stable during generation. The command leaves Git unchanged and contacts no work provider.
 
-Review the generated guidance and adapt it to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. The initial `.ai4x/state.json` records that work has yet to begin. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the updated state to carry your last result, goal and next decision to a clean copy.
+Start with **Getting started with ai4X** in the generated `README.md`. It introduces Gertrud and helps you decide who sets priorities, approves changes and accepts results. The team’s working agreements live in `.ai4x/`. You can add `CONTRIBUTING.md` and `GOVERNANCE.md` later if your project needs them.
+
+Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. The initial `.ai4x/state.json` records that work has yet to begin. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the updated state to carry your last result, goal and next decision to a clean copy.
 
 ## Four CLI principles
 

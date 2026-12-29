@@ -47,7 +47,7 @@ def role_text(role, text):
 
 
 def project(read):
-    files = {path: read(SKELETON + path) for path in ("README.md", "CONTRIBUTING.md", "GOVERNANCE.md")}
+    files = {"README.md": read(SKELETON + "README.md")}
     for area in ("doc", "src", "utl"):
         files[f"{area}/README.md"] = read(SKELETON + area + ".md")
     for name in ("BEHAVIOR.md", "CONTEXT.md", "work.md", "attribution.md"):
