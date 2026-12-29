@@ -14,7 +14,7 @@ import System.Directory (listDirectory)
 import System.FilePath (takeDirectory, takeFileName, (</>))
 import System.IO.Error (catchIOError, isDoesNotExistError)
 import System.Posix.Files (FileStatus, getFdStatus, getFileStatus, getSymbolicLinkStatus, isDirectory)
-import System.Posix.IO (closeFd)
+import System.Posix.IO (closeFd, dup)
 import System.Posix.Types (Fd)
 
 -- | Deterministic effect boundaries for the internal test suite.
@@ -111,7 +111,9 @@ generate root journal files = mask $ \restore -> do
           when (isJust result) (fail "project changed during creation")
         checkRoot root
         checkMetadata root
-  result <- try @SomeException write
+  -- Keep a slot for rollback directory enumeration even if the next
+  -- exclusive open would exceed the process file descriptor limit.
+  result <- try @SomeException (bracket (dup (folder root)) closeQuietly (const write))
   case result of
     Right () -> pure ProjectCreated
     Left err -> do

@@ -1,13 +1,14 @@
 module AI4X.Project.Internal.Target (checkTarget) where
 
 import AI4X.Project.Internal.Result (Rejection (..))
+import Control.Monad (unless)
 import Data.List (isPrefixOf)
 import System.Directory (findExecutable, listDirectory, makeAbsolute)
 import System.Environment (getEnvironment)
 import System.Exit (ExitCode (..))
 import System.FilePath ((</>))
 import System.IO.Error (catchIOError, isDoesNotExistError)
-import System.Posix.Files (FileStatus, getFileStatus, getSymbolicLinkStatus, isDirectory)
+import System.Posix.Files (FileStatus, getFileStatus, getSymbolicLinkStatus, isDirectory, isRegularFile)
 import System.Process (CreateProcess (..), proc, readCreateProcessWithExitCode)
 
 -- | Return the identity of the checked root so the writer can detect a swap.
@@ -33,6 +34,26 @@ checkTarget path
                   program <- makeAbsolute executable
                   result <- probe program path
                   pure (root <$ result)
+
+-- Git can follow a shared directory, a dangling index link or a config
+-- include into the files we are about to create. Reject indirect metadata
+-- before asking Git to interpret it. Avoid traversing an object database
+-- when the target already contains user files.
+directMetadata :: FilePath -> IO Bool
+directMetadata root = do
+  metadata <- getSymbolicLinkStatus root
+  if not (isDirectory metadata) then pure False else do
+    names <- listDirectory root
+    if any (`elem` names) ["commondir", "config.worktree"] then pure False else do
+      mapM_ (inspect . (root </>)) names
+      pure True
+  where
+    inspect path = do
+      unless (path /= root </> "objects/info/alternates") (fail "shared object storage")
+      status <- getSymbolicLinkStatus path
+      if isDirectory status
+        then listDirectory path >>= mapM_ (inspect . (path </>))
+        else unless (isRegularFile status) (fail "indirect Git metadata")
 
 -- Ignore inherited repository, index, config and tracing overrides. Disable
 -- optional locks, hooks, filesystem monitors and network access to promisor
@@ -67,17 +88,32 @@ probe program path = do
           (ExitSuccess, "", "") -> next
           (ExitSuccess, _, "") -> pure (Left TargetNotEmpty)
           _ -> pure (Left TargetCheckFailed)
+      unborn = do
+        headRef <- run ["symbolic-ref", "--quiet", "HEAD"]
+        case headRef of
+          (ExitSuccess, name, "") | [ref] <- lines name, "refs/heads/" `isPrefixOf` ref -> do
+            valid <- run ["check-ref-format", ref]
+            if valid == (ExitSuccess, "", "") then objects else pure (Left TargetCheckFailed)
+          _ -> pure (Left TargetCheckFailed)
       inspect = do
         -- Git can freshen a shared index even during a read-only query.
         files <- listDirectory (path </> ".git")
         if "index.lock" `elem` files || any ("sharedindex." `isPrefixOf`) files
           then pure (Left TargetCheckFailed)
           else empty ["rev-list", "--all", "--reflog", "--max-count=1"] $
-            empty ["ls-files", "--cached", "-z"] objects
+            empty ["ls-files", "--cached", "-z"] unborn
   entries <- listDirectory path
   let marker = ".git" `elem` entries
   -- A redirect to a different repository cannot establish ownership.
-  direct <- if marker then isDirectory <$> getSymbolicLinkStatus (path </> ".git") else pure True
+  direct <- case entries of
+    [".git"] -> do
+      safe <- directMetadata (path </> ".git")
+      if not safe then pure False else do
+        -- Exit 1 with no output is the documented no-match result.
+        includes <- run ["config", "--file", ".git/config", "--no-includes", "--get-regexp", "^(include|includeif)\\."]
+        pure (includes == (ExitFailure 1, "", ""))
+    _ | marker -> isDirectory <$> getSymbolicLinkStatus (path </> ".git")
+      | otherwise -> pure True
   if not direct then pure (Left TargetCheckFailed) else do
     location <- run ["rev-parse", "--is-inside-work-tree", "--is-bare-repository", "--show-prefix", "--git-dir"]
     case location of

@@ -24,7 +24,7 @@ import System.Posix.Files
     getFdStatus, linkCount, modificationTimeHiRes, statusChangeTimeHiRes,
   )
 import System.Posix.IO
-  ( OpenFileFlags (..), OpenMode (..), closeFd, defaultFileFlags, fdSeek, openFd, openFdAt,
+  ( OpenFileFlags (..), OpenMode (..), closeFd, defaultFileFlags, dup, fdSeek, openFd, openFdAt,
   )
 import System.Posix.IO.ByteString (fdRead, fdWrite)
 import System.Posix.Types (CMode (..), Fd (..))
@@ -64,6 +64,8 @@ createEntry parent name bytes record = do
       here = openFdAt (Just parent) name
   fd <- case bytes of
     Nothing -> do
+      -- Avoid creating an unidentifiable directory at the descriptor limit.
+      dup parent >>= closeFd
       atName name (\s -> mkdirAt parent s 0o777)
       record Nothing
       here ReadOnly flags {directory = True}

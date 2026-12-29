@@ -5,7 +5,6 @@ import os
 from pathlib import Path
 import re
 import resource
-import signal
 import subprocess
 import sys
 import tempfile
@@ -135,6 +134,42 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(args=args):
                 self.rejected(code, path, *args, cwd=repo if code == "missing_target" else None)
 
+    def test_runtime_arguments(self):
+        self.fresh("yap")
+        for token in ("--RTS", "-RTS"):
+            self.rejected("invalid_arguments", "yap", "--bare", "yap", token)
+        self.rejected("invalid_arguments", None, "--bare", "yap", "+RTS")
+
+    def test_indirect_or_invalid_metadata(self):
+        other = self.fresh("other")
+        for name in ("commondir", "index", "config", "HEAD", "include", "includeIf"):
+            repo = self.fresh(name)
+            item = repo / ".git" / name
+            if name == "commondir":
+                item.write_text(str(other / ".git") + "\n")
+            elif name == "HEAD":
+                item.write_text("ref: refs/heads/not a legal branch\n")
+            elif name.startswith("include"):
+                key = "include.path" if name == "include" else "includeIf.gitdir:*/.git.path"
+                self.git(repo, "config", key, "../README.md")
+            else:
+                item.unlink(missing_ok=True)
+                item.symlink_to("../README.md")
+            with self.subTest(name=name):
+                self.rejected("target_check_failed", name, "--bare", name)
+
+    def test_descriptor_exhaustion(self):
+        def limit():
+            resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+        repo = self.fresh("limited")
+        before = snapshot(repo)
+        result = self.cli("spawn", "--bare", "limited", "--json", before_exec=limit)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout), {
+            "status": "error", "code": "write_failed", "path": "limited", "rollback": "complete",
+        })
+        self.assertEqual(snapshot(repo), before)
+
     def test_missing_repository_and_unavailable_git(self):
         (self.root / "empty").mkdir()
         path = "./empty"
@@ -250,9 +285,7 @@ class SpawnTest(unittest.TestCase):
 
     def test_partial_write_and_retry(self):
         def limit_writes():
-            # Only the child gets the limit. The OS reports EFBIG partway
-            # through a larger template file instead of terminating it.
-            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            # The CLI must survive SIGXFSZ and handle the partial write.
             resource.setrlimit(resource.RLIMIT_FSIZE, (2048, 2048))
 
         repo = self.fresh("yap")

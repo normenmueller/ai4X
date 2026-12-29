@@ -10,7 +10,7 @@ Read [current state](state.json) as one JSON object. Require exactly one of thes
 
 - `{"state":"not_started"}` explicitly records that no project work has begun. Welcome the user as Gertrud, confirm the team's availability, ask what they want to achieve and wait.
 - `{"state":"handoff","last_result":"…","current_goal":"…","next_decision":"…"}` records work already begun. Report the last result, current goal and next decision, then wait. The ellipses stand for actual answers.
-- `{"state":"external","system":"…"}` names an explicitly selected work system. It alone owns current work. If the requested lookup needs separate permission, ask for it and wait. If the system is unavailable or the state is unclear, report the gap and stop. Never fall back to a local snapshot.
+- `{"state":"external","system":"…"}` names an explicitly selected work system. It alone owns current work. On a greeting, identify the system, ask for a separate lookup request and wait. If the system is unavailable or the state is unclear, report the gap and stop. Never fall back to a local snapshot.
 
 If state is absent, malformed, contradictory or incomplete, or a handoff was expected but is missing, report the gap and stop. Never infer first use from absence. A Git commit alone says nothing about whether project work has begun.
 

@@ -72,9 +72,9 @@ Only `project_created` means success. It returns exit 0 and `"status":"success"`
 | `target_not_empty` | The target contains files, index entries or a commit. Preserve it and choose a different, fresh repository. |
 | `git_unavailable` | Git cannot run. Make Git available on PATH before checking again. |
 | `no_git_repository` | Git confirmed the empty directory is outside a repository. The user can run `git init` there. |
-| `target_check_failed` | A check was inconclusive. Inspect access and Git metadata, including locks, split indexes or indirect Git directories. |
+| `target_check_failed` | A check was inconclusive. Inspect access and Git metadata, including locks, split indexes, config includes or indirect Git directories. |
 | `template_unavailable` | The embedded template is missing, incomplete or unreadable. Check the installed release. |
-| `write_failed` | A file or directory could not be created or written. Inspect any rollback report, permissions and free space. |
+| `write_failed` | A file or directory could not be created or written. Inspect any rollback report, permissions, free space and the open file limit. |
 | `internal_error` | Unexpected failure. Inspect the target and report the problem. |
 
 Only a successful check can establish that a directory needs Git initialization. When Git is unavailable or checks are inconclusive, an existing repository could be hidden. Do not initialize or repair it on that evidence.
@@ -82,6 +82,8 @@ Only a successful check can establish that a directory needs Git initialization.
 The top-level `path` repeats the single nonempty positional argument exactly as received, even on failure. It is absent for a missing, empty or ambiguous target. Each `remaining[].path` is relative to that target.
 
 ## Inspect a failed write
+
+Keep the target stable. Each created entry holds an open file descriptor until completion so that a replacement with identical bytes can be detected. Cleanup cannot be atomic against concurrent changes. If the process is killed or power is lost, inspect the target manually before retrying.
 
 Success, rejection and failures without a rollback attempt omit both `rollback` and `remaining`. After creation begins, ai4X attempts to remove only unchanged entries it created and only empty directories. It preserves the target and Git metadata. A complete rollback restores the original working tree. Fix the cause before retrying. An incomplete rollback always includes a nonempty `remaining` list. Inspect every entry and preserve user work. Never use the list as deletion instructions.
 

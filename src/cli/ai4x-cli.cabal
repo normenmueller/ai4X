@@ -31,10 +31,13 @@ library client-lib
   autogen-modules: Paths_ai4x_cli
   build-depends:
       ai4x-project >=0.1 && <0.2
+    , unix >=2.8 && <2.9
     , optparse-applicative >=0.19 && <0.20
 
 executable ai4x
   import: language-and-warnings
+  -- Every token belongs to the CLI, even an RTS-looking target.
+  ghc-options: -rtsopts=ignoreAll
   hs-source-dirs: src/app
   main-is: Main.hs
   build-depends: ai4x-cli:client-lib

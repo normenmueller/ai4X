@@ -33,8 +33,13 @@ data Reason = Modified | Foreign | NotEmpty | RemovalFailed | Unverified
   deriving stock (Eq, Show)
 
 -- | A path interpreted from the target. The special root report is @.@.
-newtype RelativePath = RelativePath { relativePath :: FilePath }
+newtype RelativePath = RelativePath FilePath
   deriving stock (Eq, Ord, Show)
+
+-- | Read a reported path without exposing a record update that could
+-- replace it with an absolute name or a path escaping the target.
+relativePath :: RelativePath -> FilePath
+relativePath (RelativePath path) = path
 
 -- | Accept canonical child names only. This lexical check cannot attest
 -- filesystem identity or rule out symlinks. The writer checks those on disk.

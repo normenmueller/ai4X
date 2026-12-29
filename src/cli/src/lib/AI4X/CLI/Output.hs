@@ -34,7 +34,7 @@ render format path syntax result = (exit, output, diagnostic)
     rejection NoGitRepository = ("no_git_repository", name ++ " is outside a Git repository. Run git init in that directory first.")
     rejection TargetCheckFailed = ("target_check_failed", "Cannot verify the working tree at " ++ name ++ ". Check access and Git metadata before retrying.")
     failure TemplateUnavailable = ("template_unavailable", "Project template unavailable for " ++ name ++ ". Check the installed release.")
-    failure WriteFailed = ("write_failed", "Cannot write project files in " ++ name ++ ". Check access and free space.")
+    failure WriteFailed = ("write_failed", "Cannot write project files in " ++ name ++ ". Check access, free space and the open file limit.")
     failure InternalError = ("internal_error", "Unexpected project creation error in " ++ name ++ ". Inspect the target and report the failure.")
     output = case format of
       Human -> case exit of
@@ -48,9 +48,7 @@ render format path syntax result = (exit, output, diagnostic)
     diagnostic = case exit of
       ExitSuccess -> ""
       ExitFailure _ -> unlines (("[ai4X|error]: " ++ message ++ hint) : details)
-    hint = case format of
-      Human | not (null syntax) -> " " ++ usage
-      _ -> ""
+    hint = if null syntax then "" else " " ++ usage
     (fields, details) = case rollback of
       NotAttempted -> ([], [])
       Complete -> ([("rollback", quote "complete")], ["[ai4X|info]: Rollback complete. The original working tree was restored."])

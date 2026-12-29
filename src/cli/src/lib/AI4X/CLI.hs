@@ -12,6 +12,7 @@ import Paths_ai4x_cli (version)
 import System.Environment (getArgs)
 import System.Exit (exitWith)
 import System.IO (hPutStr, hSetEncoding, stderr, stdout)
+import System.Posix.Signals (Handler (Ignore), installHandler, sigXFSZ)
 
 versionLine :: String
 versionLine = "ai4X, v" ++ showVersion version ++ ", (C) 2026 nemron"
@@ -27,6 +28,9 @@ runCLI = do
     ShowVersion -> putStrLn versionLine
     ShowSpawnHelp -> putStr spawnHelp
     BadSpawn format path why message -> deliver (render format path message (Rejected why))
-    SpawnBare format path -> spawnBare path >>= deliver . render format (Just path) ""
+    SpawnBare format path -> do
+      -- Let the kernel report EFBIG as a write failure so rollback can run.
+      _ <- installHandler sigXFSZ Ignore Nothing
+      spawnBare path >>= deliver . render format (Just path) ""
   where
     deliver (status, out, err) = putStr out >> hPutStr stderr err >> exitWith status
