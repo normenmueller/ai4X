@@ -73,25 +73,31 @@ class SpawnTest(unittest.TestCase):
     def test_help(self):
         repo = self.fresh("yap")
         before = snapshot(self.root)
-        summary = "Spawn a fit-for-purpose Agentic Constellation for your project."
+        summary = (
+            "  spawn        Spawn a fit-for-purpose Agentic Constellation\n"
+            "               for your project.\n"
+        )
         for args in [(), ("--help",), ("spawn", "--help"), ("spawn", "--help", "--json")]:
             with self.subTest(args=args):
                 result = self.cli(*args, cwd=repo)
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
                 self.assertNotIn("[ai4X|", result.stdout)
                 self.assertNotRegex(result.stdout, r"\b(init|inject)\b")
-                self.assertTrue(all(len(line) <= 80 for line in result.stdout.splitlines()))
+                self.assertTrue(all(len(line) <= 60 for line in result.stdout.splitlines()))
                 if "spawn" in args:
-                    self.assertEqual(result.stdout.splitlines()[0], "Spawn an Agentic Constellation suited to your project's needs.")
+                    self.assertEqual(result.stdout.splitlines()[0], "Spawn an Agentic Constellation to fit your project's needs.")
                     self.assertIn("Usage: ai4x spawn --bare <path> [--json]", result.stdout)
                     for part in ("--bare", "--json", "--help", "ai4x spawn --bare ."):
                         self.assertIn(part, result.stdout)
-                    mentions = [s for s in result.stdout.splitlines() if "Gertrud" in s]
-                    self.assertEqual(len(mentions), 1)
-                    self.assertEqual(mentions[0], "  --bare    Start a new project with Gertrud and all seven specialists.")
-                    self.assertIn("            Skip scouting and curation.", result.stdout.splitlines())
+                    self.assertEqual(result.stdout.count("Gertrud"), 1)
+                    self.assertIn(
+                        "  --bare    Start a new project with Gertrud\n"
+                        "            and all seven specialists.\n"
+                        "            Skip scouting and curation.\n",
+                        result.stdout,
+                    )
                 else:
-                    self.assertIn("  spawn        " + summary, result.stdout.splitlines())
+                    self.assertIn(summary, result.stdout)
                     for detail in ("--bare", "--json", "<path>", "Gertrud"):
                         self.assertNotIn(detail, result.stdout)
                 self.assertEqual(snapshot(self.root), before)
