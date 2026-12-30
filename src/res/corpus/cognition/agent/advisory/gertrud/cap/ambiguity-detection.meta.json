@@ -1,7 +1,6 @@
 {
   "id": "ambiguity-detection",
   "version": "0.2.1",
-  "owner": "nemron",
   "requires": [
     "statement-extraction-rigor"
   ],

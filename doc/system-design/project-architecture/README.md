@@ -52,6 +52,6 @@ Each release identifies the CLI, library and Portfolio versions it combines. Ima
 
 ## How the CLI uses the library
 
-The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `doc/`, `src/`, `utl/`, `README.md` and `GOVERNANCE.md`. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.
+The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `.ai4x/`, `doc/`, `src/`, `utl/` and a `README.md` that introduces the team and the decisions left to the project. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.
 
 Creating the project gives the team no permission to begin work. [Adopting or updating an existing project](https://github.com/normenmueller/ai4X/issues/225) is a separate design question beyond v0.1.

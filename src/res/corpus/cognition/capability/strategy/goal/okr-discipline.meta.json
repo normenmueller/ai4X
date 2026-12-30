@@ -1,7 +1,6 @@
 {
   "id": "okr-discipline",
   "version": "0.3.0",
-  "owner": "nemron",
   "requires": [
     "goal-quality-discipline",
     "goal-cascade-and-alignment",

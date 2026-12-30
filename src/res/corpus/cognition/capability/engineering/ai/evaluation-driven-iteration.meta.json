@@ -1,7 +1,6 @@
 {
   "id": "evaluation-driven-iteration",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning",
     "critical-peer-discipline"

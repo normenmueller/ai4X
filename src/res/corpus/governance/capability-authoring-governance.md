@@ -45,7 +45,7 @@ It does not define curatable runtime behavior bundles; those belong in the capab
 - `Minimal Output Contract` must define the material runtime contribution of the capability.
 - Active capabilities must have a portfolio-distinct trigger or an explicitly justified complementary trigger role.
 - Neighboring capabilities must keep terminology and semantic boundaries consistent enough that the same semantic core is not silently renamed or ambiguously duplicated.
-- New or materially changed capabilities must be admitted only after explicit nearest-neighbor comparison and primary semantic owner judgment.
+- Before admitting a new or materially changed capability, compare its nearest neighbors and have the [Corpus publisher](../cognition/capability/README.md#corpus-responsibility) review the proposed boundary.
 
 ## Metadata-Text Boundary
 
@@ -67,7 +67,7 @@ Use the following pair for a capability source:
 - `<capability>.md`
 - `<capability>.meta.json`
 
-Use the [source schema](../schema/capability-source.schema.json) for repository checks. The [release proposal](../schema/capability-meta.schema.json) is preserved for review. Before adopting it, reconcile its required owner and optional sources with the source rules below and compare the shape of neighbor records with existing data. Passing source checks carries no admission or release decision.
+Use the [source schema](../schema/capability-source.schema.json) for the inventory and profile copies. Do not assign individual owners in capability metadata. The [obsolete release proposal](../schema/capability-meta.schema.json) remains available as historical evidence only. Passing source checks carries no admission or release decision.
 
 When assessing a source, check the descriptive fields below. For a release candidate, validate against the schema selected for that release. An unselected schema is an open release decision. Preserve source pairs during assessment and record missing evidence separately.
 
@@ -83,7 +83,6 @@ Lifecycle evidence covers status, domain scope, approver and approval time. The 
 Optional metadata fields:
 
 - `review_due`
-- `owner`
 - `requires`
 - `conflicts`
 - `migration_note`
@@ -101,7 +100,7 @@ Metadata rules:
 - `distinguish_from` captures nearby capabilities that are plausibly confused with the current one and states the boundary.
 - `distinguish_from: []` is the correct explicit state only when no meaningful confusion risk exists, plausible neighbor confusion is not materially likely, or the distinction is already clear from `Purpose` and `Trigger`.
 - Do not use long `do_not_use_when` or `distinguish_from` lists to compensate for an unclear semantic split; that is a quality signal for `sharpen`, `split`, or `move`.
-- `sources` is mandatory on every capability metadata file.
+- `sources` is mandatory on every capability metadata file. When adopting a capability, preserve every reference and its `source_scope` if present.
 - `sources` records materially used external design sources with `title`, `organization`, `url`, `kind`, and `accessed_at`.
 - `sources: []` is the correct explicit state when no stable external primary source was materially used.
 - `active` requires non-empty approval evidence.
@@ -149,6 +148,8 @@ Use the [capability sweep](capability-sweep.md) for portfolio-wide review.
 - **Major** (breaking): Semantic change to `Purpose`, `Trigger`, or `Minimal Output Contract` that alters the cognitive job or activation boundary.
 - **Minor** (non-breaking): Addition of new rules, refinement of `Fallback`, or extension of the output contract without altering existing semantics.
 - **Patch**: Metadata-only changes, wording clarification without semantic shift, typo fixes.
+
+Removing the obsolete `owner` field across the Corpus and its copies preserves capability versions and historical pins.
 
 When a version bump is required:
 - Update `version` in `.meta.json`.

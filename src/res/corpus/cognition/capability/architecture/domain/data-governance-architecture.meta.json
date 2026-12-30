@@ -1,7 +1,6 @@
 {
   "id": "data-governance-architecture",
   "version": "0.1.2",
-  "owner": "nemron",
   "requires": [],
   "conflicts": [],
   "do_not_use_when": [

@@ -208,10 +208,37 @@ class ProjectMemoryTest < Minitest::Test
     write(MANIFEST, JSON.generate('capabilities' => rows))
   end
 
+  def test_historical_json_requires_the_exact_pin_and_omits_only_owner
+    fixture do
+      local = LOCAL.sub('.md', '.meta.json')
+      current = JSON.parse(File.read(local))
+      historical = JSON.pretty_generate({ 'owner' => 'former' }.merge(current))
+      write(SOURCE.sub('.md', '.meta.json'), historical)
+      write(local, historical)
+      revision = commit('Historical source and retained adoption')
+      pin = pins(SOURCE)
+      copy = JSON.pretty_generate(current)
+      write(local, copy)
+      write(SOURCE.sub('.md', '.meta.json'), copy)
+      [{ 'revision' => revision }, pin, pin.merge('retained_revision' => revision)].each do |selection|
+        select_capability(selection)
+        assert_empty audit.errors
+        assert_empty audit.unverified
+      end
+      write(local, historical)
+      refute_empty audit.errors
+      write(local, copy + "\n")
+      assert_match(/source pair differs/, audit.errors.join)
+      write(local, copy)
+      select_capability(pin.merge('retained_revision' => revision, 'metadata_blob' => git('hash-object', local)))
+      assert_match(/source pair differs/, audit.errors.join)
+    end
+  end
+
   def test_legacy_blob_and_commit_pins_survive_metadata_conversion
     fixture do
       old = SOURCE.sub('.md', '.meta.yaml')
-      write(old, "id: a\nversion: 0.1.0\nrequires: []\nconflicts: []\n")
+      write(old, "id: a\nversion: 0.1.0\nowner: former\nrequires: []\nconflicts: []\n")
       File.unlink(SOURCE.sub('.md', '.meta.json'))
       revision = commit('Historical source with YAML metadata')
       select_capability('revision' => revision)

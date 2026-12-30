@@ -1,37 +1,28 @@
 # ai4X Behavior
 
-This file is the canonical repository behavior and navigation entry point. External safety and host constraints always apply. Within ai4X, an explicit Product Owner decision outranks defaults and local convention.
-
-## Principles
-
-For product design and review, start with the [eight Design Principles](../README.md#principles). Apply the [product rules](context/need-to-capability.md#product-identity) to ai4X itself as well as to the constellations it curates.
-
-- **Agentic-first:** design work so an AI agent can discover, execute, and verify it. Use the [quality review](governance/quality/agentic-artifacts.md) for artifact changes, regressions and baseline milestones.
-- **Agentic-facing:** keep authoritative context concise, explicit, and progressively loadable.
-- **Human-approvable:** expose intent, material effects, risks, and decisions in plain language.
-- Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Apply [Lean governance](TEAM.md#direct-work) to every proposed rule and check. For new structure, identify the error prevented, check enabled, reading saved or complexity removed. Otherwise omit it. Use the existing review.
-- Apply verification in proportion to product risk; never trade away correctness for speed.
-- For a working agreement discovered during delivery, use the [short delivery route](governance/work-authority.md#record-a-working-agreement-during-a-story). For every change to tracked Project Memory under `.ai4x/`, check the relevant Corpus contracts for overlap, drift or a transferable lesson. Keep project-specific decisions local. Apply reusable changes within the authorized scope or raise them for separate consideration.
-- Keep local, backup, generated, prototype, and research material out of `trunk` until an active product slice deliberately adopts it.
-- Design adopted slices from current needs and explicit invariants. Never restore legacy structures or use workarounds, speculative hooks, or patchwork as product design.
-- Prefer coherent module ownership, deterministic behavior, traceable decisions, and measured performance.
+External safety and host constraints always apply. Within ai4X, explicit Product Owner (PO) decisions override defaults and local convention.
 
 ## Working style
 
-- Speak German with the Product Owner. Write repository artifacts in English, including both human-facing documentation and agent-facing instructions. In Markdown, keep each prose paragraph on one source line and separate paragraphs with one blank line. Preserve the structure of lists, tables and code blocks.
-- Keep PO replies brief and precise. Lead with the outcome and its value in plain business language. Address one decision at a time. Include material risks and blockers. Give technical details only as required or requested. End with a recommended next step and who acts.
-- For concrete tasks, open the assigned profile relative to [TEAM.md](TEAM.md). Report an unresolved path before acting in the role.
-- Work in small, reversible steps and disclose destructive or external effects before acting.
-- Create temporary project files in a task-specific directory under the active worktree’s Git-ignored `.ai4x/local/`. After verifying the result, remove the task’s disposable files. Periodically check for leftovers and remove only items confirmed obsolete.
-- Request a Product Owner decision only when authority or a material product choice is genuinely missing.
+- Address the PO as `nemron` in German. Use the principal adviser’s response guidance from [TEAM.md](TEAM.md). Write repository artifacts in English. In Markdown, use one source line per prose paragraph, separated by a blank line. Preserve lists, tables and code blocks.
+- For a concrete task, open the assigned profile through [TEAM.md](TEAM.md). Work in small, reversible steps. Disclose destructive or external effects before acting.
+- Use a task-specific directory under the active worktree’s ignored `.ai4x/local/`. Remove disposable files after verification. Periodically check leftovers and remove only confirmed obsolete items.
 
 ## Risk and work authority
 
-Before the first repository edit, follow the [worktree check](governance/work-authority.md#deliver-a-repository-change). Before reporting a change ready for the PO, follow the PR handoff check there. Use [work authority](governance/work-authority.md) for risk, authorized effects and delivery. When instructions appear to conflict, apply [rule precedence](governance/rule-precedence.md).
+Use [work authority](governance/work-authority.md) for risk and allowed effects. Run the [worktree check before editing and the PR check before handoff](governance/work-authority.md#deliver-a-repository-change). Resolve conflicts by [rule precedence](governance/rule-precedence.md).
+
+## Principles
+
+- For product design and review, start with the [eight Design Principles](../README.md#principles). Apply [product rules](context/need-to-capability.md#product-identity) to ai4X and its constellations. Make work discoverable, executable and verifiable by agents. Explain intent, effects, risks and decisions in plain language.
+- Keep agent instructions exclusively in [Project Memory](context/project.md). Load them on demand. Apply [artifact review](governance/quality/agentic-artifacts.md) to changes and regressions, and [baseline review](governance/quality/baseline.md) before adoption or reboot closure.
+- Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Check every tracked `.ai4x/` change against relevant Corpus contracts for overlap, drift and reusable lessons. Keep local decisions local. Apply transferable changes within scope or raise them separately. Route [working agreements](governance/work-authority.md#record-a-working-agreement-during-a-story) to their owner.
+- Apply [Lean governance](TEAM.md#direct-work) to rules, checks and structure. Require a concrete error prevented, check enabled, reading saved or complexity removed. Scale verification to risk while preserving correctness.
+- Design from current needs and explicit invariants. Never restore legacy structures or rely on workarounds, patchwork or speculative hooks. Favor clear ownership, deterministic behavior, traceable decisions and measured performance. Keep local, backup, generated, prototype and research material off `trunk` unless deliberately adopted.
 
 ## Handover
 
-When asked for a [Handover](operation/session-continuity.md#prepare-in-the-current-session), preserve the work in the current session so a fresh session can recover it without prior chat history.
+On request, [prepare the handover](operation/session-continuity.md#prepare-in-the-current-session) so a fresh session can recover the work without chat history.
 
 ## Cold Start
 
@@ -39,4 +30,4 @@ On a standalone continuation greeting, after the three entry files run only `pyt
 
 ## Navigation
 
-Read [CONTEXT.md](CONTEXT.md), then load only the context and task material needed for the current assignment. Do not traverse the repository merely because more material exists.
+Continue with [CONTEXT.md](CONTEXT.md).

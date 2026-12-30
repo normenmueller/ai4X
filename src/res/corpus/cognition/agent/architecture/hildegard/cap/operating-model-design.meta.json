@@ -1,7 +1,6 @@
 {
   "id": "operating-model-design",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "architecture-decision-rigor"

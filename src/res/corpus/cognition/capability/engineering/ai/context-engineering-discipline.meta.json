@@ -1,7 +1,6 @@
 {
   "id": "context-engineering-discipline",
   "version": "0.1.1",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning",
     "clarification-before-guessing"

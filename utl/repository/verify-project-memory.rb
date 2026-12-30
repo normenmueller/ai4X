@@ -1,6 +1,5 @@
 #!/usr/bin/env ruby
 # Inspect the tracked project instance and its offline evidence from the repository root.
-require 'digest'
 require 'open3'
 require 'pathname'
 require 'set'
@@ -112,7 +111,7 @@ class ProjectMemory
       errors << "#{path}: missing paired contract" unless contracts.include?(id)
       next unless readable?(path)
       begin
-        data = PinnedData.mapping(File.binread(path))
+        data = PinnedData.current_metadata(File.binread(path))
         raise "expected id #{id}" unless data['id'] == id
         raise 'expected version string' unless data['version'].is_a?(String) && !data['version'].empty?
         %w[requires conflicts].each do |rel|
@@ -200,10 +199,7 @@ class ProjectMemory
   end
 
   def blob_id(path)
-    @blobs[path] ||= begin
-      bytes = File.binread(path)
-      Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b + bytes)
-    end
+    @blobs[path] ||= PinnedData.blob_id(File.binread(path))
   end
 
   def pair_at?(revision, source, local, pin = nil)
@@ -214,18 +210,18 @@ class ProjectMemory
     return false if pin && pin.first != out.strip
     path = pair(source).last
     meta, status = git('rev-parse', '--verify', "#{revision}:#{path}")
-    if status.success?
-      return false if pin && pin.last != meta.strip
-      return meta.strip == blob_id(pair(local).last)
+    unless status.success?
+      path = path.sub(/json$/, 'yaml')
+      meta, status = git('rev-parse', '--verify', "#{revision}:#{path}")
     end
-    meta, status = git('rev-parse', '--verify', "#{revision}:#{path.sub(/json$/, 'yaml')}")
     return false unless status.success? && (!pin || pin.last == meta.strip)
-    data = @legacy[meta.strip] ||= begin
+    return true if path.end_with?('.json') && meta.strip == blob_id(pair(local).last)
+    original = @legacy[meta.strip] ||= begin
       bytes, found = git('cat-file', 'blob', meta.strip)
       return false unless found.success?
-      PinnedData.mapping(PinnedData.legacy_json(bytes))
+      bytes
     end
-    data.eql?(PinnedData.mapping(File.binread(pair(local).last)))
+    PinnedData.historical_copy?(path, meta.strip, original, File.binread(pair(local).last))
   end
 
   def verify_commit_pair(label, local, source, revision, pin = nil)

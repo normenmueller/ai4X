@@ -88,10 +88,6 @@
       "type": "string",
       "pattern": "\\S"
     },
-    "owner": {
-      "type": "string",
-      "pattern": "\\S"
-    },
     "requires": {
       "type": "array",
       "uniqueItems": true,

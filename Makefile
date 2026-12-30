@@ -16,7 +16,8 @@ REQUIRED_FILES := \
 	.ai4x/CONTEXT.md \
 	.ai4x/startup.json \
 	.ai4x/TEAM.md \
-	.ai4x/binding/work-continuity.json \
+	.ai4x/coordination/handoff.json \
+	.ai4x/binding/github.json \
 	.ai4x/context/architecture.md \
 	.ai4x/context/curation.md \
 	.ai4x/context/domain-language.md \
@@ -97,6 +98,7 @@ REQUIRED_FILES := \
 REQUIRED_DIRS := \
 	.ai4x/agent \
 	.ai4x/binding \
+	.ai4x/coordination \
 	.ai4x/context \
 	.ai4x/operation \
 	.github/workflows \

@@ -1,7 +1,6 @@
 {
   "id": "decision-structuring-discipline",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates"
   ],

@@ -1,7 +1,6 @@
 {
   "id": "togaf-adm-discipline",
   "version": "0.2.1",
-  "owner": "nemron",
   "requires": [
     "decision-gates"
   ],

@@ -1,7 +1,6 @@
 {
   "id": "clarification-before-guessing",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning"
   ],

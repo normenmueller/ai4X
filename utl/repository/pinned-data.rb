@@ -1,6 +1,7 @@
 # Active manifests are JSON. Only the migration audit and historical Git
 # objects may supply YAML. Keep the original Git object IDs as evidence.
 require 'date'
+require 'digest'
 require 'json'
 require 'yaml'
 
@@ -20,6 +21,26 @@ module PinnedData
     value
   rescue JSON::ParserError => e
     raise Invalid, e.message
+  end
+
+  def self.blob_id(bytes)
+    Digest::SHA1.hexdigest("blob #{bytes.bytesize}\0".b + bytes.b)
+  end
+
+  def self.current_metadata(bytes)
+    data = mapping(bytes)
+    raise Invalid, 'obsolete owner in capability metadata' if data.key?('owner')
+    data
+  end
+
+  # Call only after establishing the historical path and object ID. YAML
+  # needs conversion. In JSON, preserve every byte outside the old field.
+  def self.historical_copy?(path, oid, original, copy)
+    raise Invalid, "historical blob differs from #{oid}" unless blob_id(original) == oid
+    yaml = path.end_with?('.meta.yaml')
+    data = mapping(yaml ? legacy_json(original) : original)
+    data.delete('owner')
+    data.eql?(current_metadata(copy)) && (yaml || original.b.sub(/^  "owner": .+,\n/, '') == copy.b)
   end
 
   def self.legacy_json(bytes)

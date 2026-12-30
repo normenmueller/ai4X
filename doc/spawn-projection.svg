@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="884" height="820" viewBox="0 0 884 820" role="img" aria-labelledby="t d" lang="en">
+<title id="t">Project Memory in a new project</title><desc id="d">ai4x spawn --bare · 113 identical   ·   12 adapted   ·   26 ai4X only   ·   2 new</desc>
+<style>
+text{font-family:Arial,Helvetica,sans-serif;font-size:15px;fill:#1e3040}
+.bg{fill:#fff}.row{fill:#f4f7f9}.tree{stroke:#b9c9d4;fill:none}
+.heading{font-size:21px;font-weight:bold}.sub{fill:#536878;font-size:14px}
+.path,.folder,.root{font-family:Menlo,Consolas,monospace;font-size:15px}
+.folder,.root{font-weight:bold}.root{font-size:17px}.focus{fill:#e2ecfe}
+.same{fill:#116356}.edit,.part{fill:#214fa5}.keep{fill:#596675}.new{fill:#7946a0}
+.arrow{stroke:#597288;stroke-width:1.6;fill:none}
+@media(prefers-color-scheme:dark){.bg{fill:#17212b}.row{fill:#202d39}text{fill:#eef3f6}
+.tree,.arrow{stroke:#8095a9}.sub,.keep{fill:#bbcbda}.same{fill:#88e0c3}.focus{fill:#223e60}
+.edit,.part{fill:#9ac8ff}.new{fill:#d7adff}}
+</style>
+<rect class="bg" width="100%" height="100%"/>
+<text x="26" y="35" text-anchor="start" class="heading">Project Memory in a new project</text>
+<text x="858" y="35" text-anchor="end" class="root">ai4x spawn --bare</text>
+<text x="26" y="63" text-anchor="start" class="sub">113 identical   ·   12 adapted   ·   26 ai4X only   ·   2 new</text>
+<text x="26" y="101" text-anchor="start" class="heading">ai4X repository</text>
+<text x="26" y="131" text-anchor="start" class="root">.ai4x/</text>
+<text x="376" y="131" text-anchor="end" class="sub">151 files</text>
+<text x="508" y="101" text-anchor="start" class="heading">New project</text>
+<text x="508" y="131" text-anchor="start" class="root">.ai4x/</text>
+<text x="858" y="131" text-anchor="end" class="sub">127 files</text>
+<path class="arrow" d="M402 94h80m-8-7 8 7-8 7"/>
+<rect class="row" x="14" y="140" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 137 V156 h10"/>
+<text x="48" y="161" text-anchor="start" class="folder">agent/</text>
+<text x="376" y="161" text-anchor="end" class="sub">112</text>
+<path class="tree" d="M514 137 V156 h10"/>
+<text x="530" y="161" text-anchor="start" class="folder">agent/</text>
+<text x="858" y="161" text-anchor="end" class="sub">112</text>
+<text x="442" y="161" text-anchor="middle" class="edit">8 adapted</text>
+<path class="tree" d="M32 156 V188 h10"/>
+<text x="48" y="193" text-anchor="start" class="folder">binding/</text>
+<text x="376" y="193" text-anchor="end" class="sub">1</text>
+<text x="442" y="193" text-anchor="middle" class="keep">ai4X only</text>
+<rect class="row" x="14" y="204" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 188 V220 h10"/>
+<text x="48" y="225" text-anchor="start" class="folder">context/</text>
+<text x="376" y="225" text-anchor="end" class="sub">7</text>
+<path class="tree" d="M514 156 V220 h10"/>
+<text x="530" y="225" text-anchor="start" class="folder">context/</text>
+<text x="858" y="225" text-anchor="end" class="sub">1</text>
+<text x="442" y="225" text-anchor="middle" class="part">Selection</text>
+<path class="tree" d="M32 220 V252 h10"/>
+<text x="48" y="257" text-anchor="start" class="folder">coordination/</text>
+<text x="376" y="257" text-anchor="end" class="sub">3</text>
+<path class="tree" d="M514 220 V252 h10"/>
+<text x="530" y="257" text-anchor="start" class="folder">coordination/</text>
+<text x="858" y="257" text-anchor="end" class="sub">3</text>
+<text x="442" y="257" text-anchor="middle" class="edit">1 adapted</text>
+<rect class="row" x="14" y="268" width="856" height="31" rx="5"/>
+<path class="tree" d="M48 262 V284 h10"/>
+<text x="64" y="289" text-anchor="start" class="path">collaboration.md</text>
+<path class="tree" d="M530 262 V284 h10"/>
+<text x="546" y="289" text-anchor="start" class="path">collaboration.md</text>
+<text x="442" y="289" text-anchor="middle" class="same">Identical</text>
+<rect class="focus" x="14" y="300" width="856" height="31" rx="5"/>
+<path class="tree" d="M48 284 V316 h10"/>
+<text x="64" y="321" text-anchor="start" class="path">handoff.json</text>
+<text x="376" y="321" text-anchor="end" class="sub">GitHub</text>
+<path class="tree" d="M530 284 V316 h10"/>
+<text x="546" y="321" text-anchor="start" class="path">handoff.json</text>
+<text x="858" y="321" text-anchor="end" class="sub">not_started</text>
+<text x="442" y="321" text-anchor="middle" class="edit">Adapted</text>
+<rect class="row" x="14" y="332" width="856" height="31" rx="5"/>
+<path class="tree" d="M48 316 V348 h10"/>
+<text x="64" y="353" text-anchor="start" class="path">work-management.md</text>
+<path class="tree" d="M530 316 V348 h10"/>
+<text x="546" y="353" text-anchor="start" class="path">work-management.md</text>
+<text x="442" y="353" text-anchor="middle" class="same">Identical</text>
+<path class="tree" d="M32 252 V380 h10"/>
+<text x="48" y="385" text-anchor="start" class="folder">governance/</text>
+<text x="376" y="385" text-anchor="end" class="sub">9</text>
+<path class="tree" d="M514 252 V380 h10"/>
+<text x="530" y="385" text-anchor="start" class="folder">governance/</text>
+<text x="858" y="385" text-anchor="end" class="sub">3</text>
+<text x="442" y="385" text-anchor="middle" class="part">Selection</text>
+<rect class="row" x="14" y="396" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 380 V412 h10"/>
+<text x="48" y="417" text-anchor="start" class="folder">operation/</text>
+<text x="376" y="417" text-anchor="end" class="sub">3</text>
+<path class="tree" d="M514 380 V412 h10"/>
+<text x="530" y="417" text-anchor="start" class="folder">operation/</text>
+<text x="858" y="417" text-anchor="end" class="sub">1</text>
+<text x="442" y="417" text-anchor="middle" class="part">Selection</text>
+<path class="tree" d="M32 412 V444 h10"/>
+<text x="48" y="449" text-anchor="start" class="folder">schema/</text>
+<text x="376" y="449" text-anchor="end" class="sub">8</text>
+<text x="442" y="449" text-anchor="middle" class="keep">ai4X only</text>
+<rect class="row" x="14" y="460" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 444 V476 h10"/>
+<text x="48" y="481" text-anchor="start" class="folder">utl/</text>
+<text x="376" y="481" text-anchor="end" class="sub">2</text>
+<text x="442" y="481" text-anchor="middle" class="keep">ai4X only</text>
+<path class="tree" d="M32 476 V508 h10"/>
+<text x="48" y="513" text-anchor="start" class="path">.gitignore</text>
+<path class="tree" d="M514 412 V508 h10"/>
+<text x="530" y="513" text-anchor="start" class="path">.gitignore</text>
+<text x="442" y="513" text-anchor="middle" class="same">Identical</text>
+<rect class="row" x="14" y="524" width="856" height="31" rx="5"/>
+<path class="tree" d="M514 508 V540 h10"/>
+<text x="530" y="545" text-anchor="start" class="path">attribution.md</text>
+<text x="442" y="545" text-anchor="middle" class="new">New</text>
+<path class="tree" d="M32 508 V572 h10"/>
+<text x="48" y="577" text-anchor="start" class="path">BEHAVIOR.md</text>
+<path class="tree" d="M514 540 V572 h10"/>
+<text x="530" y="577" text-anchor="start" class="path">BEHAVIOR.md</text>
+<text x="442" y="577" text-anchor="middle" class="edit">Adapted</text>
+<rect class="row" x="14" y="588" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 572 V604 h10"/>
+<text x="48" y="609" text-anchor="start" class="path">CONTEXT.md</text>
+<path class="tree" d="M514 572 V604 h10"/>
+<text x="530" y="609" text-anchor="start" class="path">CONTEXT.md</text>
+<text x="442" y="609" text-anchor="middle" class="edit">Adapted</text>
+<path class="tree" d="M514 604 V636 h10"/>
+<text x="530" y="641" text-anchor="start" class="path">release.json</text>
+<text x="442" y="641" text-anchor="middle" class="new">New</text>
+<rect class="row" x="14" y="652" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 604 V668 h10"/>
+<text x="48" y="673" text-anchor="start" class="path">startup.json</text>
+<text x="442" y="673" text-anchor="middle" class="keep">ai4X only</text>
+<path class="tree" d="M32 668 V700 h10"/>
+<text x="48" y="705" text-anchor="start" class="path">team.json</text>
+<path class="tree" d="M514 636 V700 h10"/>
+<text x="530" y="705" text-anchor="start" class="path">team.json</text>
+<text x="442" y="705" text-anchor="middle" class="same">Identical</text>
+<rect class="row" x="14" y="716" width="856" height="31" rx="5"/>
+<path class="tree" d="M32 700 V732 h10"/>
+<text x="48" y="737" text-anchor="start" class="path">TEAM.md</text>
+<path class="tree" d="M514 700 V732 h10"/>
+<text x="530" y="737" text-anchor="start" class="path">TEAM.md</text>
+<text x="442" y="737" text-anchor="middle" class="same">Identical</text>
+<text x="26" y="802" text-anchor="start" class="sub">Folder counts include subfolders.</text>
+</svg>

@@ -1,7 +1,6 @@
 {
   "id": "agent-loop-and-state-design",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning",
     "abstraction-boundary-discipline",

@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 import sys
 import tarfile
 import tempfile
@@ -14,6 +15,19 @@ import package_cli as preview
 
 
 class PreviewTest(unittest.TestCase):
+    def test_committed_snapshot_contains_the_complete_projection(self):
+        # The preview must build without the development checkout or ignored files.
+        with tempfile.TemporaryDirectory() as tmp:
+            work = Path(tmp)
+            preview.export_sources("HEAD", work)
+            self.assertFalse((work / ".ai4x/local").exists())
+            assembler = work / "src/lib/project/assemble.py"
+            raw = subprocess.check_output([sys.executable, "-I", assembler], cwd=work)
+            inputs = raw.split(b"\0", 1)[0].decode().splitlines()
+            self.assertIn(".ai4x/coordination/work-management.md", inputs)
+            self.assertNotIn(".ai4x/binding/github.json", inputs)
+            self.assertNotIn(".ai4x/coordination/handoff.json", inputs)
+
     def test_require_arm64_macos_and_dynamic_homebrew_gmp(self):
         dylibs = "ai4x:\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0)"
         gmp = "/opt/homebrew/opt/gmp/lib/libgmp.10.dylib"

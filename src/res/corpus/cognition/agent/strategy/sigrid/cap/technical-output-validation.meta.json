@@ -1,7 +1,6 @@
 {
   "id": "technical-output-validation",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "strategic-fit"

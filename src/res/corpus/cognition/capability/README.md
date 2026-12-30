@@ -15,9 +15,13 @@ Resolve candidates and transitive `requires` once per source pair and revision p
 
 Each index derives purpose and trigger from the first paragraph under each contract heading and the last four columns from its metadata. Edit the source first. The repository check prints replacement cells for a stale row.
 
+## Corpus responsibility
+
+The Corpus publisher is responsible for the meaning, boundaries and evolution of all capabilities in this inventory. Adopting a capability grants the publisher no authority in the consuming project. The project decides who may act and which revision to adopt.
+
 ## Status meanings
 
-A catalog entry identifies a source pair. The owner is responsible for its meaning. An absent status label or a mandatory rule in the text implies no release approval or project authority. Check the decision for the exact revision.
+A catalog entry identifies a source pair. An absent status label or a mandatory rule in the text implies no release approval or project authority. Check the decision for the exact revision.
 
 - `draft`: in progress and not yet approved as a stable capability.
 - `active`: approved and intended for curation.

@@ -1,7 +1,6 @@
 {
   "id": "statement-extraction-rigor",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning"
   ],

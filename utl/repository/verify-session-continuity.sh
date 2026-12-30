@@ -126,7 +126,8 @@ verify_static_contracts() {
     .ai4x/team.json \
     .ai4x/startup.json \
     .ai4x/governance/work-authority.json \
-    .ai4x/binding/work-continuity.json \
+    .ai4x/coordination/handoff.json \
+    .ai4x/binding/github.json \
     .ai4x/TEAM.md \
     .ai4x/governance/work-authority.md \
     .ai4x/operation/session-continuity.md \

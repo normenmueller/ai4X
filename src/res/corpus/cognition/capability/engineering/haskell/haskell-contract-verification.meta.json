@@ -1,7 +1,6 @@
 {
   "id": "haskell-contract-verification",
   "version": "0.1.1",
-  "owner": "nemron",
   "requires": [],
   "conflicts": [],
   "do_not_use_when": [

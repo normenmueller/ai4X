@@ -15,6 +15,18 @@ ai4x spawn --bare .
 
 The required path tells ai4X exactly where it may write. The dot selects the current directory. Omitting it stops the command even inside a fresh repository. The flag `--bare` chooses the supplied team. Git itself needs an ordinary working tree.
 
+### What your project inherits
+
+Your team’s roles and working agreements live in `.ai4x/`, the project’s **Project Memory**. The left side shows the files tracked in the ai4X repository. The right side shows what `spawn --bare` creates in your project.
+
+[![The new project keeps the team and shared rules. Its handoff starts at not_started, and the ai4X repository’s GitHub connection stays behind.](spawn-projection.svg)](spawn-projection.svg?raw=true)
+
+[Open the full-size diagram](spawn-projection.svg?raw=true) · [Diagram source](../utl/documentation/render-spawn-projection.py)
+
+All eight role profiles carry over unchanged. The adapted files in `agent/` point to local copies of the team’s capabilities. You can change your copy independently. The highlighted `handoff.json` starts with `not_started` because your project has its own goals and decisions.
+
+### Other ways to specify the path
+
 Use one of these alternatives per fresh repository. A relative path starts at your working directory. An absolute path names the location directly. Your shell expands an unquoted leading tilde or a variable such as `$HOME`. Quotes keep spaces in one argument. A quoted tilde remains literal.
 
 ```sh
@@ -24,9 +36,13 @@ ai4x spawn --bare ~/projects/yap
 ai4x spawn --bare "${HOME}/My Projects/yap"
 ```
 
+### Check the repository and review the files
+
 Before writing, ai4X checks the existing directory and its Git metadata locally. Only the repository's own `.git/` may be present. Even an empty commit, a staged file removed from disk, an ignored file or an empty subdirectory prevents creation. Keep the directory stable during generation. The command leaves Git unchanged and contacts no work provider.
 
-Review the generated guidance and adapt it to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. The initial `.ai4x/state.json` records that work has yet to begin. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the updated state to carry your last result, goal and next decision to a clean copy.
+Start with **Getting started with ai4X** in the generated `README.md`. It introduces Gertrud and helps you decide who sets priorities, approves changes and accepts results. You can add `CONTRIBUTING.md` and `GOVERNANCE.md` later if your project needs them.
+
+Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the replacement handoff (one short sentence per answer, no history) to carry your last result, goal and next decision to a clean copy.
 
 ## Four CLI principles
 

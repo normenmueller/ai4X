@@ -1,7 +1,6 @@
 {
   "id": "baseline-target-gap-analysis",
   "version": "0.2.1",
-  "owner": "nemron",
   "requires": [],
   "conflicts": [],
   "do_not_use_when": [

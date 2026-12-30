@@ -1,7 +1,6 @@
 {
   "id": "center-of-excellence-design",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "operating-model-design",

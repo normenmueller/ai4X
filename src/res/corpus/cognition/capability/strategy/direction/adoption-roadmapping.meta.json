@@ -1,7 +1,6 @@
 {
   "id": "adoption-roadmapping",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "portfolio-prioritization",

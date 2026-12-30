@@ -1,6 +1,6 @@
 # Issue intake
 
-Use [work authority](../governance/work-authority.md#capture-and-admit-an-issue) and the [bound project](../binding/work-continuity.json). Keep one Issue throughout.
+Use [work authority](../governance/work-authority.md#capture-and-admit-an-issue) and the [bound project](../binding/github.json). Keep one Issue throughout.
 
 ## Capture
 
@@ -36,11 +36,13 @@ Reusability alone does not justify a standalone Portfolio offering. Before recom
 
 ## Refinement
 
+Apply the [shared refinement rules](../coordination/work-management.md#refinement) with these project procedures.
+
 Before refining an Issue admitted from Inbox, run `python -B .ai4x/utl/check_ready.py --admission NUMBER` in the [check environment](../../CONTRIBUTING.md#before-changing-code) on current trusted `trunk`. Require exit 0, no known delegation and a meaningful summary. Missing or conflicting evidence stops advancement. Items added before the policy cutoff that never passed through Inbox retain their prior admission path. No mass rewrite. On entering Refinement, [assign responsibility](../governance/work-authority.md#assign-responsibility) and [check self-application and Portfolio reuse](../governance/work-authority.md#apply-lifecycle-decisions).
 
 Keep `## PO TL;DR` first. Check that the title names the outcome and the summary explains who needs it and why in plain language. If only a proposed solution is clear, clarify who needs what and why with the PO.
 
-Below the summary, write a concise specification for the agents implementing and verifying the Issue. Follow the [guidance on formalization and acceptance criteria](../../src/res/corpus/governance/quality/requirements.md). As soon as a Haskell domain type or function signature makes a constraint more precise, use it before another round of wording changes. Keep implementation choices open.
+Below the summary, write a concise specification for the agents implementing and verifying the Issue. Follow the [guidance on formalization and acceptance criteria](../governance/quality/requirements.md). As soon as a Haskell domain type or function signature makes a constraint more precise, use it before another round of wording changes. Keep implementation choices open.
 
 For example, using `NonEmpty` instead of a list rules out `Incomplete []` in the rollback model.
 

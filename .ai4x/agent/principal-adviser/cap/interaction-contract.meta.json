@@ -1,7 +1,6 @@
 {
   "id": "interaction-contract",
   "version": "0.1.0",
-  "owner": "nemron",
   "requires": [
     "clarification-before-guessing"
   ],

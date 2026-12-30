@@ -1,7 +1,6 @@
 {
   "id": "adoption-readiness-assessment",
   "version": "0.2.0",
-  "owner": "nemron",
   "requires": [
     "decision-gates",
     "strategy-diagnosis",

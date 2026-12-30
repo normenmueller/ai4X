@@ -1,7 +1,6 @@
 {
   "id": "kpi-system",
   "version": "0.3.1",
-  "owner": "nemron",
   "requires": [
     "deterministic-reasoning"
   ],
