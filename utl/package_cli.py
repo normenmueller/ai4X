@@ -104,6 +104,16 @@ def pack(directory, payload, version, commit, dependencies):
     return archive
 
 
+def export_sources(commit, work):
+    # Export tracked sources into a temporary build directory. The assembler
+    # selects the portable files. Only the explicit payload below is shipped.
+    snapshot = work / "source.tar"
+    subprocess.run(["git", "archive", "-o", snapshot, commit, "src/cli", "src/lib",
+                    "src/cabal.project", "src/cabal.project.freeze", "src/res/skeleton/bare",
+                    ".ai4x", "LICENSES/CC-BY-4.0.txt"], cwd=ROOT, check=True)
+    subprocess.run(["tar", "-xf", snapshot], cwd=work, check=True)
+
+
 def build(number):
     version = next_version(OUTPUT, number)
     if (platform.system(), platform.machine()) != ("Darwin", "arm64"):
@@ -116,14 +126,7 @@ def build(number):
     OUTPUT.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=OUTPUT) as tmp:
         work = Path(tmp)
-        # Exclude ignored Cabal overrides, stale build products and other local files.
-        snapshot = work / "source.tar"
-        subprocess.run(["git", "archive", "-o", snapshot, commit, "src/cli", "src/lib",
-                        "src/cabal.project", "src/cabal.project.freeze", "src/res/skeleton/bare",
-                        ".ai4x/agent", ".ai4x/team.json", ".ai4x/TEAM.md",
-                        "src/res/corpus/governance/quality/requirements.md",
-                        "LICENSES/CC-BY-4.0.txt"], cwd=ROOT, check=True)
-        subprocess.run(["tar", "-xf", snapshot], cwd=work, check=True)
+        export_sources(commit, work)
         src = work / "src"
         (src / "res/skeleton/bare/release").write_text(version + "\n")
         args = ["exe:ai4x", "--prefix=/usr/local", f"--ghc-options=-L{GMP}/lib -lgmp"]
