@@ -54,7 +54,14 @@ ai4x spawn --bare ./yap --json
 
 Human messages use up to 60 characters per line, including the prefix. Continuations align under the message. A long path stays intact even when it needs more space. JSON stays on one line.
 
-Running it again in the same project stops before writing.
+For a syntax error, the CLI sends both the error and a separate usage hint to stderr. For example, `ai4x spawn --bare` omits the required path.
+
+```text
+[ai4X|error]: Supply a path. Use . for this directory.
+[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]
+```
+
+Running `ai4x spawn --bare ./yap --json` again after a successful creation stops before writing.
 
 ```json
 {"status":"error","code":"target_not_empty","path":"./yap"}

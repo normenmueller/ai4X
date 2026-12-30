@@ -6,7 +6,7 @@ import AI4X.CLI.Command (Format (..))
 import AI4X.CLI.Options (usage)
 import AI4X.Project
 import Data.Char (isControl, ord)
-import Data.List (intercalate)
+import Data.List (intercalate, isPrefixOf)
 import qualified Data.List.NonEmpty as NE
 import Numeric (showHex)
 import System.Exit (ExitCode (..))
@@ -28,6 +28,16 @@ pair prefix a b
 message :: String -> [String] -> String
 message prefix parts = prefix ++ intercalate ('\n' : replicate (length prefix) ' ') parts
 
+-- A parser's usage hint follows the error, on the same stream. Never
+-- interpret the first line as a hint: it can start with a supplied path.
+errorMessage :: [String] -> String
+errorMessage (first : rest)
+  | (more, hint : extra) <- break ("Usage: ai4x " `isPrefixOf`) rest =
+      message err (first : more) ++ "\n" ++ message alignedInfo (hint : extra)
+  where
+    alignedInfo = info ++ replicate (length err - length info) ' '
+errorMessage parts = message err parts
+
 -- Bound user-supplied option text only, never a project path.
 brief :: String -> String
 brief s | length s > limit = take (limit - 3) s ++ "..."
@@ -35,7 +45,7 @@ brief s | length s > limit = take (limit - 3) s ++ "..."
   where limit = 60 - length err
 
 parserError :: [String] -> String -> String
-parserError args diagnostic = message err parts ++ "\n"
+parserError args diagnostic = errorMessage parts ++ "\n"
   where
     parts
       | any (any needsEscape) args = ["Invalid control character in argument.", "Usage: ai4x <command> [<args>]"]
@@ -90,7 +100,7 @@ render format path syntax result = (exit, output, diagnostic)
                       ++ [("path", quote p) | Just p <- [path]] ++ fields) ++ "\n"
     diagnostic = case exit of
       ExitSuccess -> ""
-      ExitFailure _ -> unlines (message err report : details)
+      ExitFailure _ -> unlines (errorMessage report : details)
     (fields, details) = case rollback of
       NotAttempted -> ([], [])
       Complete -> ([("rollback", quote "complete")], [info ++ "Rollback complete. Working tree restored."])

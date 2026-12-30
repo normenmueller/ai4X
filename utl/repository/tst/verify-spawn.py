@@ -124,8 +124,9 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(parsed, expected)
         self.assertFalse(succeeded(parsed))
         if code in ("invalid_arguments", "missing_option", "missing_target"):
-            self.assertIn("Usage:", human.stderr)
-            self.assertIn("--bare", human.stderr)
+            self.assertEqual(human.stderr.splitlines()[1:], [
+                "[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]",
+            ])
         else:
             self.assertIn(path, human.stderr)
             self.assertNotIn("Usage:", human.stderr)
@@ -135,7 +136,7 @@ class SpawnTest(unittest.TestCase):
         prefix = "[ai4X|error]: "
         self.assertTrue(text.startswith(prefix), text)
         for i, line in enumerate(text.splitlines()):
-            if i:
+            if i and not line.startswith("[ai4X|info]:  Usage: ai4x "):
                 self.assertTrue(line.startswith(" " * len(prefix)), line)
             if len(line) > 60:
                 self.assertIsNotNone(path, line)
@@ -146,9 +147,17 @@ class SpawnTest(unittest.TestCase):
             result = self.cli(arg)
             self.assertEqual((result.returncode, result.stdout), (1, ""))
             self.diagnostic(result.stderr)
-            self.assertIn("Usage: ai4x", result.stderr)
             self.assertNotIn("\x1b", result.stderr)
-            self.assertNotIn("[ai4X|info]", result.stderr)
+            self.assertNotIn("forged", result.stderr)
+            self.assertEqual(result.stderr.count("[ai4X|info]"), 1)
+            self.assertTrue(result.stderr.splitlines()[-1].startswith("[ai4X|info]:  Usage: ai4x "))
+
+    def test_missing_path_hint(self):
+        diagnostic = self.rejected("missing_target", None, "--bare")
+        self.assertEqual(diagnostic, (
+            "[ai4X|error]: Supply a path. Use . for this directory.\n"
+            "[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]\n"
+        ))
 
     def test_console_layout(self):
         repo = self.fresh("short")
