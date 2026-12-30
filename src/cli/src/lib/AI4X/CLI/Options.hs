@@ -113,6 +113,11 @@ overview = unlines $
 
 spawnHelp :: String
 spawnHelp = unlines $
-  ["Spawn an Agentic Constellation to fit your project's needs.", "", usage, "", "Options:"]
+  [ "Spawn an Agentic Constellation to fit your project's needs.", "", usage, "",
+    "Requirements:",
+    "  Use a fresh Git repository with no commits.",
+    "  Only the .git/ directory may be present.", "",
+    "Options:"
+  ]
     ++ ["  " ++ name ++ "    " ++ description | (name, _, description) <- flags]
-    ++ ["", "Example:", "  ai4x " ++ spawnName ++ " " ++ option Bare ++ " ."]
+    ++ ["", "Example:", "  git init", "  ai4x " ++ spawnName ++ " " ++ option Bare ++ " ."]

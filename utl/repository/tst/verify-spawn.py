@@ -82,12 +82,21 @@ class SpawnTest(unittest.TestCase):
                 result = self.cli(*args, cwd=repo)
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
                 self.assertNotIn("[ai4X|", result.stdout)
-                self.assertNotRegex(result.stdout, r"\b(init|inject)\b")
+                example = "Example:\n  git init\n  ai4x spawn --bare .\n"
+                commands = result.stdout.removesuffix(example) if "spawn" in args else result.stdout
+                self.assertNotRegex(commands, r"\b(init|inject)\b")
                 self.assertTrue(all(len(line) <= 60 for line in result.stdout.splitlines()))
                 if "spawn" in args:
                     self.assertEqual(result.stdout.splitlines()[0], "Spawn an Agentic Constellation to fit your project's needs.")
                     self.assertIn("Usage: ai4x spawn --bare <path> [--json]", result.stdout)
-                    for part in ("--bare", "--json", "--help", "ai4x spawn --bare ."):
+                    self.assertIn(
+                        "Requirements:\n"
+                        "  Use a fresh Git repository with no commits.\n"
+                        "  Only the .git/ directory may be present.\n",
+                        result.stdout,
+                    )
+                    self.assertTrue(result.stdout.endswith(example))
+                    for part in ("--bare", "--json", "--help"):
                         self.assertIn(part, result.stdout)
                     self.assertEqual(result.stdout.count("Gertrud"), 1)
                     self.assertIn(
@@ -98,7 +107,7 @@ class SpawnTest(unittest.TestCase):
                     )
                 else:
                     self.assertIn(summary, result.stdout)
-                    for detail in ("--bare", "--json", "<path>", "Gertrud"):
+                    for detail in ("--bare", "--json", "<path>", "Gertrud", "Requirements:"):
                         self.assertNotIn(detail, result.stdout)
                 self.assertEqual(snapshot(self.root), before)
 
@@ -164,9 +173,12 @@ class SpawnTest(unittest.TestCase):
         result = self.cli("spawn", "--bare", ".", cwd=repo)
         self.assertEqual(result.stdout, (
             "[ai4X|info]: Project created at `.`.\n"
+            '[ai4X|info]: See "Getting started with ai4X" in `README.md`.\n'
             "[ai4X|info]: Review, stage and commit your changes.\n"
             "[ai4X|info]: Include Project Memory and provenance.\n"
         ))
+        self.assertIn("## Getting started with ai4X", (repo / "README.md").read_text().splitlines())
+        self.assertTrue(all(len(line) <= 60 for line in result.stdout.splitlines()))
         path = "a long folder name " * 4 + "end"
         self.fresh(path)
         result = self.cli("spawn", "--bare", path)

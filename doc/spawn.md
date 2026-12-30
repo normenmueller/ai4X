@@ -44,6 +44,7 @@ ai4x spawn --bare ./yap --json
 
 ```text
 [ai4X|info]: Project created at `./yap`.
+[ai4X|info]: See "Getting started with ai4X" in `README.md`.
 [ai4X|info]: Review, stage and commit your changes.
 [ai4X|info]: Include Project Memory and provenance.
 ```

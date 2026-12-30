@@ -92,6 +92,7 @@ render format path syntax result = (exit, output, diagnostic)
       Human -> case exit of
         ExitSuccess -> unlines
           [ message info (pair info "Project created at" locationAtEnd),
+            info ++ "See \"Getting started with ai4X\" in `README.md`.",
             info ++ "Review, stage and commit your changes.",
             info ++ "Include Project Memory and provenance."
           ]
