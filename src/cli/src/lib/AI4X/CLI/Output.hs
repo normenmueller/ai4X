@@ -1,63 +1,116 @@
 -- | Render a single library result. JSON and human output share the failure
 -- classification, rollback evidence and exit decision.
-module AI4X.CLI.Output (render) where
+module AI4X.CLI.Output (render, parserError) where
 
 import AI4X.CLI.Command (Format (..))
 import AI4X.CLI.Options (usage)
 import AI4X.Project
 import Data.Char (isControl, ord)
-import Data.List (intercalate)
+import Data.List (intercalate, isPrefixOf)
 import qualified Data.List.NonEmpty as NE
 import Numeric (showHex)
 import System.Exit (ExitCode (..))
+
+info, warning, err :: String
+info = "[ai4X|info]: "
+warning = "[ai4X|warn]: "
+err = "[ai4X|error]: "
+
+-- Break at a phrase boundary. A path stays intact even if it exceeds
+-- the available width on a line of its own.
+pair :: String -> String -> String -> [String]
+pair prefix a b
+  | length prefix + length joined <= 60 = [joined]
+  | otherwise = [a, b]
+  where
+    joined = a ++ " " ++ b
+
+message :: String -> [String] -> String
+message prefix parts = prefix ++ intercalate ('\n' : replicate (length prefix) ' ') parts
+
+-- A parser's usage hint follows the error, on the same stream. Never
+-- interpret the first line as a hint: it can start with a supplied path.
+errorMessage :: [String] -> String
+errorMessage (first : rest)
+  | (more, hint : extra) <- break ("Usage: ai4x " `isPrefixOf`) rest =
+      message err (first : more) ++ "\n" ++ message alignedInfo (hint : extra)
+  where
+    alignedInfo = info ++ replicate (length err - length info) ' '
+errorMessage parts = message err parts
+
+-- Bound user-supplied option text only, never a project path.
+brief :: String -> String
+brief s | length s > limit = take (limit - 3) s ++ "..."
+        | otherwise = s
+  where limit = 60 - length err
+
+parserError :: [String] -> String -> String
+parserError args diagnostic = errorMessage parts ++ "\n"
+  where
+    parts
+      | any (any needsEscape) args = ["Invalid control character in argument.", "Usage: ai4x <command> [<args>]"]
+      | otherwise = map brief (filter (not . null) (lines diagnostic))
 
 -- | Exit, stdout and stderr. Syntax details come from the parser only.
 render :: Format -> Maybe FilePath -> String -> SpawnResult -> (ExitCode, String, String)
 render format path syntax result = (exit, output, diagnostic)
   where
-    name = maybe "" display path
-    (exit, status, code, message, rollback) = case result of
-      ProjectCreated -> (ExitSuccess, "success", "project_created", "", NotAttempted)
+    locationAtEnd = maybe "" location path ++ "."
+    (exit, status, code, report, rollback) = case result of
+      ProjectCreated -> (ExitSuccess, "success", "project_created", [], NotAttempted)
       Rejected why ->
         let (key, remedy) = rejection why
          in (ExitFailure 1, "error", key, remedy, NotAttempted)
       Failed why cleanup ->
         let (key, remedy) = failure why
          in (ExitFailure 1, "error", key, remedy, cleanup)
-    rejection MissingOption = ("missing_option", syntax)
-    rejection MissingTarget = ("missing_target", syntax)
-    rejection InvalidArguments = ("invalid_arguments", syntax)
-    rejection TargetNotFound = ("target_not_found", name ++ " does not exist. Create the directory and initialize a fresh Git repository there.")
-    rejection InvalidTarget = ("invalid_target", name ++ " is not a suitable working tree root. Choose the root of a fresh non-bare Git repository.")
-    rejection TargetNotEmpty = ("target_not_empty", name ++ " is not empty. Choose a fresh Git repository without commits, index entries or other files.")
-    rejection GitUnavailable = ("git_unavailable", "Git is unavailable for " ++ name ++ ". Make Git available on PATH and retry.")
-    rejection NoGitRepository = ("no_git_repository", name ++ " is outside a Git repository. Run git init in that directory first.")
-    rejection TargetCheckFailed = ("target_check_failed", "Cannot verify the working tree at " ++ name ++ ". Check access and Git metadata before retrying.")
-    failure TemplateUnavailable = ("template_unavailable", "Project template unavailable for " ++ name ++ ". Check the installed release.")
-    failure WriteFailed = ("write_failed", "Cannot write project files in " ++ name ++ ". Check access, free space and the open file limit.")
-    failure InternalError = ("internal_error", "Unexpected project creation error in " ++ name ++ ". Inspect the target and report the failure.")
+    syntaxError key = (key, [brief syntax, usage])
+    atTarget issue = pair err (maybe "" display path) issue
+    problem issue = pair err issue locationAtEnd
+    rejection MissingOption = syntaxError "missing_option"
+    rejection MissingTarget = syntaxError "missing_target"
+    rejection InvalidArguments = syntaxError "invalid_arguments"
+    rejection TargetNotFound = ("target_not_found", atTarget "does not exist."
+      ++ ["Create it and initialize a Git repository."])
+    rejection InvalidTarget = ("invalid_target", atTarget "is not a suitable working tree root."
+      ++ ["Use the root of a fresh non-bare Git repo."])
+    rejection TargetNotEmpty = ("target_not_empty", atTarget "is not empty."
+      ++ ["Choose a fresh Git repository without", "commits, staged changes or other files."])
+    rejection GitUnavailable = ("git_unavailable", problem "Git is unavailable for"
+      ++ ["Make Git available on PATH and retry."])
+    rejection NoGitRepository = ("no_git_repository", atTarget "is outside a Git repository."
+      ++ ["Run git init in that directory first."])
+    rejection TargetCheckFailed = ("target_check_failed", problem "Cannot verify the working tree at"
+      ++ ["Check access and Git metadata before retrying."])
+    failure TemplateUnavailable = ("template_unavailable", problem "Project template unavailable for"
+      ++ ["Check the installed release."])
+    failure WriteFailed = ("write_failed", problem "Cannot write project files in"
+      ++ ["Check access, free space and the limit", "on open files."])
+    failure InternalError = ("internal_error", problem "Unexpected project creation error in"
+      ++ ["Inspect the target and report the failure."])
     output = case format of
       Human -> case exit of
         ExitSuccess -> unlines
-          [ "[ai4X|info]: Project created at " ++ maybe "" location path ++ ".",
-            "[ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance."
+          [ message info (pair info "Project created at" locationAtEnd),
+            info ++ "See \"Getting started with ai4X\" in `README.md`.",
+            info ++ "Review, stage and commit your changes.",
+            info ++ "Include Project Memory and provenance."
           ]
         ExitFailure _ -> ""
       Json -> object ([("status", quote status), ("code", quote code)]
                       ++ [("path", quote p) | Just p <- [path]] ++ fields) ++ "\n"
     diagnostic = case exit of
       ExitSuccess -> ""
-      ExitFailure _ -> unlines (("[ai4X|error]: " ++ message ++ hint) : details)
-    hint = if null syntax then "" else " " ++ usage
+      ExitFailure _ -> unlines (errorMessage report : details)
     (fields, details) = case rollback of
       NotAttempted -> ([], [])
-      Complete -> ([("rollback", quote "complete")], ["[ai4X|info]: Rollback complete. The original working tree was restored."])
+      Complete -> ([("rollback", quote "complete")], [info ++ "Rollback complete. Working tree restored."])
       Incomplete entries ->
         ( [("rollback", quote "incomplete"), ("remaining", array (map entry (NE.toList entries)))],
-          "[ai4X|warn]: Rollback incomplete. Inspect these entries before retrying:" : map explain (NE.toList entries)
+          message warning ["Rollback incomplete.", "Inspect these entries before retrying."] : map explain (NE.toList entries)
         )
     entry (Remaining p why) = object [("path", quote (relativePath p)), ("reason", quote (fst (reason why)))]
-    explain (Remaining p why) = "[ai4X|warn]: " ++ display (relativePath p) ++ " " ++ snd (reason why)
+    explain (Remaining p why) = message warning (pair warning (display (relativePath p)) (snd (reason why)))
 
 reason :: Reason -> (String, String)
 reason Modified = ("modified", "was modified.")

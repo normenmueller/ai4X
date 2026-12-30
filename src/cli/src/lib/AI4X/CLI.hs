@@ -3,11 +3,11 @@ module AI4X.CLI (runCLI) where
 
 import AI4X.CLI.Command (Command (..))
 import AI4X.CLI.Options (overview, parseCommand, spawnHelp)
-import AI4X.CLI.Output (render)
+import AI4X.CLI.Output (parserError, render)
 import AI4X.Project (SpawnResult (Rejected), spawnBare)
 import Data.Version (showVersion)
 import GHC.IO.Encoding (setFileSystemEncoding, utf8)
-import Options.Applicative (handleParseResult)
+import Options.Applicative (ParserResult (Failure), handleParseResult, renderFailure)
 import Paths_ai4x_cli (version)
 import System.Environment (getArgs)
 import System.Exit (exitWith)
@@ -22,7 +22,12 @@ runCLI :: IO ()
 runCLI = do
   setFileSystemEncoding utf8
   mapM_ (`hSetEncoding` utf8) [stdout, stderr]
-  command <- getArgs >>= handleParseResult . parseCommand
+  args <- getArgs
+  command <- case parseCommand args of
+    Failure failure ->
+      let (diagnostic, status) = renderFailure failure "ai4x"
+       in deliver (status, "", parserError args diagnostic)
+    result -> handleParseResult result
   case command of
     ShowOverview -> putStr overview
     ShowVersion -> putStrLn versionLine

@@ -60,14 +60,25 @@ ai4x spawn --bare ./yap --json
 
 ```text
 [ai4X|info]: Project created at `./yap`.
-[ai4X|info]: Review the files, then stage and commit your selection including Project Memory and provenance.
+[ai4X|info]: See "Getting started with ai4X" in `README.md`.
+[ai4X|info]: Review, stage and commit your changes.
+[ai4X|info]: Include Project Memory and provenance.
 ```
 
 ```json
 {"status":"success","code":"project_created","path":"./yap"}
 ```
 
-Running it again in the same project stops before writing.
+Human messages use up to 60 characters per line, including the prefix. Continuations align under the message. A long path stays intact even when it needs more space. JSON stays on one line.
+
+For a syntax error, the CLI sends both the error and a separate usage hint to stderr. For example, `ai4x spawn --bare` omits the required path.
+
+```text
+[ai4X|error]: Supply a path. Use . for this directory.
+[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]
+```
+
+Running `ai4x spawn --bare ./yap --json` again after a successful creation stops before writing.
 
 ```json
 {"status":"error","code":"target_not_empty","path":"./yap"}
