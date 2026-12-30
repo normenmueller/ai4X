@@ -182,6 +182,7 @@ structure-check:
 	@./utl/repository/verify-session-continuity.sh . --static
 	@./utl/repository/tst/verify-session-continuity.sh
 	@python3 -B utl/repository/tst/test-delivery.py
+	@python3 -B utl/repository/tst/test-verification-scope.py
 	@python3 -B utl/repository/tst/test-haskell-reuse.py
 	@ruby utl/repository/tst/test-haskell-selection.rb
 	@$(JSON_PYTHON) -B .ai4x/utl/check_policy.py

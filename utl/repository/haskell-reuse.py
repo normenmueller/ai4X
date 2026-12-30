@@ -80,7 +80,7 @@ def source_job(repository, merged, before):
     require(job["run_id"] == run_id and job["run_attempt"] == attempt and job["head_sha"] == head
             and "ubuntu-latest" in job["labels"] and successful(job),
             "Haskell job has insufficient provenance or did not pass")
-    for name in ("Confirm the Linux checkout", "Verify Haskell"):
+    for name in ("Confirm the Linux checkout", "Verify Haskell", "Test completion in interactive shells"):
         step = only([step for step in job["steps"] if step["name"] == name],
                     f"Expected one '{name}' step")
         require(successful(step), f"'{name}' did not pass")
