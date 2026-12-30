@@ -20,7 +20,7 @@ class CLIInstallTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             outside = Path(directory).resolve()
             self.assertNotIn(ROOT, (outside, *outside.parents))
-            prefix = outside / "user prefix $cash"
+            prefix = outside / ("user prefix $cash " + "x" * 42)
             binary = prefix / "bin/ai4x"
 
             def make(target, **extra_env):
@@ -33,7 +33,7 @@ class CLIInstallTest(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stderr, "")
             self.assertEqual(result.stdout.splitlines(), [
-                "[ai4X|info] Building ai4x.", f"[ai4X|info] Installed {binary}.",
+                "[ai4X|info] Building ai4x.", "[ai4X|info] Installed", f"            {binary}.",
             ])
             help_output = subprocess.check_output([binary, "--help"], cwd=outside, text=True)
             self.assertIn("Usage: ai4x", help_output)
@@ -49,6 +49,7 @@ class CLIInstallTest(unittest.TestCase):
             self.assertEqual(result.stdout.splitlines(), ["[ai4X|info] Building ai4x."])
             errors = result.stderr.splitlines()
             self.assertTrue(errors and errors[0].startswith("[ai4X|error] Build failed."), errors)
+            self.assertLessEqual(len(errors[0]), 60)
             # GNU Make adds its own final target status, with version-specific wording.
             self.assertLessEqual(len(errors), 2, errors)
             if len(errors) == 2:
@@ -59,7 +60,7 @@ class CLIInstallTest(unittest.TestCase):
             sibling.touch()
             result = make("uninstall")
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout, f"[ai4X|info] Removed {binary}.\n")
+            self.assertEqual(result.stdout, f"[ai4X|info] Removed\n            {binary}.\n")
             self.assertEqual(result.stderr, "")
             self.assertFalse(binary.exists())
             self.assertTrue(sibling.is_file())
@@ -74,7 +75,7 @@ class CLIInstallTest(unittest.TestCase):
             result = make("uninstall")
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertEqual(result.stdout, "")
-            self.assertEqual(result.stderr, f"[ai4X|warn] No ai4x installed at {binary}.\n")
+            self.assertEqual(result.stderr, f"[ai4X|warn] No ai4x installed at\n            {binary}.\n")
 
 
 if __name__ == "__main__":

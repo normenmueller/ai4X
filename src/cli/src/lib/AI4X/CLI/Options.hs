@@ -75,12 +75,12 @@ complete (name : before, after)
 parseSpawn :: [String] -> Command
 parseSpawn args
   | bad : _ <- options \\ flagNames =
-      invalid ("Unknown, repeated or malformed option " ++ show bad ++ ".")
+      invalid ("Invalid or repeated option " ++ show bad ++ ".")
   | has Help = ShowSpawnHelp
   | _ : _ : _ <- paths = invalid "Supply exactly one target path."
   | not (has Bare) = reject MissingOption ("Specify " ++ option Bare ++ " to select the team.")
   | Just path <- target = SpawnBare format path
-  | otherwise = reject MissingTarget "Supply a non-empty target path. Use . for the current directory."
+  | otherwise = reject MissingTarget "Supply a path. Use . for this directory."
   where
     SpawnArgs options paths = splitSpawn args
     target = case paths of
@@ -113,6 +113,11 @@ overview = unlines $
 
 spawnHelp :: String
 spawnHelp = unlines $
-  ["Spawn an Agentic Constellation to fit your project's needs.", "", usage, "", "Options:"]
+  [ "Spawn an Agentic Constellation to fit your project's needs.", "", usage, "",
+    "Requirements:",
+    "  Use a fresh Git repository with no commits.",
+    "  Only the .git/ directory may be present.", "",
+    "Options:"
+  ]
     ++ ["  " ++ name ++ "    " ++ description | (name, _, description) <- flags]
-    ++ ["", "Example:", "  ai4x " ++ spawnName ++ " " ++ option Bare ++ " ."]
+    ++ ["", "Example:", "  git init", "  ai4x " ++ spawnName ++ " " ++ option Bare ++ " ."]

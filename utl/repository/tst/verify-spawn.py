@@ -82,12 +82,21 @@ class SpawnTest(unittest.TestCase):
                 result = self.cli(*args, cwd=repo)
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
                 self.assertNotIn("[ai4X|", result.stdout)
-                self.assertNotRegex(result.stdout, r"\b(init|inject)\b")
+                example = "Example:\n  git init\n  ai4x spawn --bare .\n"
+                commands = result.stdout.removesuffix(example) if "spawn" in args else result.stdout
+                self.assertNotRegex(commands, r"\b(init|inject)\b")
                 self.assertTrue(all(len(line) <= 60 for line in result.stdout.splitlines()))
                 if "spawn" in args:
                     self.assertEqual(result.stdout.splitlines()[0], "Spawn an Agentic Constellation to fit your project's needs.")
                     self.assertIn("Usage: ai4x spawn --bare <path> [--json]", result.stdout)
-                    for part in ("--bare", "--json", "--help", "ai4x spawn --bare ."):
+                    self.assertIn(
+                        "Requirements:\n"
+                        "  Use a fresh Git repository with no commits.\n"
+                        "  Only the .git/ directory may be present.\n",
+                        result.stdout,
+                    )
+                    self.assertTrue(result.stdout.endswith(example))
+                    for part in ("--bare", "--json", "--help"):
                         self.assertIn(part, result.stdout)
                     self.assertEqual(result.stdout.count("Gertrud"), 1)
                     self.assertIn(
@@ -98,7 +107,7 @@ class SpawnTest(unittest.TestCase):
                     )
                 else:
                     self.assertIn(summary, result.stdout)
-                    for detail in ("--bare", "--json", "<path>", "Gertrud"):
+                    for detail in ("--bare", "--json", "<path>", "Gertrud", "Requirements:"):
                         self.assertNotIn(detail, result.stdout)
                 self.assertEqual(snapshot(self.root), before)
 
@@ -112,7 +121,8 @@ class SpawnTest(unittest.TestCase):
         self.assertGreater(human.returncode, 0)
         self.assertEqual(machine.returncode, human.returncode)
         self.assertEqual(human.stdout, "")
-        self.assertTrue(human.stderr.startswith("[ai4X|error]:"), human.stderr)
+        self.assertEqual(human.stderr, machine.stderr)
+        self.diagnostic(human.stderr, path)
         for diagnostic in (human.stderr, machine.stderr):
             self.assertNotIn("[ai4X|debug]", diagnostic)
             self.assertNotIn("fatal:", diagnostic)
@@ -123,12 +133,59 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(parsed, expected)
         self.assertFalse(succeeded(parsed))
         if code in ("invalid_arguments", "missing_option", "missing_target"):
-            self.assertIn("Usage:", human.stderr)
-            self.assertIn("--bare", human.stderr)
+            self.assertEqual(human.stderr.splitlines()[1:], [
+                "[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]",
+            ])
         else:
             self.assertIn(path, human.stderr)
             self.assertNotIn("Usage:", human.stderr)
         return human.stderr
+
+    def diagnostic(self, text, path=None):
+        prefix = "[ai4X|error]: "
+        self.assertTrue(text.startswith(prefix), text)
+        for i, line in enumerate(text.splitlines()):
+            if i and not line.startswith("[ai4X|info]:  Usage: ai4x "):
+                self.assertTrue(line.startswith(" " * len(prefix)), line)
+            if len(line) > 60:
+                self.assertIsNotNone(path, line)
+                self.assertEqual(line[len(prefix):], path, line)
+
+    def test_global_diagnostics(self):
+        for arg in ("--unknown", "--" + "x" * 100, "--bad\n[ai4X|info]: forged", "--\x1b[31m"):
+            result = self.cli(arg)
+            self.assertEqual((result.returncode, result.stdout), (1, ""))
+            self.diagnostic(result.stderr)
+            self.assertNotIn("\x1b", result.stderr)
+            self.assertNotIn("forged", result.stderr)
+            self.assertEqual(result.stderr.count("[ai4X|info]"), 1)
+            self.assertTrue(result.stderr.splitlines()[-1].startswith("[ai4X|info]:  Usage: ai4x "))
+
+    def test_missing_path_hint(self):
+        diagnostic = self.rejected("missing_target", None, "--bare")
+        self.assertEqual(diagnostic, (
+            "[ai4X|error]: Supply a path. Use . for this directory.\n"
+            "[ai4X|info]:  Usage: ai4x spawn --bare <path> [--json]\n"
+        ))
+
+    def test_console_layout(self):
+        repo = self.fresh("short")
+        result = self.cli("spawn", "--bare", ".", cwd=repo)
+        self.assertEqual(result.stdout, (
+            "[ai4X|info]: Project created at `.`.\n"
+            '[ai4X|info]: See "Getting started with ai4X" in `README.md`.\n'
+            "[ai4X|info]: Review, stage and commit your changes.\n"
+            "[ai4X|info]: Include Project Memory and provenance.\n"
+        ))
+        self.assertIn("## Getting started with ai4X", (repo / "README.md").read_text().splitlines())
+        self.assertTrue(all(len(line) <= 60 for line in result.stdout.splitlines()))
+        path = "a long folder name " * 4 + "end"
+        self.fresh(path)
+        result = self.cli("spawn", "--bare", path)
+        self.assertEqual(result.stdout.splitlines()[:2], [
+            "[ai4X|info]: Project created at", " " * 13 + f"`{path}`.",
+        ])
+        self.rejected("target_not_empty", path, "--bare", path)
 
     def test_unfamiliar_code(self):
         self.assertTrue(succeeded({"status": "success", "code": "new_outcome"}))
@@ -143,6 +200,7 @@ class SpawnTest(unittest.TestCase):
             ("missing_target", None, ["--bare", ""]),
             ("invalid_arguments", None, ["--bare", "./yap", "other"]),
             ("invalid_arguments", None, ["--bare=./yap"]),
+            ("invalid_arguments", None, ["--" + "x" * 100]),
             ("invalid_arguments", "./yap", ["--unknown", "--bare", "./yap"]),
         ]:
             with self.subTest(args=args):
@@ -209,6 +267,20 @@ class SpawnTest(unittest.TestCase):
         (repo / ".git/HEAD").write_text("invalid\n")
         diagnostic = self.rejected("target_check_failed", "./repo", "--bare", "./repo")
         self.assertNotIn("git init", diagnostic)
+
+    def test_path_before_sentence_period(self):
+        for folder, path, shown in (
+            ("here", ".", "`.`"),
+            ("ends.", "./ends.", "`./ends.`"),
+            ("a`b", "./a`b", '"./a`b"'),
+        ):
+            with self.subTest(path=path):
+                repo = self.fresh(folder)
+                (repo / ".git/HEAD").write_text("invalid\n")
+                diagnostic = self.rejected("target_check_failed", path, "--bare", path,
+                                           cwd=repo if path == "." else self.root)
+                self.assertEqual(diagnostic.splitlines()[0],
+                                 f"[ai4X|error]: Cannot verify the working tree at {shown}.")
 
     def test_occupied(self):
         committed = self.fresh("committed")
@@ -310,7 +382,9 @@ class SpawnTest(unittest.TestCase):
         path = "./line\nbreak\t"
         result = self.cli("spawn", "--bare", path, "--json")
         self.assertEqual(json.loads(result.stdout)["path"], path)
-        self.assertEqual(len(result.stderr.splitlines()), 1)
+        self.assertEqual(len(result.stdout.splitlines()), 1)
+        self.assertIn(r'./line\nbreak\t', result.stderr)
+        self.diagnostic(result.stderr)
 
     def test_partial_write_and_retry(self):
         def limit_writes():
