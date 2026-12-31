@@ -434,6 +434,8 @@ class SpawnTest(unittest.TestCase):
             self.assertNotIn(guide.casefold(), readme.casefold())
         self.assertIn("## Getting started with ai4X", readme)
         self.assertIn("Hi Gertrud", readme)
+        self.assertIn("without a commit", readme)
+        self.assertIn("(.ai4x/coordination/handoff.json)", readme)
         for host in ("Codex CLI", "GitHub Copilot CLI"):
             self.assertIn(host, readme)
         alert = re.search(r"^> \[!IMPORTANT\]\n((?:> .+\n?)+)", readme, re.MULTILINE)
@@ -488,6 +490,67 @@ class SpawnTest(unittest.TestCase):
         path = "governance/quality/requirements.md"
         source = (ROOT / "src/res/corpus" / path).read_text()
         self.assertEqual((ROOT / ".ai4x" / path).read_text(), source.replace("Draft for review.\n\n", "", 1))
+
+    def test_ambiguous_team_cannot_be_published(self):
+        project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]
+        path = ".ai4x/team.json"
+        team = json.loads((ROOT / path).read_text())
+        # Exercise the serialized input. A plain JSON decoder silently keeps
+        # only the last occurrence, hiding a second route for the same task.
+        assignments = json.dumps(team["assignments"])
+        task = next(iter(team["assignments"]))
+        duplicate = '{"' + task + '": "testing", ' + assignments[1:]
+        cases = {
+            "wrong adviser": json.dumps(dict(team, primary="testing")),
+            "unknown default": json.dumps(dict(team, default="absent")),
+            "wrong executor": json.dumps(dict(team, remote_mutation_executor="implementation")),
+            "extra route": json.dumps(dict(team, assignments={"Extra": "testing", **team["assignments"]})),
+            "self review": json.dumps(dict(team, review_independence=False)),
+            "blank task": json.dumps(dict(team, assignments={" ": "testing", **team["assignments"]})),
+            "conflicting task": json.dumps(team).replace(assignments, duplicate),
+        }
+        for case, body in cases.items():
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                project(lambda name: body if name == path else (ROOT / name).read_text())
+
+        empty = ".ai4x/agent/testing/cap.compose.json"
+        with self.assertRaises(ValueError):
+            project(lambda name: '{"capabilities": {}}' if name == empty else (ROOT / name).read_text())
+
+    def test_both_entries_share_one_local_role_and_handoff(self):
+        repo = self.fresh("switch")
+        self.created(repo, ".", cwd=repo)
+        self.git(repo, "add", ".")
+        self.commit(repo, "Unrelated message")
+        memory = repo / ".ai4x"
+        team = json.loads((memory / "team.json").read_text())
+        role = memory / team["roles"]["testing"]
+        role.write_text(role.read_text() + "\nUse the project test label River-483.\n")
+        current = {"state": "handoff", "last_result": "CSV chosen.",
+                   "current_goal": "Import contacts.", "next_decision": "Skip or update duplicates?"}
+        (repo / HANDOFF).write_text(json.dumps(current))
+
+        def check_routes(root):
+            # Check the shipped links and data. Client behaviour requires live sessions.
+            for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
+                facade = (root / entry).read_text()
+                self.assertIn(".ai4x/BEHAVIOR.md", facade)
+                self.assertIn(".ai4x/TEAM.md", facade)
+                self.assertNotIn("River-483", facade)
+            local = root / ".ai4x"
+            self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
+            self.assertEqual(json.loads((root / HANDOFF).read_text()), current)
+            self.assertIn("](team.json)", (local / "TEAM.md").read_text())
+            routes = json.loads((local / "team.json").read_text())
+            self.assertIn("testing", routes["assignments"].values())
+            self.assertIn("River-483", (local / routes["roles"]["testing"]).read_text())
+
+        self.assertNotEqual(json.loads(self.git(repo, "show", "HEAD:" + HANDOFF)), current)
+        check_routes(repo)
+        self.git(repo, "add", HANDOFF, str(role.relative_to(repo)))
+        self.commit(repo, "Pause")
+        check_routes(repo)
+        check_routes(self.clean_copy(repo, "transferred"))
 
     def test_role_projection_preserves_every_instruction(self):
         project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]

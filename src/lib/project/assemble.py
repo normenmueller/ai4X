@@ -30,6 +30,13 @@ SHARED = (
 )
 
 
+def unique_fields(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError("duplicate key in bare team data")
+    return fields
+
+
 def project(read):
     files = {"README.md": read(SKELETON + "README.md")}
     for area in ("doc", "src", "utl"):
@@ -41,9 +48,12 @@ def project(read):
     for name in SHARED:
         files[".ai4x/" + name] = read(".ai4x/" + name)
 
-    team = json.loads(files[".ai4x/team.json"])
-    if (team["primary"] != "principal-adviser" or set(team["roles"]) != ROLES
-            or set(team["assignments"].values()) != ROLES - {team["primary"]}):
+    team = json.loads(files[".ai4x/team.json"], object_pairs_hook=unique_fields)
+    if (team["primary"] != "principal-adviser" or team["default"] != "primary agent"
+            or team["remote_mutation_executor"] != "primary agent"
+            or team["review_independence"] is not True or set(team["roles"]) != ROLES
+            or not all(task.strip() for task in team["assignments"])
+            or sorted(team["assignments"].values()) != sorted(ROLES - {team["primary"]})):
         raise ValueError("review changed bare team")
     for role, path in team["roles"].items():
         if path != f"agent/{role}/ROLE.md":
@@ -51,7 +61,9 @@ def project(read):
         base = f".ai4x/agent/{role}/"
         files[base + "ROLE.md"] = read(base + "ROLE.md")
         selection = base + "cap.compose.json"
-        capabilities = json.loads(read(selection))["capabilities"]
+        capabilities = json.loads(read(selection), object_pairs_hook=unique_fields)["capabilities"]
+        if not capabilities:
+            raise ValueError(f"empty capability selection for {role}")
         local = {}
         for name, pin in capabilities.items():
             if not re.fullmatch(r"[a-z0-9-]+", name):
@@ -60,7 +72,7 @@ def project(read):
             metadata = "cap/" + name + ".meta.json"
             files[base + contract] = read(base + contract)
             files[base + metadata] = read(base + metadata)
-            meta = json.loads(files[base + metadata])
+            meta = json.loads(files[base + metadata], object_pairs_hook=unique_fields)
             if (meta["id"] != name or meta["version"] != pin["version"]
                     or not set(meta["requires"]) <= capabilities.keys()):
                 raise ValueError(f"incomplete selection for {role}/{name}")

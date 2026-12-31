@@ -42,7 +42,13 @@ Before writing, ai4X checks the existing directory and its Git metadata locally.
 
 Start with **Getting started with ai4X** in the generated `README.md`. It introduces Gertrud and helps you decide who sets priorities, approves changes and accepts results. You can add `CONTRIBUTING.md` and `GOVERNANCE.md` later if your project needs them.
 
-Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Later, ask for a handoff and commit the replacement handoff (one short sentence per answer, no history) to carry your last result, goal and next decision to a clean copy.
+Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
+
+### Switch clients
+
+Ask Gertrud to save a local handoff. For example, you chose CSV, you want to import contacts and you still need to decide how to handle duplicates. Open the other client in the same folder and greet Gertrud. She should resume from those three facts and wait for you. You can do this before or after a commit.
+
+For a clean copy, include the updated `.ai4x/coordination/handoff.json` in your commit. The user who opens that copy can continue from the transferred files alone. A Git remote leaves local handoffs in effect until the project explicitly chooses an external work system.
 
 ## Four CLI principles
 
