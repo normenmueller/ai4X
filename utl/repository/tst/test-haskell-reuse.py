@@ -68,7 +68,9 @@ class ReuseTests(unittest.TestCase):
                         workflow_id=3, path=self.workflow["path"], event="pull_request",
                         head_sha=self.head, head_branch="topic", repository=dict(full_name=REPO),
                         head_repository=dict(full_name=REPO), pull_requests=[], **success)
-        self.steps = [dict(name=name, **success) for name in ("Confirm the Linux checkout", "Verify Haskell")]
+        self.steps = [dict(name=name, **success) for name in (
+            "Confirm the Linux checkout", "Verify Haskell", "Test completion in interactive shells",
+        )]
         self.job = dict(id=12, run_id=7, run_attempt=2, name=f"haskell ({self.tree})", head_sha=self.head,
                         html_url=JOB_URL, labels=["ubuntu-latest"], steps=self.steps, **success)
         self.runs = dict(total_count=1, workflow_runs=[self.run])
@@ -131,6 +133,9 @@ class ReuseTests(unittest.TestCase):
             (self.job, "steps", []),
             (self.steps[0], "conclusion", "failure"),
             (self.steps[1], "conclusion", "skipped"),
+            (self.job, "steps", self.steps[:2]),
+            (self.steps[2], "conclusion", "skipped"),
+            (self.steps[2], "conclusion", "failure"),
         ]
         for target, key, value in cases:
             with self.subTest(key=key, value=value), patch.dict(target, {key: value}):

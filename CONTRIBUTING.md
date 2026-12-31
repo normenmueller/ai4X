@@ -17,7 +17,9 @@ flowchart TD
     D --> E["Run checks and independent review"]
     E -->|Material findings| F["Correct the draft and repeat affected checks"]
     F --> E
-    E -->|Passed| G["Mark the PR ready and verify handoff"]
+    E -->|More feedback| D2["Keep the PR in draft and incorporate feedback"]
+    D2 --> E
+    E -->|Feedback complete and checks passed| G["Mark the PR ready and verify handoff"]
     G --> H["Move the Story to In review"]
     A -->|Direct request within scope| I["Make the change and run the required checks and review"]
     I --> J["Publish or reuse the PR and verify handoff"]
@@ -48,10 +50,17 @@ See [Hybrid Project Memory and Corpus](doc/system-design/project-architecture/st
 - Use `feat/*`, `fix/*`, `doc/*`, `chore/*`, or `refactor/*`. Follow the [worktree and PR checks](.ai4x/governance/work-authority.md#deliver-a-repository-change) before editing and at handoff.
 - Keep one coherent, reviewable change per pull request.
 - Add tests in proportion to behavior and risk.
-- For changes confined to [CI’s documentation paths](.github/workflows/verify.yml), run `make structure-check licensing-check` and `git diff --check`. For technical, mixed or uncertain changes, run `make verify`. Exercise any changed entry behavior according to the [Cold Start rule](.ai4x/governance/cold-start-verification.md).
+- During development, test the affected behavior. Before committing, run `python3 -B utl/repository/verification_scope.py --local origin/trunk` from the repository root with an up-to-date base. This uses the [same selection as CI](utl/repository/verification_scope.py) and includes committed, staged, unstaged and untracked changes. Inspect the cumulative diff and its dependencies.
+- For repository documentation alone, run `make structure-check licensing-check` and `git diff --check`. For technical, mixed or uncertain changes, run `make verify`. CLI help changes, verification rules and Markdown embedded in generated projects all count as technical. Exercise changed entry behavior under the [Cold Start rule](.ai4x/governance/cold-start-verification.md).
 - For CLI completion changes, run `make completion-check` with Bash, Zsh, Fish and Python 3.10 or later on your path. This exercises Tab in isolated terminals against the built CLI. The Linux job runs the same test.
 - Use clear Conventional Commit messages and squash merge.
 - When a public contract changes, update its guide. Distinguish the design from behavior verified for a particular version. Link to the [source for each claim](.ai4x/context/architecture.md#recording-architecture-decisions).
+
+### Feedback and review
+
+Keep the PR in draft during feedback. Return it to draft if development resumes. A technical draft first runs structure and licensing. A [Mac preview](.ai4x/operation/cli-preview.md) limited to verified CLI help wording and matching tests can receive early feedback after those checks and the complete local and Homebrew tests. The file list alone cannot establish that the parser is unchanged. Other technical previews require Linux first.
+
+Once feedback is complete, confirm [full Linux verification](.ai4x/governance/work-authority.md#verify-haskell-changes) on the current technical revision before requesting formal review. Re-run all jobs on the current draft when needed. A passing `draft-verify` never satisfies the required `verify` check.
 
 ## After a merge
 

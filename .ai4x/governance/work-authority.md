@@ -88,18 +88,7 @@ For tracked changes, [verify PR links](../operation/issue-intake.md#tracked-chan
 
 ### Hand off a CLI preview for PO testing
 
-Gertrud must complete these steps in order for every ai4X CLI build handed to the PO for hands-on testing. Use the fully qualified Homebrew formula from the designated tap. Developers retain the [Make workflow](../../INSTALL.md) in a separate prefix. PR review alone does not trigger a local installation. Tap changes, artifact publication and releases require their own authorization.
-
-Bind the candidate to its exact source commit, target architecture, archive SHA-256 and a unique, increasing Homebrew preview version. Keep the same candidate throughout. If no previous preview is installed, first install a verified older preview of the same formula. For the first handoff prepare two distinct versions. A reinstall or a no-op cannot demonstrate an upgrade.
-
-1. **Upgrade.** Record the installed baseline version. Run `brew upgrade <formula>` and verify the transition to the candidate version.
-2. **Check the upgrade.** Outside the checkout, confirm that `ai4x` resolves to the candidate's Homebrew executable. Check its reported CLI version and exercise basic commands. Use the package version and executable identity to distinguish previews that share a CLI version.
-3. **Uninstall.** Run `brew uninstall <formula>`. Confirm the formula is absent and its installed executable and links are gone. Preserve user data and unrelated installations. Report any other `ai4x` on the search path.
-4. **Install fresh.** Run `brew install <formula>` from the same tap and verify that Homebrew installed the same candidate.
-5. **Verify the fresh install.** Run `brew test <formula>`. In a fresh interactive login shell outside any checkout, with the PO's normal environment, verify the resolved executable again. Run `ai4x --version`, `ai4x --help` and the Story-specific tests against that installation. Check the expected output and exit statuses.
-6. **Hand over.** Leave the verified Homebrew candidate installed and ready to run in a new terminal. Give the PO the tested commit, preview version, executable path, results of both installation paths and the scenarios to try.
-
-If a step fails or lacks evidence, withhold the handoff. Report the failed step and current installation state. Correct the cause within scope and repeat the affected checks in order. A changed candidate requires a new preview version and the full sequence.
+Follow the [preview procedure](../operation/cli-preview.md) for every PO test build. Only verified help wording changes on a draft may reach the PO before Linux passes. Keep all local and Homebrew checks. Preview, tap and installation permissions remain separate.
 
 ### Record a working agreement during a Story
 
@@ -109,20 +98,19 @@ Gertrud handles the worktree, applicable review and checks. The PO squash-merges
 
 ### Verify Haskell changes
 
-For technical changes, match the completed `verify.yml` pull request run to the current PR head. Gertrud runs `gh-gertrud run rerun <run-id>` (all jobs) to obtain the full Linux `verify` after `draft-verify` or when full verification is missing.
+For each finished change use the [shared selection](../../CONTRIBUTING.md#delivery). Apply the documentation exemption only to proven repository documentation. Keep full coverage of integrated milestone scenarios and the tested release including its distributed artifacts.
 
-- **Development.** Test the affected Haskell code locally. Routine draft pushes run the remote structure and licensing checks.
-- **Handoff.** For changes requiring Haskell verification, confirm full Linux success on the current revision before marking a draft ready, moving to `In review`, handing off or merging. A new push invalidates earlier evidence. On a reviewable PR it triggers the full check automatically.
-- **Integration.** After a squash merge to `trunk`, reuse the successful PR Haskell check only when the expected workflow ran that check and the Git tree it actually tested matches the merged tree. Link the source run in the verification summary. If the tree differs or the evidence is missing or inconclusive, run the full Linux check for changes requiring Haskell verification. Keep structure, licensing, and the required aggregate on `trunk`.
-
-Apply the existing documentation-only classification and release checks.
+- **Development.** Until handoff, keep the Story `In progress` and the PR in draft throughout development and feedback, even after a green run. If development resumes after handoff, return the PR to draft first. The PO decides any move back from `In review`. Let the first technical attempt check structure and licensing. A push alone needs no full rerun.
+- **Linux evidence.** When due for a [preview](../operation/cli-preview.md) or review, check the current `verify.yml` PR run against the head and integration tree. Require successful Linux checkout, Haskell verification and interactive completion. After `draft-verify`, run `gh-gertrud run rerun <run-id>` (all jobs) if that evidence is due and missing. A new push invalidates old results.
+- **Handoff.** Once feedback and fixes are complete, require full Linux evidence for technical changes and independent review before leaving draft. Never accept `draft-verify` for formal handoff. Confirm all required checks before `In review` and merge.
+- **Integration.** After a squash, reuse Linux only for the identical tested tree, procedure and inputs with verified provenance. Link the source job. Otherwise rerun Linux for technical changes. Keep structure, licensing and the required aggregate on `trunk`.
 
 ### Apply lifecycle decisions
 
 - **Self-application.** At refinement of each Issue or idea, state how ai4X will use and test the result or why that does not apply. Link the relevant Portfolio entry, justify a distinct gap or explain why the result stays local. Before final acceptance, recheck both against actual results. Reuse Issue or PR evidence and flag gaps. Propose a new Issue only for a valuable gap no existing Issue covers.
 - GitHub Issues and the board own work state. Keep each Issue on the board. Read back both after an authorized transition, including pause and resume. Report mismatches and correct only within authority. Never set `Ready`, including repairs or relayed approval. Apply the [start rule](#start-a-story). Capturing an idea or automatic Backlog placement supplies no PO approval.
 - Keep titles outcome-focused. Use native relationships and `level:*` labels for structure. Omit `Epic:` and `Story:` title prefixes. Refine the Epic outcome and milestone contribution with its first Story, moving both to `Refinement`. Refine subsequent Stories as their turn approaches. Move the Epic to `In progress` when its first Story starts.
-- Keep each implementation Story `In progress` with its own linked draft PR through [independent review](../TEAM.md#independent-reviewer). Resolve material findings and repeat affected checks and review. When all required checks pass and evidence covers the acceptance criteria, mark the PR ready, verify handoff and move the Story to `In review` for PO review.
+- Keep each implementation Story `In progress` with its own linked draft PR through [independent review](../TEAM.md#independent-reviewer). Resolve material findings and repeat affected checks and review. Once feedback is complete, all required checks pass and evidence covers the acceptance criteria, mark the PR ready, verify handoff and move the Story to `In review` for PO review.
 - Keep product and governance decisions human. Only the PO decides `Done`. Apply [manual completion](../operation/issue-intake.md#manual-completion) or automate only on a [verified PO squash merge](#merge-release-and-retire-a-branch) with a closing keyword. Once all Stories are merged and `Done`, check the integrated Epic against its criteria and dependencies before requesting completion.
 - Verify authority for each publication, merge, closure, deletion, rewrite or force-push. Administration bypass and force-push are reserved for PO emergencies.
 

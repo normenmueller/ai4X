@@ -133,6 +133,7 @@ class HandoffTests(unittest.TestCase):
         good = {"name": "verify", "bucket": "pass"}
         delivery.check_required([good])
         for checks in ([], [{"name": "other", "bucket": "pass"}],
+                       [{"name": "draft-verify", "bucket": "pass"}],
                        [good, {"name": "policy", "bucket": "pending"}],
                        [{"name": "verify", "bucket": "skipping"}],
                        [{"name": "verify", "bucket": "fail"}]):
