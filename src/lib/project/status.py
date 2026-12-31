@@ -117,13 +117,17 @@ def handoff():
 
 def main():
     try:
+        # Use a list to preserve both order and the base path for relative links.
+        # Nothing is emitted until the entire read has succeeded.
+        startup = [{"path": ".ai4x/" + name, "text": read(name)}
+                   for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
         profile = checked_team()
         # Do not even open the handoff until every team check has succeeded.
         state = handoff()
     except (OSError, ValueError, RecursionError) as error:
         print(f"Project status unavailable. {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"profile": profile, "handoff": state}, ensure_ascii=True))
+    print(json.dumps({"startup": startup, "profile": profile, "handoff": state}, ensure_ascii=True))
     return 0
 
 

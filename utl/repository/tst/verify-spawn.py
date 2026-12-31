@@ -541,6 +541,57 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual((result.returncode, result.stderr), (0, ""), result.stderr)
         return json.loads(result.stdout)
 
+    def test_one_call_reads_the_current_instructions_in_order(self):
+        repo = self.fresh("sequence")
+        self.created(repo, ".", cwd=repo)
+        command = "python3 -I -B -S .ai4x/utl/status.py"
+        startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
+        for name in ("AGENTS.md", ".github/copilot-instructions.md"):
+            entry = (repo / name).read_text()
+            self.assertEqual(entry.count(command), 1)
+            self.assertIn("If a required file is missing, empty or unreadable, stop", entry)
+            self.assertLess(entry.index(command), entry.index(startup[0]))
+            self.assertEqual(sorted(startup, key=entry.index), startup)
+
+        # Observe the actual opens in an isolated interpreter, including failure paths.
+        probe = """
+import runpy, sys
+def observe(event, args):
+    if event == 'open' and str(args[0]).startswith('.ai4x/'):
+        print(args[0], file=sys.stderr)
+sys.addaudithook(observe)
+runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
+"""
+        def observe(expected, code):
+            result = subprocess.run(
+                [sys.executable, "-I", "-B", "-S", "-c", probe], cwd=repo,
+                env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+                capture_output=True, text=True, timeout=5,
+            )
+            self.assertEqual(result.returncode, code, result.stderr)
+            opened = [p for p in result.stderr.splitlines() if p.startswith(".ai4x/")]
+            self.assertEqual(opened, [".ai4x/utl/status.py", *expected])
+            if code:
+                self.assertEqual(result.stdout, "")
+
+        # An adaptation made after generation must be part of the one response.
+        context = repo / startup[1]
+        context.write_text(context.read_text() + "\nLocal context marker.\n")
+        packet = self.status(repo)
+        self.assertEqual(packet["startup"], [
+            {"path": path, "text": (repo / path).read_text()} for path in startup
+        ])
+        self.assertEqual(packet["profile"], (repo / ".ai4x/agent/principal-adviser/ROLE.md").read_text())
+        team = ".ai4x/team.json"
+        profiles = [".ai4x/" + p for p in json.loads((repo / team).read_text())["roles"].values()]
+        observe([*startup, team, *profiles, HANDOFF], 0)
+        (repo / profiles[-1]).unlink()
+        observe([*startup, team, *profiles[:-1]], 1)
+        for index, path in reversed(list(enumerate(startup))):
+            (repo / path).write_text(" ")
+            self.status(repo, path)
+            observe(startup[:index + 1], 1)
+
     def test_status_checks_actual_profiles_before_handoff(self):
         repo = self.fresh("status")
         self.created(repo, ".", cwd=repo)

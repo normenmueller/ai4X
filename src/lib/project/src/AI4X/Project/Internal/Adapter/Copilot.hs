@@ -11,8 +11,9 @@ import Data.List.NonEmpty qualified as NE
 render :: Adapter
 render entry = (".github/copilot-instructions.md", body) :| []
   where
-    body = "# Copilot CLI entry\n\nUse `view` for "
-      <> ASCII.intercalate ", then " (map quote (NE.toList (startup entry)))
-      <> ". Wait for each result. Read the startup files only once even when both entry points are present.\n\n"
+    body = "# Copilot CLI entry\n\nApply these instructions once even when AGENTS.md is also present.\n\n"
       <> guidance entry
+      <> "\nFor fresh tasks only, use `view` for "
+      <> ASCII.intercalate ", then " (map quote (NE.toList (startup entry)))
+      <> ". Wait for each result.\n"
     quote path = "`" <> ASCII.pack path <> "`"

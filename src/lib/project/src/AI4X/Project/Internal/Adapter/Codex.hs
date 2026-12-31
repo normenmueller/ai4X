@@ -10,6 +10,6 @@ import Data.List.NonEmpty (NonEmpty (..))
 render :: Adapter
 render entry = ("AGENTS.md", body) :| []
   where
-    body = "# Project entry\n\nRead these files in order, one at a time.\n\n"
+    body = "# Project entry\n\n" <> guidance entry
+      <> "\nFor fresh tasks only, read these files in order, one at a time.\n\n"
       <> foldMap (\path -> "- `" <> ASCII.pack path <> "`\n") (startup entry)
-      <> "\n" <> guidance entry
