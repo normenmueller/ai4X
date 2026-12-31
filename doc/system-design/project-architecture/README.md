@@ -56,7 +56,9 @@ A **host facade** is the set of files through which one AI host discovers the pr
 
 The adapters are part of the ai4X product. The Corpus supplies reusable knowledge such as capabilities and governance. A generated facade belongs to the project that uses it. Keeping host-specific paths, formats and tool choices in the adapters lets a new host use the same team without copying its rules into the Corpus.
 
-The Codex adapter writes plain Markdown to `AGENTS.md`. The Copilot adapter writes `.github/copilot-instructions.md`. It tells Copilot how to use its text viewer for a fresh assignment and to apply the shared instructions once when it sees both entries.
+The Codex adapter writes the shared entry to `AGENTS.md` in plain Markdown. [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) loads it alongside `.github/copilot-instructions.md`. The Copilot adapter adds only the instruction to use `view` for fresh tasks and a stop rule if the root entry is absent from the supplied instructions. Check the combined instructions for each host and verify its actual tool calls separately.
+
+In a local test with Copilot CLI 1.0.129, two different files that shared a block of instructions sent that block twice in the first model request. An explicit `@../AGENTS.md` import also sent it twice. Two identical files produced one copy, but left no place for Copilot-specific guidance. The short supplement preserved that guidance and sent the status command once. The test measured the request before any tool call. It could not establish which action a model would choose.
 
 The [port](../../../src/lib/project/src/AI4X/Project/Internal/Host.hs) takes the ordered startup paths and shared guidance. Each adapter is a pure function that returns one or more files. [Template assembly](../../../src/lib/project/src/AI4X/Project/Internal/TemplateEmbed.hs) combines the selected adapters with the project's resources at build time. It checks paths and collisions, sorts the files and includes their contents in the release identity. To add a host, implement its adapter, register it in the build and run the [contract tests](../../../src/lib/project/tst/TemplateTest.hs) and the same fresh-session cases on that host. Static registration keeps a project independent of plugin discovery at runtime.
 
@@ -66,13 +68,13 @@ The [port](../../../src/lib/project/src/AI4X/Project/Internal/Host.hs) takes the
 
 A host can give the right answer after skipping a required check. In one [host-switch test](https://github.com/normenmueller/ai4X/pull/310#candidate-evidence), the assistant correctly described two ways to handle duplicate contacts even though it failed to open the Testing profile. The answer alone could not establish that the specialist’s instructions informed it.
 
-For a greeting in a generated project, both adapters request one [local status check](../../../src/lib/project/status.py). The reader opens behavior, context and team instructions in order, validates the routes and all eight profiles, then reads the handoff. It returns the current instructions with their source paths, the adviser profile and the handoff as separate data. A failure returns no partial status. The [startup instructions](../../../src/res/skeleton/bare/BEHAVIOR.md) define how to interpret the result.
+For a greeting in a generated project, the shared entry requests one [local status check](../../../src/lib/project/status.py). The reader opens behavior, context and team instructions in order, validates the routes and all eight profiles, then reads the handoff. It returns the current instructions with their source paths, the adviser profile and the handoff as separate data. A failure returns no partial status. The [startup instructions](../../../src/res/skeleton/bare/BEHAVIOR.md) define how to interpret the result.
 
 The reader controls the order of its own work. The host still chooses whether to call it and how to use the result. Check the actual calls, the response and what remained untouched when evaluating a host. Repeat those checks when a host or its integration changes. If a necessary check fails, the person needs to know what is missing before relying on the result.
 
 ### How ai4X applies the same principle
 
-ai4X uses its own [repository entry](../../../AGENTS.md) and [Copilot entry](../../../.github/copilot-instructions.md). Both lead to the same Project Memory and [repository reader](../../../utl/repository/session-binding.py). That reader checks the checkout and resolves the GitHub return point. The repository maintains its entries separately from the generated template. Its GitHub binding stays local to ai4X. A freshly generated project starts with a local handoff and needs no GitHub account.
+ai4X uses its own [repository entry](../../../AGENTS.md) and [Copilot entry](../../../.github/copilot-instructions.md). The shared entry owns the startup order and [repository reader](../../../utl/repository/session-binding.py). The Copilot file adds tool and path guidance. The reader checks the checkout and resolves the GitHub return point. The repository maintains its entries separately from the generated template. Its GitHub binding stays local to ai4X. A freshly generated project starts with a local handoff and needs no GitHub account.
 
 ## How the CLI uses the library
 

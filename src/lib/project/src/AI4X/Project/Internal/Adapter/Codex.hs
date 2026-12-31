@@ -6,7 +6,7 @@ import AI4X.Project.Internal.Host (Adapter, Entry (..))
 import Data.ByteString.Char8 qualified as ASCII
 import Data.List.NonEmpty (NonEmpty (..))
 
--- | Plain Markdown in the root, also visible to other hosts.
+-- | Plain root entry shared by Codex and Copilot CLI.
 render :: Adapter
 render entry = ("AGENTS.md", body) :| []
   where

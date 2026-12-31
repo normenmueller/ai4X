@@ -137,7 +137,7 @@ verify_static_contracts() {
   done
 
   require_text AGENTS.md '.ai4x/CONTEXT.md'
-  require_text .github/copilot-instructions.md '.ai4x/CONTEXT.md'
+  require_text .github/copilot-instructions.md '`AGENTS.md`'
   require_text .ai4x/BEHAVIOR.md 'operation/session-continuity.md'
   require_text .ai4x/BEHAVIOR.md 'governance/work-authority.md'
   require_text .ai4x/BEHAVIOR.md 'TEAM.md'

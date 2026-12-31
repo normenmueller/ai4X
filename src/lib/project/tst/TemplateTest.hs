@@ -20,9 +20,14 @@ tests = do
   let find path = maybe (fail ("missing " <> path)) pure (lookup path files)
   entry <- find "AGENTS.md"
   other <- find ".github/copilot-instructions.md"
-  unless (entry /= other && not ("---" `BS.isPrefixOf` entry) &&
-          "view" `BS.isInfixOf` other) $
-    fail "expected distinct native entry points"
+  let command = "python3 -I -B -S .ai4x/utl/status.py"
+  unless (not ("---" `BS.isPrefixOf` entry) && command `BS.isInfixOf` entry &&
+          not ("`view`" `BS.isInfixOf` entry)) $
+    fail "expected a plain shared entry with the status command"
+  -- Copilot already loads AGENTS.md. An @ import expands it a second time.
+  unless (all (`BS.isInfixOf` other) ["`AGENTS.md`", "`view`", "stop without a tool call"] &&
+          not (any (`BS.isInfixOf` other) [command, ".ai4x/", "@"])) $
+    fail "Copilot must supplement the root entry without repeating or importing it"
   _ <- find ".ai4x/utl/status.py"
   _ <- find ".ai4x/release.json"
   let base = filter ((/= ".ai4x/release.json") . fst) files

@@ -16,6 +16,13 @@ ROOT = Path(__file__).resolve().parents[3]
 HANDOFF = ".ai4x/coordination/handoff.json"
 
 
+def host_instructions(root):
+    """Check the combined inputs each CLI receives before the first tool call."""
+    shared = (root / "AGENTS.md").read_text()
+    copilot = (root / ".github/copilot-instructions.md").read_text()
+    return shared, copilot + "\n" + shared
+
+
 def snapshot(root, exclude=None):
     """Observe names, bytes and replacements without refreshing Git's index."""
     result = {}
@@ -546,11 +553,12 @@ class SpawnTest(unittest.TestCase):
         self.created(repo, ".", cwd=repo)
         command = "python3 -I -B -S .ai4x/utl/status.py"
         startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
-        for name in ("AGENTS.md", ".github/copilot-instructions.md"):
-            entry = (repo / name).read_text()
+        for entry in host_instructions(repo):
             self.assertEqual(entry.count(command), 1)
-            self.assertIn("If a required file is missing, empty or unreadable, stop", entry)
+            self.assertEqual(entry.count("If a required file is missing, empty or unreadable, stop"), 1)
             self.assertLess(entry.index(command), entry.index(startup[0]))
+            for path in startup:
+                self.assertEqual(entry.count(path), 1)
             self.assertEqual(sorted(startup, key=entry.index), startup)
 
         # Observe the actual opens in an isolated interpreter, including failure paths.
@@ -676,8 +684,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
 
         def check_routes(root):
             # Check the shipped links and data. Client behaviour requires live sessions.
-            for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
-                facade = (root / entry).read_text()
+            for facade in host_instructions(root):
                 self.assertIn(".ai4x/BEHAVIOR.md", facade)
                 self.assertIn(".ai4x/TEAM.md", facade)
                 self.assertNotIn("River-483", facade)
@@ -767,8 +774,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())
         self.assertIn("You are Gertrud", (memory / "BEHAVIOR.md").read_text())
-        for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
-            instructions = (copy / entry).read_text()
+        for instructions in host_instructions(copy):
             self.assertIn("within that root", instructions)
             for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):
                 self.assertIn(path, instructions)

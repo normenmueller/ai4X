@@ -2,18 +2,15 @@
 
 module AI4X.Project.Internal.Adapter.Copilot (render) where
 
-import AI4X.Project.Internal.Host (Adapter, Entry (..))
-import Data.ByteString.Char8 qualified as ASCII
+import AI4X.Project.Internal.Host (Adapter)
 import Data.List.NonEmpty (NonEmpty (..))
-import Data.List.NonEmpty qualified as NE
 
--- | Use Copilot's text view for instructions. The shared reader owns status.
+-- | Copilot CLI already includes the root entry in the same request.
+-- Repeating the guidance or importing AGENTS.md would send it twice.
 render :: Adapter
-render entry = (".github/copilot-instructions.md", body) :| []
+render _ = (".github/copilot-instructions.md", body) :| []
   where
-    body = "# Copilot CLI entry\n\nApply these instructions once even when AGENTS.md is also present.\n\n"
-      <> guidance entry
-      <> "\nFor fresh tasks only, use `view` for "
-      <> ASCII.intercalate ", then " (map quote (NE.toList (startup entry)))
-      <> ". Wait for each result.\n"
-    quote path = "`" <> ASCII.pack path <> "`"
+    body = "# Copilot CLI entry\n\n"
+      <> "Use the project entry supplied from the root `AGENTS.md`. "
+      <> "If it is missing from your instructions, report the gap and stop without a tool call.\n\n"
+      <> "For fresh tasks only, use `view` for each startup file in the listed order. Wait for each result.\n"

@@ -472,10 +472,18 @@ calls = tmp / "calls"
 reader = Path("utl/repository/session-binding.py")
 option = "--cold-start"
 expected_command = f"python3 -B {reader} {option}"
-for entry in ("AGENTS.md", ".ai4x/BEHAVIOR.md", ".github/copilot-instructions.md"):
-    snippets = (repo / entry).read_text().split("`")[1::2]
-    documented = [part for part in snippets if reader.name in part]
-    assert documented == [expected_command], (entry, documented)
+shared = (repo / "AGENTS.md").read_text()
+copilot = (repo / ".github/copilot-instructions.md").read_text()
+assert "`AGENTS.md`" in copilot and "stop without a tool call" in copilot
+assert not any(line.lstrip().startswith("@") for line in copilot.splitlines())
+startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
+for name, text in (("Codex", shared), ("Copilot", copilot + "\n" + shared)):
+    assert all(text.count(path) == 1 for path in startup), name
+    assert sorted(startup, key=text.index) == startup, name
+    assert text.count(reader.name) == text.count(expected_command) == 1, name
+    assert text.index(startup[-1]) < text.index(expected_command), name
+behavior = (repo / ".ai4x/BEHAVIOR.md").read_text()
+assert [part for part in behavior.split("`")[1::2] if reader.name in part] == [expected_command]
 
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
            GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
