@@ -630,6 +630,9 @@ class SpawnTest(unittest.TestCase):
                 self.assertIn(".ai4x/BEHAVIOR.md", facade)
                 self.assertIn(".ai4x/TEAM.md", facade)
                 self.assertNotIn("River-483", facade)
+                self.assertIn(".ai4x/team.json", facade)
+                self.assertIn(".ai4x/agent/<role>/ROLE.md", facade)
+                self.assertNotIn("agent/testing/", facade)
             local = root / ".ai4x"
             self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
             self.assertEqual(json.loads((root / HANDOFF).read_text()), current)
