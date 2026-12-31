@@ -7,11 +7,12 @@ module AI4X.Project.Internal.TemplateEmbed (embed, seal) where
 import AI4X.Core (sha256, sha256Hex)
 import qualified AI4X.Project.Internal.Adapter.Codex as Codex
 import qualified AI4X.Project.Internal.Adapter.Copilot as Copilot
+import AI4X.Project.Internal.Host qualified as Host
 import Control.Monad (unless)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as ASCII
-import Data.List (sortOn)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text.Encoding (encodeUtf8)
 import Language.Haskell.TH.Syntax (Exp, Q, addDependentFile, lift, makeRelativeToProject, runIO)
 import System.Exit (ExitCode (ExitSuccess))
@@ -39,7 +40,7 @@ embed = do
     sources : version : entry : fields -> do
       mapM_ (addDependentFile . (root </>) . ASCII.unpack) (ASCII.lines sources)
       resources <- pairs fields
-      let files = sortOn fst (Codex.render entry : Copilot.render entry : resources)
+      files <- either fail pure (Host.project (Codex.render :| [Copilot.render]) entry resources)
       lift (version, seal version files, files)
     _ -> fail "incomplete bare template"
   where

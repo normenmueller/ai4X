@@ -8,6 +8,8 @@ Gertrud is your AI adviser and coordinates a team of seven specialists. Open a f
 
 > Hi Gertrud, where do we stand?
 
+Work from a trusted checkout. Both hosts need permission to run the [local status reader](.ai4x/utl/status.py) with Python 3 and its standard library. Review the script before trusting it. A greeting needs no installed ai4X CLI, network access or Git operation. If the check cannot run, Gertrud stops.
+
 Gertrud will confirm the team is available and ask about your goal. Ask Gertrud directly for what you need, for example “Which tests would tell us whether the import skips or updates duplicate contacts?” She coordinates the specialists and explains their contributions. When you’re ready, agree on a small first step and how you’ll check the result.
 
 > [!IMPORTANT]

@@ -50,6 +50,16 @@ The [planned `ai4x spawn --bare` command](https://github.com/normenmueller/ai4X/
 
 Each release identifies the CLI, library and Portfolio versions it combines. Imagine two releases with the same CLI. The second improves how the team records an open decision before a session ends. A project created from that release inherits the improvement. Existing projects keep their own rules.
 
+## Host facades
+
+A **host facade** is the set of files through which one AI host discovers the project. Its **adapter** translates the shared entry contract into that host's file paths and loading instructions. Gertrud, the seven specialist profiles and their decision rights have one owner in the project's `.ai4x/` directory.
+
+For example, the Codex adapter writes plain Markdown to `AGENTS.md`. The Copilot adapter writes `.github/copilot-instructions.md` and tells Copilot how to read the same files with its text viewer. Copilot can find both entries. It should perform the sequence once.
+
+The [port](../../../src/lib/project/src/AI4X/Project/Internal/Host.hs) takes the ordered startup paths and shared guidance. Each adapter is a pure function that returns one or more files. [Template assembly](../../../src/lib/project/src/AI4X/Project/Internal/TemplateEmbed.hs) combines the selected adapters with the project's resources at build time. It checks paths and collisions, sorts the files and includes their contents in the release identity. To add a host, implement its adapter, register it in the build and run the [contract tests](../../../src/lib/project/tst/TemplateTest.hs) and the same fresh-session cases on that host. Static registration keeps a project independent of plugin discovery at runtime.
+
+A greeting illustrates the separation. Both adapters direct the host to the same [local status reader](../../../src/lib/project/status.py). It checks the current routing and each role file before opening the handoff. A directory can outlive a deleted profile. If the file is absent, the reader reports the missing path and returns no status. The host must stop on failure. The [startup instructions](../../../src/res/skeleton/bare/BEHAVIOR.md) define how to interpret a successful result and when to wait for the user. The check proves structural availability. Only a separate task can demonstrate that a specialist can do the work.
+
 ## How the CLI uses the library
 
 The CLI handles arguments and displays the result. In the [new-project workflow](https://github.com/normenmueller/ai4X/issues/226), the library checks the target before writing. If the target is non-empty, the operation stops and leaves the target unchanged. Otherwise, it creates the project structure, including `.ai4x/`, `doc/`, `src/`, `utl/` and a `README.md` that introduces the team and the decisions left to the project. Host adapters provide the entry files for Codex CLI and GitHub Copilot CLI. An IDE could call the same library operation.

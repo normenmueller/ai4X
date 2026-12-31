@@ -1,7 +1,15 @@
+{-# LANGUAGE OverloadedStrings #-}
+
 module AI4X.Project.Internal.Adapter.Codex (render) where
 
-import Data.ByteString (ByteString)
+import AI4X.Project.Internal.Host (Adapter, Entry (..))
+import Data.ByteString.Char8 qualified as ASCII
+import Data.List.NonEmpty (NonEmpty (..))
 
--- | Codex discovers the shared entry at the project root.
-render :: ByteString -> (FilePath, ByteString)
-render entry = ("AGENTS.md", entry)
+-- | Plain Markdown in the root, also visible to other hosts.
+render :: Adapter
+render entry = ("AGENTS.md", body) :| []
+  where
+    body = "# Project entry\n\nRead these files in order, one at a time.\n\n"
+      <> foldMap (\path -> "- `" <> ASCII.pack path <> "`\n") (startup entry)
+      <> "\n" <> guidance entry

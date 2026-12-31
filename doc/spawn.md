@@ -42,6 +42,10 @@ Before writing, ai4X checks the existing directory and its Git metadata locally.
 
 Start with **Getting started with ai4X** in the generated `README.md`. It introduces Gertrud and helps you decide who sets priorities, approves changes and accepts results. You can add `CONTRIBUTING.md` and `GOVERNANCE.md` later if your project needs them.
 
+For greetings and status requests, both clients need Python 3 and permission to run the generated `.ai4x/utl/status.py` from the project root. Review the script before trusting a checkout. It uses only the standard library. The receiving machine needs no installed ai4X CLI. If execution is unavailable or the reader reports a gap, the host must stop. Resolve the cause before trying again.
+
+Keep the role paths in `.ai4x/team.json` and the matching first-level profile headings when adapting the team. For example, `agent/testing/ROLE.md` starts with `# Testing` and has a nonempty body. A folder alone cannot establish that the role is available. See [host facades](system-design/project-architecture/README.md#host-facades).
+
 Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
 
 ### Switch clients

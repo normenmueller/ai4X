@@ -7,12 +7,12 @@ network requests, Git commands or reads from the user's project are involved.
 import json
 from pathlib import Path
 import re
+import runpy
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 SKELETON = "src/res/skeleton/bare/"
-ROLES = {"principal-adviser", "ai-strategy", "architecture", "capability-governance",
-         "critical-reviewer", "implementation", "requirements", "testing"}
+READER = "src/lib/project/status.py"
 
 
 def encode(data):
@@ -30,13 +30,6 @@ SHARED = (
 )
 
 
-def unique_fields(pairs):
-    fields = dict(pairs)
-    if len(fields) != len(pairs):
-        raise ValueError("duplicate key in bare team data")
-    return fields
-
-
 def project(read):
     files = {"README.md": read(SKELETON + "README.md")}
     for area in ("doc", "src", "utl"):
@@ -48,18 +41,15 @@ def project(read):
     for name in SHARED:
         files[".ai4x/" + name] = read(".ai4x/" + name)
 
+    files[".ai4x/utl/status.py"] = read(READER)
+    files[".ai4x/utl/LICENSE"] = read("src/lib/project/LICENSE")
+    # Use the same team contract that travels with the generated project.
+    reader = runpy.run_path(str(ROOT / READER))
+    unique_fields = reader["unique_fields"]
     team = json.loads(files[".ai4x/team.json"], object_pairs_hook=unique_fields)
-    if (team["primary"] != "principal-adviser" or team["default"] != "primary agent"
-            or team["remote_mutation_executor"] != "primary agent"
-            or team["review_independence"] is not True or set(team["roles"]) != ROLES
-            or not all(task.strip() for task in team["assignments"])
-            or sorted(team["assignments"].values()) != sorted(ROLES - {team["primary"]})):
-        raise ValueError("review changed bare team")
-    for role, path in team["roles"].items():
-        if path != f"agent/{role}/ROLE.md":
-            raise ValueError(f"unexpected route for {role}")
+    for role, path in reader["team_routes"](team).items():
         base = f".ai4x/agent/{role}/"
-        files[base + "ROLE.md"] = read(base + "ROLE.md")
+        files[base + "ROLE.md"] = reader["check_profile"](role, path, read(base + "ROLE.md"))
         selection = base + "cap.compose.json"
         capabilities = json.loads(read(selection), object_pairs_hook=unique_fields)["capabilities"]
         if not capabilities:

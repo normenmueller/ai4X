@@ -506,6 +506,11 @@ class SpawnTest(unittest.TestCase):
             "wrong executor": json.dumps(dict(team, remote_mutation_executor="implementation")),
             "extra route": json.dumps(dict(team, assignments={"Extra": "testing", **team["assignments"]})),
             "self review": json.dumps(dict(team, review_independence=False)),
+            "missing triggers": json.dumps({k: v for k, v in team.items() if k != "coauthor"}),
+            "invalid triggers": json.dumps(dict(team, independent_review=[None])),
+            "ambiguous task": json.dumps(dict(team, assignments={
+                ("  " + task.upper()) if role == "testing" else name: role
+                for name, role in team["assignments"].items()})),
             "blank task": json.dumps(dict(team, assignments={" ": "testing", **team["assignments"]})),
             "conflicting task": json.dumps(team).replace(assignments, duplicate),
         }
@@ -516,6 +521,94 @@ class SpawnTest(unittest.TestCase):
         empty = ".ai4x/agent/testing/cap.compose.json"
         with self.assertRaises(ValueError):
             project(lambda name: '{"capabilities": {}}' if name == empty else (ROOT / name).read_text())
+
+    def status(self, repo, error=None):
+        before = snapshot(repo)
+        # No ai4x, Git or third-party packages on the reader's search path.
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-S", ".ai4x/utl/status.py"],
+            cwd=repo, env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(snapshot(repo), before)
+        if error is not None:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(error, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertNotIn("private-marker", result.stderr)
+            return
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stderr)
+        return json.loads(result.stdout)
+
+    def test_status_checks_actual_profiles_before_handoff(self):
+        repo = self.fresh("status")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        self.assertEqual(self.status(repo)["handoff"], {"state": "not_started"})
+        team = memory / "team.json"
+        original = team.read_text()
+        routes = json.loads(original)
+        (repo / HANDOFF).write_text("private-marker")  # Team errors must take precedence.
+        for path in routes["roles"].values():
+            profile = memory / path
+            saved = profile.read_bytes()
+            profile.unlink()
+            self.status(repo, path)
+            profile.write_bytes(saved)
+        role = memory / routes["roles"]["testing"]
+        saved = role.read_bytes()
+        for bad in (b"", b"  \n", b"\xff", b"\x00", b"# Architecture\n\nWrong role."):
+            role.write_bytes(bad)
+            self.status(repo, "testing/ROLE.md")
+        role.unlink()
+        role.symlink_to(memory / routes["roles"]["architecture"])
+        self.status(repo, "testing/ROLE.md")
+        role.unlink()
+        role.write_bytes(saved)
+        for value in (json.dumps(dict(routes, coauthor=[])),
+                      json.dumps(dict(routes, independent_review="wrong")),
+                      original.replace("agent/testing/", "agent/architecture/"),
+                      original.replace("agent/testing/", "../outside/"),
+                      original.replace('"testing":', '"testing": "x", "testing":'),
+                      "[]", '{"roles":null}', '{"primary":false}', "{}"):
+            team.write_text(value)
+            self.status(repo, "team.json")
+        team.write_text(original)
+        self.status(repo, "handoff.json")
+
+    def test_status_rejects_bad_handoffs_and_reads_only_local_binding(self):
+        repo = self.fresh("binding")
+        self.created(repo, ".", cwd=repo)
+        handoff = repo / HANDOFF
+        handoff.unlink()
+        self.status(repo, "handoff.json")
+        for value in ('{"state":"not_started","state":"not_started"}',
+                      '{"state":"not_started","extra":1}', '{"state":"handoff"}',
+                      '{"state":"handoff","last_result":"x","current_goal":" ","next_decision":"y"}',
+                      '{"state":"unknown"}', '[]', '{}', 'null', 'true', 'invalid'):
+            handoff.write_text(value)
+            self.status(repo, "handoff.json")
+        folder = repo / ".ai4x/binding"
+        folder.mkdir()
+        binding = folder / "example.json"
+        for path in ("../binding/sub/file.json", "../binding/../file.json", "/tmp/file.json",
+                     "../binding/example.json"):
+            handoff.write_text(json.dumps({"state": "external", "binding": path}))
+            self.status(repo, "binding")
+        binding.symlink_to(repo / ".ai4x/team.json")
+        self.status(repo, "binding")
+        binding.unlink()
+        for value in ('{"system":"A","extra":NaN}', '{"system":"A","system":"B"}', '{"system":""}', '{}'):
+            binding.write_text(value)
+            self.status(repo, "binding")
+        binding.write_text('{"system":"Example Tracker","credential":"private-marker"}')
+        result = self.status(repo)
+        self.assertEqual(result["handoff"], {"state": "external", "system": "Example Tracker"})
+        self.assertNotIn("private-marker", str(result))
+        folder.rename(repo / "moved")
+        folder.symlink_to(repo / "moved")
+        self.status(repo, "binding")
 
     def test_both_entries_share_one_local_role_and_handoff(self):
         repo = self.fresh("switch")
@@ -540,6 +633,7 @@ class SpawnTest(unittest.TestCase):
             local = root / ".ai4x"
             self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
             self.assertEqual(json.loads((root / HANDOFF).read_text()), current)
+            self.assertEqual(self.status(root)["handoff"], current)
             self.assertIn("](team.json)", (local / "TEAM.md").read_text())
             routes = json.loads((local / "team.json").read_text())
             self.assertIn("testing", routes["assignments"].values())
@@ -556,9 +650,9 @@ class SpawnTest(unittest.TestCase):
         project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]
         reviewer = ".ai4x/agent/critical-reviewer/ROLE.md"
         adviser = ".ai4x/agent/principal-adviser/ROLE.md"
-        for target, body in [(reviewer, "Check the first case.\nThe reviewer retains a [pre-squash note](test).\n"
+        for target, body in [(reviewer, "# Critical reviewer\n\nCheck the first case.\nThe reviewer retains a [pre-squash note](test).\n"
                                         "Check the last case.\n"),
-                             (adviser, "Advise concisely in the project language.\n"),
+                             (adviser, "# Principal adviser\n\nAdvise concisely in the project language.\n"),
                              (".ai4x/TEAM.md", "Use the selected team.\n"),
                              (".ai4x/governance/quality/agentic-artifacts.md", "Check neighboring routes.\n")]:
             with self.subTest(target=target):
