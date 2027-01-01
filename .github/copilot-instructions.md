@@ -2,7 +2,7 @@
 
 The root `AGENTS.md` is the instruction block headed `# ai4X Agent Entry`, even without a file label. If that block is missing, report the gap and stop without a tool call.
 
-As primary agent, read the three startup files in the listed order using `view` or another permitted file reader one at a time, or a single `cat` call. Wait for the text. Run nothing in parallel.
+For a standalone greeting, read each startup file in sequence before the repository command. For a new task use the root entry's preparation command first. Wait for each result. Never issue parallel startup reads.
 
 For specialist work, including follow-ups and read-only answers, use a permitted command tool for the task check required by CONTEXT. Reading the adviser profile alone cannot supply that result. If the required tool is unavailable, report the gap and stop.
 

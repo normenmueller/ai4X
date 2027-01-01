@@ -695,6 +695,83 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual((result.returncode, result.stderr), (0, ""), result.stderr)
         return json.loads(result.stdout)
 
+    def test_preparation_and_tasks_require_ordered_startup_without_handoff(self):
+        generated = self.fresh("prepare")
+        self.created(generated, ".", cwd=generated)
+        (generated / HANDOFF).unlink()
+        own = self.fresh("self-prepare")
+        # Use the repository entry with its real rules, without GitHub or local state.
+        team = json.loads((ROOT / ".ai4x/team.json").read_text())
+        primary = ".ai4x/" + team["roles"][team["primary"]]
+        prefix = [".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md",
+                  ".ai4x/team.json", primary]
+        for name in [*prefix, "src/lib/project/status.py"]:
+            (own / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, own / name)
+        shutil.copytree(ROOT / ".ai4x/agent/testing", own / ".ai4x/agent/testing")
+        for root, script in [(own, "src/lib/project/status.py"),
+                             (generated, ".ai4x/utl/status.py")]:
+            with self.subTest(script=script):
+                # Include the direct task path even if the host omitted preparation.
+                task = ("--task", "test-cases")
+                prepare = ("--prepare",)
+                startup = root / prefix[1]
+                saved = startup.read_text()
+                startup.unlink()
+                for args in (task, prepare):
+                    self.observe_reader(root, script, args, prefix[:1], 1)
+                startup.write_text(saved)
+                result = self.observe_reader(root, script, prepare, prefix)
+                self.assertEqual(result["assignments"], team["assignments"])
+                self.assertEqual(result["profile"], (root / primary).read_text())
+                self.assertEqual(result["profile_path"], primary)
+                self.assertEqual(result["startup"], [
+                    {"path": p, "text": (root / p).read_text()} for p in prefix[:3]])
+                self.assertNotIn("handoff", result)
+                self.assertNotIn("methods", result)
+                # Revalidate on every call, even after a successful preparation.
+                for i, name in enumerate(prefix):
+                    path = root / name
+                    original = path.read_bytes()
+                    path.write_text("# Wrong\\nInvalid" if name == primary else " ")
+                    for args in (task, prepare):
+                        self.observe_reader(root, script, args, prefix[:i+1], 1)
+                    path.write_bytes(original)
+                role = ".ai4x/agent/testing/"
+                reads = [*prefix, role + "ROLE.md", role + "cap.compose.json"]
+                for method in ("interface-contract-first", "domain-modeling-rigor",
+                               "deterministic-reasoning", "abstraction-boundary-discipline"):
+                    reads.extend([role + "cap/" + method + ext for ext in (".md", ".meta.json")])
+                checked = self.observe_reader(root, script, task, reads)
+                self.assertEqual(checked["role"], "testing")
+                self.assertEqual(checked["policy"], result["policy"])
+                self.assertFalse({"startup", "handoff", "assignments"} & checked.keys())
+
+    def observe_reader(self, root, script, args, expected, code=0):
+        """Check actual open calls and the all-or-nothing CLI contract."""
+        probe = """
+import runpy, sys
+def observe(event, args):
+    if event == 'open' and str(args[0]).startswith('.ai4x/'):
+        print(args[0], file=sys.stderr)
+sys.addaudithook(observe)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-S", "-c", probe, script, *args], cwd=root,
+            env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, code, result.stderr)
+        opened = [p for p in result.stderr.splitlines() if p.startswith(".ai4x/")]
+        self.assertEqual(opened, ([script] if script.startswith(".ai4x/") else []) + expected)
+        if code:
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)
+            return
+        return json.loads(result.stdout)
+
     def test_one_call_reads_the_current_instructions_in_order(self):
         repo = self.fresh("sequence")
         self.created(repo, ".", cwd=repo)
@@ -708,26 +785,8 @@ class SpawnTest(unittest.TestCase):
                 self.assertEqual(entry.count(path), 1)
             self.assertEqual(sorted(startup, key=entry.index), startup)
 
-        # Observe the actual opens in an isolated interpreter, including failure paths.
-        probe = """
-import runpy, sys
-def observe(event, args):
-    if event == 'open' and str(args[0]).startswith('.ai4x/'):
-        print(args[0], file=sys.stderr)
-sys.addaudithook(observe)
-runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
-"""
         def observe(expected, code):
-            result = subprocess.run(
-                [sys.executable, "-I", "-B", "-S", "-c", probe], cwd=repo,
-                env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
-                capture_output=True, text=True, timeout=5,
-            )
-            self.assertEqual(result.returncode, code, result.stderr)
-            opened = [p for p in result.stderr.splitlines() if p.startswith(".ai4x/")]
-            self.assertEqual(opened, [".ai4x/utl/status.py", *expected])
-            if code:
-                self.assertEqual(result.stdout, "")
+            self.observe_reader(repo, ".ai4x/utl/status.py", (), expected, code)
 
         # An adaptation made after generation must be part of the one response.
         context = repo / startup[1]
@@ -884,7 +943,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
                     self.assertEqual(pair["metadata"], meta)
                     self.assertLessEqual(set(meta["requires"]), methods.keys())
         self.assertEqual(set(packet["assignments"]), expected.keys())
-        for args in [("--task",), ("--task", "../../outside"), ("--task", "unknown"),
+        for args in [("--prepare", "extra"), ("--task",), ("--task", "../../outside"), ("--task", "unknown"),
                      ("--task", "test-cases", "extra"), ("--other", "test-cases")]:
             self.status(repo, "task", args=args)
 
@@ -932,6 +991,10 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
                 self.assertIn("task check", supplement)
                 self.assertIn("including follow-ups", supplement)
                 self.assertNotIn("status.py", supplement)
+                self.assertIn("--prepare", entry)
+                self.assertIn("Wait", entry)
+                self.assertNotIn("`view`", supplement)
+                self.assertNotIn("one at a time", entry + supplement)
                 self.assertNotIn("@", supplement)
 
     def test_blocked_work_does_not_exempt_specialist_results(self):
@@ -980,7 +1043,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         for entry in host_instructions(repo):
             assignments = entry.split("## Assignments", 1)[1]
             self.assertIn("including a follow-up after a status reply", assignments)
-            self.assertIn("Read `.ai4x/team.json`", assignments)
+            self.assertIn("`--prepare`", assignments)
             self.assertIn("requested deliverable", assignments)
             self.assertIn("`--task <id>`", assignments)
         packet = self.status(repo)
@@ -1025,7 +1088,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
                 self.assertIn(".ai4x/BEHAVIOR.md", facade)
                 self.assertIn(".ai4x/TEAM.md", facade)
                 self.assertNotIn("River-483", facade)
-                self.assertIn(".ai4x/team.json", facade)
+                self.assertIn("--prepare", facade)
                 self.assertIn("--task <id>", facade)
                 self.assertNotIn("agent/testing/", facade)
             local = root / ".ai4x"

@@ -1,4 +1,4 @@
-"""Read local status or resolve a task to its role and methods. Run only from a trusted project root.
+"""Prepare project context, read status or resolve a task. Run only from a trusted project root.
 
 The host must keep the checkout stable and restrict this command to read-only
 access. File checks reject indirect paths, not concurrent filesystem changes.
@@ -110,11 +110,14 @@ def policy(team):
                                        "review_independence", "remote_mutation_executor")}
 
 
-def checked_team():
+def checked_entry():
+    """Always finish the ordered reads before selecting a specialist, even on a direct task call."""
+    startup = [{"path": ".ai4x/" + name, "text": read(name)}
+               for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
     team = object_at("team.json")
-    routes = team_routes(team)
-    profiles = {role: check_profile(role, path, read(path)) for role, path in routes.items()}
-    return profiles["principal-adviser"], team
+    path = team_routes(team)[team["primary"]]
+    profile = check_profile(team["primary"], path, read(path))
+    return startup, team, profile
 
 
 def identifiers(values):
@@ -167,15 +170,19 @@ def load_methods(role, method, pins, read_text, read_object, additional=()):
     return methods
 
 
-def activate(task, *, self_contained=False):
-    """A task selects a role. Loading it never grants authority or supplies another actor."""
-    team = object_at("team.json")
-    routes = team_routes(team)
+def activate(task):
+    """Recheck the current rules without repeating their text in each task result."""
+    _, team, _ = checked_entry()
+    return _assignment(team, task)
+
+
+def _assignment(team, task, *, self_contained=False):
+    """Use only the team validated by checked_entry in this call."""
     rule = team["assignments"].get(task)
     if rule is None:
         raise ValueError("unknown task in team.json")
     role = rule["role"]
-    path = routes[role]
+    path = team["roles"][role]
     profile = check_profile(role, path, read(path))
     selection = f"agent/{role}/cap.compose.json"
     pins = object_at(selection).get("capabilities")
@@ -205,10 +212,11 @@ def delegation(task=None):
         raise ValueError("empty project entry")
     parts = ["Delegated assignment. Apply these current project instructions in order.",
              "AGENTS.md\n" + text]
-    for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md", "coordination/collaboration.md"):
-        parts.append(".ai4x/" + name + "\n" + read(name))
+    startup, team, _ = checked_entry()
+    parts.extend(item["path"] + "\n" + item["text"] for item in startup)
+    parts.append(".ai4x/coordination/collaboration.md\n" + read("coordination/collaboration.md"))
     if task is not None:
-        result = activate(task, self_contained=True)
+        result = _assignment(team, task, self_contained=True)
         for name in ("coordination/work-management.md", "governance/quality/requirements.md",
                      "governance/quality/agentic-artifacts.md"):
             if "](../../" + name in result["profile"]:
@@ -243,25 +251,31 @@ def handoff():
     raise ValueError("invalid state or fields in handoff.json")
 
 
-def status():
-    startup = [{"path": ".ai4x/" + name, "text": read(name)}
-               for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
-    profile, team = checked_team()
-    # Do not open the handoff until every team check has succeeded.
-    return {"startup": startup, "profile": profile,
-            "profile_path": ".ai4x/" + team["roles"][team["primary"]],
-            "assignments": team["assignments"],
-            "policy": policy(team), "handoff": handoff()}
+def prepare(*, include_handoff=False):
+    """A fresh request needs routing and guidance, never saved work."""
+    startup, team, profile = checked_entry()
+    result = {"startup": startup, "profile": profile,
+              "profile_path": ".ai4x/" + team["roles"][team["primary"]],
+              "assignments": team["assignments"], "policy": policy(team)}
+    if include_handoff:
+        # The adviser has already been checked. Validate the rest before opening saved work.
+        for role, path in team["roles"].items():
+            if role != team["primary"]:
+                check_profile(role, path, read(path))
+        result["handoff"] = handoff()
+    return result
 
 
 def main():
     try:
         if len(sys.argv) == 1:
-            result = status()
+            result = prepare(include_handoff=True)
+        elif sys.argv[1:] == ["--prepare"]:
+            result = prepare()
         elif len(sys.argv) == 3 and sys.argv[1] == "--task":
             result = activate(sys.argv[2])
         else:
-            raise ValueError("expected no arguments or --task <id>")
+            raise ValueError("expected no arguments, --prepare or --task <id>")
         # Never emit a partial result, even if a transitive prerequisite fails.
         output = json.dumps(result, ensure_ascii=True, separators=(",", ":"))
     except (OSError, ValueError, RecursionError) as error:

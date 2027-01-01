@@ -15,5 +15,5 @@ render :: [(FilePath, ByteString)] -> Adapter
 render static entry = ("AGENTS.md", body) :| static
   where
     body = "# Project entry\n\n" <> guidance entry
-      <> "\nFor fresh tasks only, read these files in order, one at a time.\n\n"
+      <> "\nThe reader supplies these startup texts in order. Never open them separately.\n\n"
       <> foldMap (\path -> "- `" <> ASCII.pack path <> "`\n") (startup entry)

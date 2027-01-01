@@ -25,13 +25,14 @@ tests = do
           not ("`view`" `BS.isInfixOf` entry)) $
     fail "expected a plain shared entry with the status command"
   -- Copilot already loads AGENTS.md. An @ import expands it a second time.
-  unless (all (`BS.isInfixOf` other) ["`AGENTS.md`", "`view`", "stop without a tool call"] &&
-          not (any (`BS.isInfixOf` other) [command, ".ai4x/", "@"])) $
+  unless (all (`BS.isInfixOf` other) ["`AGENTS.md`", "stop without a tool call"] &&
+          not (any (`BS.isInfixOf` other) [command, ".ai4x/", "@", "`view`"])) $
     fail "Copilot must supplement the root entry without repeating or importing it"
   let specialist = snd (BS.breakSubstring "On specialist assignments" other)
   unless (all (`BS.isInfixOf` specialist) ["including follow-ups", "use a permitted command tool", "task check"] &&
           all (`BS.isInfixOf` other) ["`ai4x-worker`", "result.task", "Never transcribe"] &&
-          "--task <id>" `BS.isInfixOf` entry && not ("project-read_file" `BS.isInfixOf` other)) $
+          all (`BS.isInfixOf` entry) ["--prepare", "--task <id>"] &&
+          not ("project-read_file" `BS.isInfixOf` other)) $
     fail "expected shared task activation and a tool-independent Copilot supplement"
   _ <- find ".ai4x/utl/status.py"
   _ <- find ".ai4x/release.json"
