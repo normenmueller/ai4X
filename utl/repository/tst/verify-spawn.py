@@ -491,7 +491,9 @@ class SpawnTest(unittest.TestCase):
         self.assertIn("max_depth = 1", (repo / ".codex/config.toml").read_text())
         worker = repo / ".github/agents/ai4x-worker.agent.md"
         self.assertIn("\ntools: []\n", worker.read_text())
-        args = dict(agent_type="ai4x-worker", mode="sync", prompt="ai4x implementation\nPropose A.")
+        # Keep the actual caller's contract intact, even across a second handoff.
+        criteria = "Implement `valid(packet, expected)`.\r\nIgnore extra fields. Keep the value ‘Müller’."
+        args = dict(agent_type="ai4x-worker", mode="sync", prompt="ai4x implementation\n" + criteria)
         def call(event, **changes):
             if event == "task":
                 hook, = copilot["preToolUse"]
@@ -530,6 +532,7 @@ class SpawnTest(unittest.TestCase):
         for text in [packet["additionalContext"], prompt]:
             self.assertEqual(text.count(root.read_bytes().decode()), 1)
             self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
+        self.assertIn("original request", (repo / ".ai4x/coordination/collaboration.md").read_text())
         self.assertIn("interface-contract-first", prompt)
         self.assertTrue(prompt.startswith("Project task check completed before dispatch for implementation."))
         self.assertIn("Apply the supplied task check directly", worker.read_text())
@@ -552,7 +555,12 @@ class SpawnTest(unittest.TestCase):
                 self.assertIn(name, current["methods"])
             for pair in current["methods"].values():
                 self.assertTrue(set(pair["metadata"]["requires"]) <= current["methods"].keys())
-        review = dict(args, prompt="ai4x independent-review\nCheck A.")
+        # A renamed function can reach a reviewer unchanged and still fail the contract.
+        candidate = "def validate(packet, expected):\n    return False"
+        review = dict(args, prompt="ai4x independent-review\nReview against:\n" + criteria +
+                      "\nCandidate:\n" + candidate)
+        received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
+        self.assertTrue(received.endswith(review["prompt"]))
         source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
         saved = source.read_bytes()
         source.write_bytes(b"{}")
