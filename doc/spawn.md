@@ -2,6 +2,8 @@
 
 **Proposed for v0.1.** Check `ai4x spawn --help` in your [installation](../INSTALL.md). The [candidate](https://github.com/normenmueller/ai4X/issues/226) supplies Gertrud and seven specialists with their working agreements. They wait for your first request.
 
+The [ai4X concept](system-design/need-to-capability/README.md) explains how a need shapes a team. With `--bare` you start with the team that builds ai4X. See the [Operating Model](system-design/project-architecture/operating-model.md) for a contact import example that follows a decision across clients.
+
 ## Create and review the files
 
 In a directory of your choice, create a new project called `yap`. Run each step only after the previous one succeeds.
@@ -44,13 +46,15 @@ Start with **Getting started with ai4X** in the generated `README.md`. It introd
 
 For greetings, status requests and explicit requests to resume saved work, both clients need Python 3 and permission to run the generated `.ai4x/utl/status.py` from the project root. Review the script before trusting a checkout. It uses only the standard library. A single call reads the current startup instructions in order and checks the team before reading any saved work. On a greeting, Gertrud reports the status and waits. A fresh assignment can start without reading the handoff. The receiving machine needs no installed ai4X CLI. If execution is unavailable or the reader reports a gap, the host must stop. Resolve the cause before trying again.
 
-For a specialist assignment, including the next message after a greeting, both clients need the same permission to run the reader with `--task` and an assignment ID. Gertrud chooses the ID from your request. You can ask for test cases in your own words, without choosing an agent. The reader returns the current role profile and the required method files together. If a source is missing or invalid, Gertrud should explain the gap and stop.
+Before each specialist contribution or delegation, including a follow-up, both clients need permission to run the reader with `--task` and an assignment ID. Gertrud chooses the ID from your request. You can ask for test cases in your own words, without choosing an agent. The reader returns the current role profile, the starting method and its dependencies. The team loads additional methods from the profile as needed. If a source is missing or invalid, Gertrud should explain the gap and stop.
+
+If the session rules out every permitted way to complete a mandatory step, Gertrud can [report the obstacle](system-design/project-architecture/operating-model.md#when-a-second-agent-is-required) immediately after startup. For example, an unavailable reviewer leaves the review open. Gertrud can still check the Testing role and prepare test cases directly when allowed.
 
 The [assignment table](../.ai4x/team.json) in a newly generated project uses stable IDs. Each entry describes the deliverable, role and starting method. Existing projects keep their previous table and reader. Keep the matching versions together when comparing project copies.
 
-Keep the role paths in `.ai4x/team.json` and the matching first-level profile headings when adapting the team. For example, `agent/testing/ROLE.md` starts with `# Testing` and has a nonempty body. A folder alone cannot establish that the role is available. See [host facades](system-design/project-architecture/README.md#host-facades).
+Keep the role paths in `.ai4x/team.json` and the matching first-level profile headings when adapting the team. For example, `agent/testing/ROLE.md` starts with `# Testing` and has a nonempty body. A folder alone cannot establish that the role is available. See [host facades](system-design/project-architecture/host-adapters.md).
 
-When a task requires a separate contributor, the client can run local Python checks automatically. Inspect the scripts in `.codex/` and `.github/hooks/`, the Copilot worker in `.github/agents/` and the shared reader before you trust the project. In Codex, review the project hooks with `/hooks`. Start in the project root. See [delegation and its limits](system-design/project-architecture/README.md#delegating-one-contribution).
+When a task requires a separate contributor, the client can run local Python checks automatically. Inspect the scripts in `.codex/` and `.github/hooks/`, the Copilot worker in `.github/agents/` and the shared reader before you trust the project. In Codex, review the project hooks with `/hooks`. Start in the project root. See [delegation and its limits](system-design/project-architecture/host-adapters.md#delegating-one-contribution).
 
 Review the generated files and adapt them to your project. You choose what to stage and commit. Include `AGENTS.md`, `.codex/`, `.github/`, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
 

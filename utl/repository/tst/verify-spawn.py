@@ -917,6 +917,57 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         self.status(repo, "deterministic-reasoning.md", args=args)
         self.assertEqual(self.status(repo, args=("--task", "refinement"))["role"], "requirements")
 
+    def test_copilot_can_identify_the_shared_entry_and_invoke_its_task_check(self):
+        repo = self.fresh("copilot-entry")
+        self.created(repo, ".", cwd=repo)
+        for project in (ROOT, repo):
+            with self.subTest(project=project):
+                # The host may supply the instructions without a file label.
+                # Refer to the actual heading without duplicating the command.
+                entry = (project / "AGENTS.md").read_text()
+                supplement = (project / ".github/copilot-instructions.md").read_text()
+                self.assertIn(f"`{entry.splitlines()[0]}`", supplement)
+                self.assertIn("stop without a tool call", supplement)
+                self.assertIn("permitted command tool", supplement)
+                self.assertIn("task check", supplement)
+                self.assertIn("including follow-ups", supplement)
+                self.assertNotIn("status.py", supplement)
+                self.assertNotIn("@", supplement)
+
+    def test_blocked_work_does_not_exempt_specialist_results(self):
+        repo = self.fresh("blocked-work")
+        self.created(repo, ".", cwd=repo)
+        # One decision in the startup rules. Checking the delivered text is
+        # separate from observing how each client acts on a follow-up.
+        team = (ROOT / ".ai4x/TEAM.md").read_text()
+        self.assertIn("## Blocked work", team)
+        rule = team.split("## Blocked work", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("current session", rule)
+        self.assertIn("no specialist result", rule)
+        self.assertIn("timeout", rule)
+        self.assertIn("fresh task check", rule)
+        packet = self.status(repo)
+        self.assertEqual(packet["startup"][2]["text"], team)
+        self.assertIn("TEAM.md#blocked-work", (ROOT / ".ai4x/CONTEXT.md").read_text())
+        self.assertIn("TEAM.md#blocked-work", packet["startup"][0]["text"])
+        for entry in host_instructions(repo):
+            self.assertIn("`Blocked work`", entry)
+            self.assertNotIn("task check before responding", entry)
+
+        # A failed check is still a failure. A different, direct assignment
+        # should still work, and recovery must read the current source.
+        path = repo / ".ai4x/agent/critical-reviewer/cap/deterministic-reasoning.meta.json"
+        saved = path.read_bytes()
+        path.unlink()
+        self.assertEqual(self.status(repo), packet)
+        review = ("--task", "independent-review")
+        self.status(repo, path.name, args=review)
+        direct = self.status(repo, args=("--task", "test-cases"))
+        self.assertEqual(direct["role"], "testing")
+        self.assertIn("deterministic-reasoning", direct["methods"])
+        path.write_bytes(saved)
+        self.assertEqual(self.status(repo, args=review)["role"], "critical-reviewer")
+
     def test_follow_up_needs_role_sources_beyond_the_status_packet(self):
         repo = self.fresh("follow-up")
         self.created(repo, ".", cwd=repo)

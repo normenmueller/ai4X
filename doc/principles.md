@@ -14,14 +14,14 @@
 | **Human-approvable** | Show reasons, evidence, uncertainty and risks so you can challenge a recommendation and decide for yourself. |
 | **[Typed separation of responsibilities](usp.md#typed-separation-of-responsibilities)** | AI interprets the request. Formal checks verify explicit rules. People retain their decision rights. |
 | **Lean governance**[^pmi][^lean-governance] | Make responsibilities explicit and match the effort of verification and review to the risk. |
-| **[Host-independent](system-design/project-architecture/README.md#host-facades)** | Keep the roles, collaboration rules, workflow and decision rights when you switch to another compatible host. |
-| **[Self-applicable](system-design/project-architecture/README.md#how-ai4x-applies-the-same-principle)** | Use ai4X to build and improve ai4X. We call this “Eat Your Own Dog Food” (`#eyodf`). |
+| **[Host-independent](system-design/project-architecture/host-adapters.md)** | Keep the roles, collaboration rules, workflow and decision rights when you switch to another compatible host. |
+| **[Self-applicable](system-design/project-architecture/operating-model.md#how-ai4x-applies-the-same-principle)** | Use ai4X to build and improve ai4X. We call this “Eat Your Own Dog Food” (`#eyodf`). |
 
 ## How they guide particular decisions
 
 The eight principles apply across ai4X. More specific rules explain how to put them to work in a particular part of the product.
 
-- **Architecture.** The [Operating Model and host adapters](system-design/project-architecture/README.md#host-facades) show where host independence meets the limits of an individual client.
+- **Architecture.** The [Operating Model](system-design/project-architecture/operating-model.md) and [host adapters](system-design/project-architecture/host-adapters.md) show where host independence meets the limits of an individual client.
 - **Command line.** The [four CLI principles](spawn.md#four-cli-principles) explain how to recognize the effects of a command and act on its result.
 - **Earlier proposals.** The [architecture proposal](system-design/project-architecture/architecture-proposal.md#2-design-principles) records the assumptions of an earlier design. For the current structure, see [Project architecture](system-design/project-architecture/README.md).
 

@@ -153,7 +153,8 @@ verify_static_contracts() {
   require_bounded_markdown "$team_file" 100 10240
   test "$(sed -n '1p' "$team_file")" = '# ai4X Team Routing' ||
     fail 'unexpected TEAM title'
-  require_sections "$team_file" '## Direct work
+  require_sections "$team_file" '## Blocked work
+## Direct work
 ## Co-author
 ## Independent reviewer
 ## Provider boundary'

@@ -10,7 +10,7 @@ If trust, permission, Python or a complete successful JSON result is missing, re
 
 ## Assignments
 
-As primary agent, check each assignment yourself. Every new specialist assignment requires a new tool call in that turn, including a follow-up after a status reply. A greeting never activates a specialist. Even when you already know the answer, obtain the role result first.
+As primary agent, apply the team's `Blocked work` rule after the startup reads. Before specialist work or dispatch, make a fresh task call yourself in this turn, including a follow-up after a status reply. A greeting never activates a specialist. Even when you already know the answer, obtain the role result first.
 
 As a delegate, apply the current instructions and matching task check supplied directly by the project during transfer. If the transfer requires your own check, run it below. Report missing evidence and stop.
 

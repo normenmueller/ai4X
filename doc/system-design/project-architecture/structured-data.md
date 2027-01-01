@@ -15,7 +15,7 @@
 | What is the current assignment, status or approval? | GitHub Issues, Projects, pull requests and their histories | A fresh session can verify the decision at its source. |
 | Does a consumer need an offline snapshot? | Generate JSON with the source and observation time only when required. | The snapshot can be discarded and rebuilt. It grants no authority. |
 
-For a concrete decision, follow [Who moved the Story to Ready?](README.md#who-moved-the-story-to-ready). The [project policy](../../../.ai4x/governance/work-authority.json) owns the rule. GitHub owns the event. The [binding](../../../.ai4x/binding/github.json) stores a lookup route. Maintaining a second status file would leave a returning agent with two potentially different answers.
+For a concrete decision, follow [Who moved the Story to Ready?](story-readiness.md). The [project policy](../../../.ai4x/governance/work-authority.json) owns the rule. GitHub owns the event. The [binding](../../../.ai4x/binding/github.json) stores a lookup route. Maintaining a second status file would leave a returning agent with two potentially different answers.
 
 ## Three layers of the Corpus
 
