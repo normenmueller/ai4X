@@ -516,8 +516,10 @@ class SpawnTest(unittest.TestCase):
             "missing triggers": json.dumps({k: v for k, v in team.items() if k != "coauthor"}),
             "invalid triggers": json.dumps(dict(team, independent_review=[None])),
             "ambiguous task": json.dumps(dict(team, assignments={
-                ("  " + task.upper()) if role == "testing" else name: role
-                for name, role in team["assignments"].items()})),
+                name: dict(rule, deliverable="  " + team["assignments"][task]["deliverable"].upper())
+                if name == "test-cases" else rule for name, rule in team["assignments"].items()})),
+            "unknown entry method": json.dumps(team).replace("interface-contract-first", "unknown"),
+            "invalid role": json.dumps(team).replace('"role": "testing"', '"role": "implementation"'),
             "blank task": json.dumps(dict(team, assignments={" ": "testing", **team["assignments"]})),
             "conflicting task": json.dumps(team).replace(assignments, duplicate),
         }
@@ -529,11 +531,11 @@ class SpawnTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             project(lambda name: '{"capabilities": {}}' if name == empty else (ROOT / name).read_text())
 
-    def status(self, repo, error=None):
+    def status(self, repo, error=None, args=()):
         before = snapshot(repo)
         # No ai4x, Git or third-party packages on the reader's search path.
         result = subprocess.run(
-            [sys.executable, "-I", "-B", "-S", ".ai4x/utl/status.py"],
+            [sys.executable, "-I", "-B", "-S", ".ai4x/utl/status.py", *args],
             cwd=repo, env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
             capture_output=True, text=True, timeout=5,
         )
@@ -669,6 +671,83 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         folder.symlink_to(repo / "moved")
         self.status(repo, "binding")
 
+    def test_assignment_activates_selected_role_only(self):
+        repo = self.fresh("activation")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        team_file = memory / "team.json"
+        team = json.loads(team_file.read_text())
+        team["coauthor"].append("local second contributor for transfers")
+        team_file.write_text(json.dumps(team))
+        packet = self.status(repo)
+        policy = {k: team[k] for k in ("default", "coauthor", "independent_review",
+                                      "review_independence", "remote_mutation_executor")}
+        self.assertEqual(packet["policy"], policy)
+        self.assertNotIn("methods", packet)
+        team["independent_review"] = [*team["independent_review"], "check an adjusted import"]
+        policy["independent_review"] = team["independent_review"]
+        team_file.write_text(json.dumps(team))
+        # New tasks must work independently of the current handoff.
+        (repo / HANDOFF).unlink()
+        expected = {
+            "test-cases": ("testing", "interface-contract-first"),
+            "refinement": ("requirements", "ambiguity-detection"),
+            "ai-suitability": ("ai-strategy", "ai-use-case-framing"),
+            "design": ("architecture", "architecture-decision-rigor"),
+            "capability-assessment": ("capability-governance", "overlap-detection"),
+            "independent-review": ("critical-reviewer", "critical-peer-discipline"),
+            "implementation": ("implementation", "interface-contract-first"),
+        }
+        for task, (role, method) in expected.items():
+            with self.subTest(task=task):
+                result = self.status(repo, args=("--task", task))
+                self.assertEqual((result["task"], result["role"]), (task, role))
+                self.assertNotIn("handoff", result)
+                self.assertEqual(result["policy"], policy)
+                base = memory / "agent" / role
+                self.assertEqual(result["profile"], (base / "ROLE.md").read_text())
+                methods = result["methods"]
+                self.assertIn(method, methods)
+                for name, pair in methods.items():
+                    source = base / "cap" / name
+                    self.assertEqual(pair["text"], source.with_suffix(".md").read_text())
+                    meta = json.loads(source.with_suffix(".meta.json").read_text())
+                    self.assertEqual(pair["metadata"], meta)
+                    self.assertLessEqual(set(meta["requires"]), methods.keys())
+        self.assertEqual(set(packet["assignments"]), expected.keys())
+        for args in [("--task",), ("--task", "../../outside"), ("--task", "unknown"),
+                     ("--task", "test-cases", "extra"), ("--other", "test-cases")]:
+            self.status(repo, "task", args=args)
+
+    def test_assignment_stops_on_invalid_or_incomplete_sources(self):
+        repo = self.fresh("invalid-activation")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        base = memory / "agent/testing"
+        args = ("--task", "test-cases")
+        leaf = base / "cap/deterministic-reasoning.meta.json"
+        original = json.loads(leaf.read_text())
+        for patch in ({"requires": ["interface-contract-first"]},
+                      {"requires": ["deterministic-reasoning"]},
+                      {"conflicts": ["interface-contract-first"]},
+                      {"conflicts": "other"}, {"do_not_use_when": False},
+                      {"requires": ["../outside"]}, {"requires": ["unknown"]},
+                      {"requires": [1]}, {"requires": "unexpected"},
+                      {"version": "0.0.0"}, {"id": "other"}):
+            with self.subTest(patch=patch):
+                leaf.write_text(json.dumps({**original, **patch}))
+                self.status(repo, "deterministic-reasoning", args=args)
+        leaf.write_text('{"id":"other",' + json.dumps(original)[1:])
+        self.status(repo, leaf.name, args=args)
+        leaf.unlink()
+        leaf.symlink_to(memory / "agent/implementation/cap" / leaf.name)
+        self.status(repo, leaf.name, args=args)
+        leaf.unlink()
+        leaf.write_text(json.dumps(original))
+        (base / "cap/deterministic-reasoning.md").write_text(" ")
+        self.status(repo, "deterministic-reasoning.md", args=args)
+        self.assertEqual(self.status(repo, args=("--task", "refinement"))["role"], "requirements")
+
     def test_follow_up_needs_role_sources_beyond_the_status_packet(self):
         repo = self.fresh("follow-up")
         self.created(repo, ".", cwd=repo)
@@ -683,7 +762,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
             self.assertIn("including a follow-up after a status reply", assignments)
             self.assertIn("Read `.ai4x/team.json`", assignments)
             self.assertIn("requested deliverable", assignments)
-            self.assertIn("`cap/<id>.meta.json`", assignments)
+            self.assertIn("`--task <id>`", assignments)
         packet = self.status(repo)
         behavior = packet["startup"][0]["text"].split("## Assignments", 1)[1]
         self.assertIn("each prerequisite", behavior)
@@ -695,11 +774,17 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         profile = memory / routes["roles"]["testing"]
         profile.write_text(profile.read_text() + "\nLocal testing instruction.\n")
         self.assertEqual(self.status(repo), packet)
+        args = ("--task", "test-cases")
+        result = self.status(repo, args=args)
+        self.assertIn("Local testing instruction.", result["profile"])
+        self.assertEqual(set(result["methods"]), {"interface-contract-first", "domain-modeling-rigor",
+                                                 "deterministic-reasoning", "abstraction-boundary-discipline"})
         cap = profile.parent / "cap"
         parent = json.loads((cap / "domain-modeling-rigor.meta.json").read_text())
         self.assertIn("deterministic-reasoning", parent["requires"])
         (cap / "deterministic-reasoning.meta.json").unlink()
         self.assertEqual(self.status(repo), packet)
+        self.status(repo, "deterministic-reasoning.meta.json", args=args)
 
     def test_both_entries_share_one_local_role_and_handoff(self):
         repo = self.fresh("switch")
@@ -721,7 +806,7 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
                 self.assertIn(".ai4x/TEAM.md", facade)
                 self.assertNotIn("River-483", facade)
                 self.assertIn(".ai4x/team.json", facade)
-                self.assertIn(".ai4x/agent/<role>/ROLE.md", facade)
+                self.assertIn("--task <id>", facade)
                 self.assertNotIn("agent/testing/", facade)
             local = root / ".ai4x"
             self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
@@ -729,8 +814,8 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
             self.assertEqual(self.status(root)["handoff"], current)
             self.assertIn("](team.json)", (local / "TEAM.md").read_text())
             routes = json.loads((local / "team.json").read_text())
-            self.assertIn("testing", routes["assignments"].values())
-            self.assertIn("River-483", (local / routes["roles"]["testing"]).read_text())
+            self.assertEqual(routes["assignments"]["test-cases"]["role"], "testing")
+            self.assertIn("River-483", self.status(root, args=("--task", "test-cases"))["profile"])
 
         self.assertNotEqual(json.loads(self.git(repo, "show", "HEAD:" + HANDOFF)), current)
         check_routes(repo)

@@ -1,5 +1,6 @@
 # ai4X documentation
 
+- [Design principles](principles.md) — Which principles guide ai4X, and how do they shape the architecture and CLI?
 - [What sets ai4X apart](usp.md) — What does ai4X propose, what can it verify, and what do you decide?
 - [Glossary](../.ai4x/context/domain-language.md) — What do the key terms mean?
 - [Portfolio](portfolio/README.md) — What capabilities and agent roles can a project draw on?

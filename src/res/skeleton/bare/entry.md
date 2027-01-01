@@ -10,10 +10,8 @@ If trust, permission, Python or a complete successful JSON result is missing, re
 
 ## Assignments
 
-For a fresh task skip the status command and read the startup files listed below. For a resumption use the startup texts returned by the command. If a required file is missing, empty or unreadable, stop and report the gap.
+Every new specialist assignment requires a new tool call in that turn, including a follow-up after a status reply. A greeting never activates a specialist. Even when you already know the answer, obtain the role result first.
 
-Before answering any assignment, including a follow-up after a status reply, use the project files. The status check alone does not load the assigned specialist.
+For a fresh task skip status discovery and read the startup files listed below. Read `.ai4x/team.json` for current assignments. For a resumption, use the returned startup, assignments and policy. If a required file is missing, empty or unreadable, stop and report the gap.
 
-1. Read `.ai4x/team.json`. Match the requested deliverable to `assignments`. Use `default` only when no assignment fits.
-2. Resolve the matching role through `roles` and open its profile from the root as `.ai4x/agent/<role>/ROLE.md`. Keep the leading dot.
-3. Read both `cap/<id>.md` and `cap/<id>.meta.json` beside that profile. Repeat for every `requires` dependency. Stop on any gap.
+Match the requested deliverable to an assignment ID. In a trusted checkout, with permission, run the same command above with `--task <id>` appended, replacing the placeholder with that ID. Do not send user text as arguments. Apply the result only to this request. If the task is unclear, ask. If a required check fails, stop.

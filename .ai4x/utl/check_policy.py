@@ -54,7 +54,10 @@ def check_team(root, data):
         profile = file_at(root, path).read_text(encoding="utf-8")
         require(profile.splitlines()[0].casefold() == "# " + role.replace("-", " "),
                 f"profile heading does not match {role}")
-    require(sorted(data["assignments"].values()) == sorted(set(roles) - {data["primary"]}),
+    tasks = list(data["assignments"].values())
+    labels = {" ".join(task["deliverable"].casefold().split()) for task in tasks}
+    require(len(labels) == len(tasks) and
+            sorted(task["role"] for task in tasks) == sorted(set(roles) - {data["primary"]}),
             "ambiguous or missing specialist")
 
 

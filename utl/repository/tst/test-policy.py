@@ -134,7 +134,8 @@ class PolicyTests(unittest.TestCase):
 
     def test_task_owners(self):
         # Expected outcomes from the approved pre-migration routing table.
-        self.assertEqual(self.team["assignments"], {'AI suitability, model and tool limits, fallback': 'ai-strategy',
+        owners = {task["deliverable"]: task["role"] for task in self.team["assignments"].values()}
+        self.assertEqual(owners, {'AI suitability, model and tool limits, fallback': 'ai-strategy',
             'Domain boundaries, architecture decisions': 'architecture',
             'Capability admission proposals, portfolio health and lifecycle': 'capability-governance',
             'Independent challenge of a proposal or revision': 'critical-reviewer',

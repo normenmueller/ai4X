@@ -1,4 +1,4 @@
-"""Read the current project's local status. Run only from a trusted project root.
+"""Read local status or resolve a task to its role and methods. Run only from a trusted project root.
 
 The host must keep the checkout stable and restrict this command to read-only
 access. File checks reject indirect paths, not concurrent filesystem changes.
@@ -30,6 +30,24 @@ def distinct_labels(values):
             and len({" ".join(value.casefold().split()) for value in values}) == len(values))
 
 
+def identifier(value):
+    return isinstance(value, str) and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", value)
+
+
+def check_assignments(team):
+    tasks = team.get("assignments")
+    if not isinstance(tasks, dict):
+        raise ValueError("missing assignments in team.json")
+    for task, rule in tasks.items():
+        if (not identifier(task) or not isinstance(rule, dict)
+                or set(rule) != {"deliverable", "role", "method"}
+                or not identifier(rule["role"]) or not identifier(rule["method"])):
+            raise ValueError("invalid assignment in team.json")
+    if (not distinct_labels([rule["deliverable"] for rule in tasks.values()])
+            or sorted(rule["role"] for rule in tasks.values()) != sorted(ROLES - {"principal-adviser"})):
+        raise ValueError("ambiguous or incomplete assignments in team.json")
+
+
 def team_routes(team):
     """The bare team contract is identical at assembly and on fresh entry."""
     roles = {role: f"agent/{role}/ROLE.md" for role in ROLES}
@@ -39,19 +57,16 @@ def team_routes(team):
         triggers = team.get(key)
         if not isinstance(triggers, list) or not triggers or not distinct_labels(triggers):
             raise ValueError(f"invalid team.json triggers for {key}")
-    tasks = team.get("assignments")
+    check_assignments(team)
     if (team.get("primary") != "principal-adviser" or team.get("default") != "primary agent"
             or team.get("remote_mutation_executor") != "primary agent"
-            or team.get("review_independence") is not True or team.get("roles") != roles
-            or not isinstance(tasks, dict) or not distinct_labels(tasks)
-            or not all(isinstance(role, str) for role in tasks.values())
-            or sorted(tasks.values()) != sorted(ROLES - {team["primary"]})):
+            or team.get("review_independence") is not True or team.get("roles") != roles):
         raise ValueError("invalid team.json routing or authority")
     return team["roles"]
 
 
 def read(path):
-    """All paths come from fixed routes or one validated binding filename."""
+    """Only fixed routes, validated identifiers and a checked binding filename enter here."""
     source = Path(".ai4x") / path
     if (any(p.is_symlink() for p in (source, *source.parents))
             or not source.is_file()):
@@ -89,10 +104,82 @@ def check_profile(role, path, text):
     return text
 
 
+def policy(team):
+    """Expose the current boundaries without returning arbitrary project settings."""
+    return {key: team[key] for key in ("default", "coauthor", "independent_review",
+                                       "review_independence", "remote_mutation_executor")}
+
+
 def checked_team():
-    routes = team_routes(object_at("team.json"))
+    team = object_at("team.json")
+    routes = team_routes(team)
     profiles = {role: check_profile(role, path, read(path)) for role, path in routes.items()}
-    return profiles["principal-adviser"]
+    return profiles["principal-adviser"], team
+
+
+def identifiers(values):
+    return (isinstance(values, list) and all(identifier(item) for item in values)
+            and len(set(values)) == len(values))
+
+
+def load_methods(role, method, pins, read_text, read_object):
+    """Load each local source pair once, rejecting back edges before returning any work."""
+    base = f"agent/{role}/cap/"
+    methods = {}
+    visiting = []
+
+    def visit(name):
+        if name in methods:
+            return
+        if name in visiting:
+            cycle = " -> ".join(visiting[visiting.index(name):] + [name])
+            raise ValueError(f"cyclic dependency in {base}{cycle}")
+        visiting.append(name)
+        pin = pins.get(name)
+        if not isinstance(pin, dict) or not nonblank(pin.get("version")):
+            raise ValueError(f"missing selection for {base}{name}")
+        # Always construct paths locally. Origin references are provenance only.
+        path = base + name
+        text = read_text(path + ".md")
+        meta = read_object(path + ".meta.json")
+        deps = meta.get("requires") if isinstance(meta, dict) else None
+        if (not nonblank(text) or not identifiers(deps) or not identifiers(meta.get("conflicts"))
+                or not isinstance(meta.get("do_not_use_when"), list)
+                or not distinct_labels(meta["do_not_use_when"])
+                or meta.get("id") != name or meta.get("version") != pin["version"]):
+            raise ValueError(f"invalid method or metadata at {path}")
+        for dependency in deps:
+            if dependency not in pins:
+                raise ValueError(f"missing dependency {dependency} required by {path}")
+            visit(dependency)
+        visiting.pop()
+        methods[name] = {"text": text, "metadata": meta}
+
+    visit(method)
+    for name, pair in methods.items():
+        for other in pair["metadata"]["conflicts"]:
+            if other in methods:
+                raise ValueError(f"conflicting methods in {base}{name} and {other}")
+    return methods
+
+
+def activate(task):
+    """A task selects a role. Loading it never grants authority or supplies another actor."""
+    team = object_at("team.json")
+    routes = team_routes(team)
+    rule = team["assignments"].get(task)
+    if rule is None:
+        raise ValueError("unknown task in team.json")
+    role = rule["role"]
+    path = routes[role]
+    profile = check_profile(role, path, read(path))
+    selection = f"agent/{role}/cap.compose.json"
+    pins = object_at(selection).get("capabilities")
+    if not isinstance(pins, dict):
+        raise ValueError(f"invalid selection in {selection}")
+    methods = load_methods(role, rule["method"], pins, read, object_at)
+    return {"task": task, "role": role, "profile": profile, "methods": methods,
+            "policy": policy(team), "deliverable": rule["deliverable"]}
 
 
 def handoff():
@@ -115,19 +202,29 @@ def handoff():
     raise ValueError("invalid state or fields in handoff.json")
 
 
+def status():
+    startup = [{"path": ".ai4x/" + name, "text": read(name)}
+               for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
+    profile, team = checked_team()
+    # Do not open the handoff until every team check has succeeded.
+    return {"startup": startup, "profile": profile, "assignments": team["assignments"],
+            "policy": policy(team), "handoff": handoff()}
+
+
 def main():
     try:
-        # Use a list to preserve both order and the base path for relative links.
-        # Nothing is emitted until the entire read has succeeded.
-        startup = [{"path": ".ai4x/" + name, "text": read(name)}
-                   for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
-        profile = checked_team()
-        # Do not even open the handoff until every team check has succeeded.
-        state = handoff()
+        if len(sys.argv) == 1:
+            result = status()
+        elif len(sys.argv) == 3 and sys.argv[1] == "--task":
+            result = activate(sys.argv[2])
+        else:
+            raise ValueError("expected no arguments or --task <id>")
+        # Never emit a partial result, even if a transitive prerequisite fails.
+        output = json.dumps(result, ensure_ascii=True, separators=(",", ":"))
     except (OSError, ValueError, RecursionError) as error:
-        print(f"Project status unavailable. {error}", file=sys.stderr)
+        print(f"Project {'status' if len(sys.argv) == 1 else 'task'} unavailable. {error}", file=sys.stderr)
         return 1
-    print(json.dumps({"startup": startup, "profile": profile, "handoff": state}, ensure_ascii=True))
+    print(output)
     return 0
 
 

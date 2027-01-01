@@ -6,6 +6,8 @@ Use when a change affects responsibilities, domain invariants or integration con
 
 Use the owning issue as the source of the goal, constraints and observable acceptance criteria. When it supplies these inputs, proceed directly. If missing information could change the design choice, name the specific gap and keep the recommendation provisional until it is resolved.
 
+When multiple hosts implement one operating model, define role selection, workflow, decision rights and failure conditions once. Keep only necessary discovery, invocation and format differences in adapters. Exercise the same assignment, a nearby alternative and a missing prerequisite on each host. Compare the work performed and the evidence of required checks. Report an unmet requirement and stop the affected action. Never infer independent participation from loading a role.
+
 When a design affects existing commands or configuration settings, preserve their observable behavior and the meaning of existing values. For each intended change in behavior or meaning, identify who is affected and describe how they can migrate.
 
 Compare at least two designs. For each, describe how to verify its invariants, coupling, affected callers and migration cost. Challenge the leading option with a concrete counterexample. State the assumptions, rejected option, recommendation, trade-offs and remaining risks. Keep the recommendation provisional while an open question could change the choice. Name that question. Finish the design once you can show how the chosen option can meet each acceptance criterion, how its invariants can be verified, and why you chose it over the rejected alternative.

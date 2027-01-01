@@ -11,13 +11,41 @@
     "testing": "agent/testing/ROLE.md"
   },
   "assignments": {
-    "AI suitability, model and tool limits, fallback": "ai-strategy",
-    "Domain boundaries, architecture decisions": "architecture",
-    "Capability admission proposals, portfolio health and lifecycle": "capability-governance",
-    "Independent challenge of a proposal or revision": "critical-reviewer",
-    "Implementation against accepted criteria": "implementation",
-    "Epic and Story refinement, testable requirements": "requirements",
-    "Test cases, behavior-first verification, regression coverage": "testing"
+    "ai-suitability": {
+      "deliverable": "AI suitability, model and tool limits, fallback",
+      "role": "ai-strategy",
+      "method": "ai-use-case-framing"
+    },
+    "design": {
+      "deliverable": "Domain boundaries, architecture decisions",
+      "role": "architecture",
+      "method": "architecture-decision-rigor"
+    },
+    "capability-assessment": {
+      "deliverable": "Capability admission proposals, portfolio health and lifecycle",
+      "role": "capability-governance",
+      "method": "overlap-detection"
+    },
+    "independent-review": {
+      "deliverable": "Independent challenge of a proposal or revision",
+      "role": "critical-reviewer",
+      "method": "critical-peer-discipline"
+    },
+    "implementation": {
+      "deliverable": "Implementation against accepted criteria",
+      "role": "implementation",
+      "method": "interface-contract-first"
+    },
+    "refinement": {
+      "deliverable": "Epic and Story refinement, testable requirements",
+      "role": "requirements",
+      "method": "ambiguity-detection"
+    },
+    "test-cases": {
+      "deliverable": "Test cases, behavior-first verification, regression coverage",
+      "role": "testing",
+      "method": "interface-contract-first"
+    }
   },
   "default": "primary agent",
   "coauthor": [

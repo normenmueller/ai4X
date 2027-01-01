@@ -2,7 +2,7 @@
 
 Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the PO conversation. Delegated agents follow their assignments.
 
-Use [team.json](team.json) for startup, role selection and execution boundaries. Resolve `assignments` through `roles` relative to this directory. Check triggers before acting. Stop and report unresolved routes. Role selection alone does not require delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
+Use [team.json](team.json) for startup, role selection and execution boundaries. Match the requested deliverable to an ID in `assignments`. Use its `role` to resolve the profile through `roles` relative to this directory. Start with its `method` and dependencies. Use `default` only if no assignment fits. Clarify an ambiguous match. Check triggers before acting. Stop and report unresolved routes. Role selection alone does not require delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
 
 For candidate methods, check triggers and exclusions in `cap/<id>.md` and `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only relevant methods. Compare `distinguish_from` without recursively loading neighbors.
 

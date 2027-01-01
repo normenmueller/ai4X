@@ -52,11 +52,40 @@ Each release identifies the CLI, library and Portfolio versions it combines. Ima
 
 ## Host facades
 
+The [host-independent design principle](../../principles.md#the-eight-principles) gives us a rule for every adapter.
+
+> **Define once in ai4X. Apply consistently across AI hosts. Specialize only where necessary.**
+
+The **Operating Model** defines how the team collaborates, how work proceeds and who may decide. In the diagram, follow a request for test cases from the shared rules to either client. You speak to Gertrud in both. The client can change how she obtains the Testing profile. It cannot change who decides which import policy to adopt.
+
+```mermaid
+flowchart TB
+    subgraph model["ai4X Operating Model"]
+        direction LR
+        collaboration["Collaboration<br/>Who works together?"]
+        work["Work management<br/>What happens next?"]
+        governance["Governance<br/>Who decides?"]
+    end
+    model --> rules["Project Memory · .ai4x/<br/>Task assignments, roles and methods"]
+    rules --> check["Shared workflow and checks<br/>Resolve the role and verify prerequisites"]
+    check --> port["Shared host contract<br/>Entry instructions and required checks"]
+    port --> codex["Codex adapter"]
+    port --> copilot["Copilot adapter"]
+    port -.-> future["Future adapter"]
+    codex --> root["AGENTS.md"]
+    copilot --> supplement[".github/copilot-instructions.md"]
+    root --> cx["Codex CLI"]
+    root --> cp["Copilot CLI"]
+    supplement --> cp
+```
+
+The arrows show which rules and files the clients share. At runtime the client calls the project reader. Adding a host means translating the same contract and demonstrating the same behavior on that host. If a required capability is unavailable, the team must tell you where work stopped.
+
 A **host facade** is the set of files through which one AI host discovers the project. Its **adapter** translates the shared entry contract into that host's file paths and loading instructions. Gertrud, the seven specialist profiles and their decision rights have one owner in the project's `.ai4x/` directory.
 
 The adapters are part of the ai4X product. The Corpus supplies reusable knowledge such as capabilities and governance. A generated facade belongs to the project that uses it. Keeping host-specific paths, formats and tool choices in the adapters lets a new host use the same team without copying its rules into the Corpus.
 
-The Codex adapter writes the shared entry to `AGENTS.md` in plain Markdown. [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) loads it alongside `.github/copilot-instructions.md`. The Copilot adapter tells the host to read startup files in order for fresh tasks and use `view` or another permitted project file reader for assignments, including follow-ups. If the root entry is absent or a required reader is unavailable, the host must stop. Check the combined instructions for each host and verify its actual tool calls separately.
+The Codex adapter writes the shared entry to `AGENTS.md` in plain Markdown. [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) loads it alongside `.github/copilot-instructions.md`. The Copilot adapter tells the host to read startup files in order and use a permitted command tool for specialist assignments, including follow-ups. If the root entry is absent or a required reader is unavailable, the host must stop. Check the combined instructions for each host and verify its actual tool calls separately.
 
 In a local test with Copilot CLI 1.0.129, two different files that shared a block of instructions sent that block twice in the first model request. An explicit `@../AGENTS.md` import also sent it twice. Two identical files produced one copy, but left no place for Copilot-specific guidance. The short supplement preserved that guidance and sent the status command once. The test measured the request before any tool call. It could not establish which action a model would choose.
 
@@ -68,13 +97,17 @@ The [port](../../../src/lib/project/src/AI4X/Project/Internal/Host.hs) takes the
 
 A host can give the right answer after skipping a required check. In one [host-switch test](https://github.com/normenmueller/ai4X/pull/310#candidate-evidence), the assistant correctly described two ways to handle duplicate contacts even though it failed to open the Testing profile. The answer alone could not establish that the specialist’s instructions informed it.
 
-For a greeting in a generated project, the shared entry requests one [local status check](../../../src/lib/project/status.py). The reader opens behavior, context and team instructions in order, validates the routes and all eight profiles, then reads the handoff. It returns the current instructions with their source paths, the adviser profile and the handoff as separate data. A failure returns no partial status. The [startup instructions](../../../src/res/skeleton/bare/BEHAVIOR.md) define how to interpret the result.
+For a greeting in a generated project, the shared entry requests one [local status check](../../../src/lib/project/status.py). The reader opens behavior, context and team instructions in order, validates the routes and all eight profiles, then reads the handoff. It returns the current instructions with their source paths, the adviser profile, the assignment list and the handoff as separate data. A failure returns no partial status. The [startup instructions](../../../src/res/skeleton/bare/BEHAVIOR.md) define how to interpret the result.
+
+When you next ask for test cases, Gertrud identifies the requested deliverable. The [assignment table](../../../.ai4x/team.json) maps `test-cases` to Testing and its starting method. In a generated project, the same reader now runs with `--task test-cases`. It loads the current role profile and follows the method’s dependencies, checking each source and its metadata once. Missing files, conflicting versions or a cycle stop the check without returning a partial result. A new task needs no handoff lookup.
+
+Suppose you ask which requirement needs clarification *before* writing test cases. The words “test cases” still appear, but the deliverable has changed. Gertrud should choose `refinement`, which loads Requirements. This distinction illustrates [typed separation of responsibilities](../../usp.md#typed-separation-of-responsibilities). A successful lookup establishes that the selected sources were available. Evaluating the choice and the resulting work still requires judgment. A required independent review also needs a different contributor.
 
 The reader controls the order of its own work. The host still chooses whether to call it and how to use the result. Check the actual calls, the response and what remained untouched when evaluating a host. Repeat those checks when a host or its integration changes. If a necessary check fails, the person needs to know what is missing before relying on the result.
 
 ### How ai4X applies the same principle
 
-ai4X uses its own [repository entry](../../../AGENTS.md) and [Copilot entry](../../../.github/copilot-instructions.md). The shared entry owns the startup order and [repository reader](../../../utl/repository/session-binding.py). The Copilot file adds tool and path guidance. The reader checks the checkout and resolves the GitHub return point. The repository maintains its entries separately from the generated template. Its GitHub binding stays local to ai4X. A freshly generated project starts with a local handoff and needs no GitHub account.
+ai4X uses the same assignment table and [task reader](../../../src/lib/project/status.py) for its own development. Its greeting has a different job because this repository tracks work on GitHub. ai4X uses its own [repository entry](../../../AGENTS.md) and [Copilot entry](../../../.github/copilot-instructions.md). The shared entry owns the startup order and [repository reader](../../../utl/repository/session-binding.py). The Copilot file adds tool and path guidance. The reader checks the checkout and resolves the GitHub return point. The repository maintains its entries separately from the generated template. Its GitHub binding stays local to ai4X. A freshly generated project starts with a local handoff and needs no GitHub account.
 
 ## How the CLI uses the library
 

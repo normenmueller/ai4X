@@ -44,7 +44,9 @@ Start with **Getting started with ai4X** in the generated `README.md`. It introd
 
 For greetings, status requests and explicit requests to resume saved work, both clients need Python 3 and permission to run the generated `.ai4x/utl/status.py` from the project root. Review the script before trusting a checkout. It uses only the standard library. A single call reads the current startup instructions in order and checks the team before reading any saved work. On a greeting, Gertrud reports the status and waits. A fresh assignment can start without reading the handoff. The receiving machine needs no installed ai4X CLI. If execution is unavailable or the reader reports a gap, the host must stop. Resolve the cause before trying again.
 
-When you give Gertrud a task, even in the next message after a greeting, she looks up the assignment, opens the role profile and checks its methods and their prerequisites. The status check verifies the profiles but returns only Gertrud’s own profile. If a required method or its metadata is unavailable, Gertrud should identify the gap and stop before giving advice.
+For a specialist assignment, including the next message after a greeting, both clients need the same permission to run the reader with `--task` and an assignment ID. Gertrud chooses the ID from your request. You can ask for test cases in your own words, without choosing an agent. The reader returns the current role profile and the required method files together. If a source is missing or invalid, Gertrud should explain the gap and stop.
+
+The [assignment table](../.ai4x/team.json) in a newly generated project uses stable IDs. Each entry describes the deliverable, role and starting method. Existing projects keep their previous table and reader. Keep the matching versions together when comparing project copies.
 
 Keep the role paths in `.ai4x/team.json` and the matching first-level profile headings when adapting the team. For example, `agent/testing/ROLE.md` starts with `# Testing` and has a nonempty body. A folder alone cannot establish that the role is available. See [host facades](system-design/project-architecture/README.md#host-facades).
 

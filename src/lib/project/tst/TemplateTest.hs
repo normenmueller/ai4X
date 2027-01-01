@@ -28,9 +28,9 @@ tests = do
   unless (all (`BS.isInfixOf` other) ["`AGENTS.md`", "`view`", "stop without a tool call"] &&
           not (any (`BS.isInfixOf` other) [command, ".ai4x/", "@"])) $
     fail "Copilot must supplement the root entry without repeating or importing it"
-  unless (all (`BS.isInfixOf` other) ["including follow-ups", "another permitted project file reader"] &&
-          not ("project-read_file" `BS.isInfixOf` other)) $
-    fail "Copilot needs role reads on follow-ups even when native view is unavailable"
+  unless (all (`BS.isInfixOf` other) ["including follow-ups", "permitted command tool"] &&
+          "--task <id>" `BS.isInfixOf` entry && not ("project-read_file" `BS.isInfixOf` other)) $
+    fail "expected shared task activation and a tool-independent Copilot supplement"
   _ <- find ".ai4x/utl/status.py"
   _ <- find ".ai4x/release.json"
   let base = filter ((/= ".ai4x/release.json") . fst) files

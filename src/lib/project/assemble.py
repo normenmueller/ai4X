@@ -69,6 +69,17 @@ def project(read):
             # Keep source evidence distinct from the paths that resolve offline.
             local[name] = dict(version=pin["version"], source=contract, metadata=metadata, origin=pin)
         files[selection] = encode({"capabilities": local})
+    # Exercise the same entry methods and dependency graph as the deployed reader.
+    def local(path):
+        return files[".ai4x/" + path]
+
+    def obj(path):
+        return json.loads(local(path), object_pairs_hook=unique_fields)
+
+    for rule in team["assignments"].values():
+        role = rule["role"]
+        pins = obj(f"agent/{role}/cap.compose.json")["capabilities"]
+        reader["load_methods"](role, rule["method"], pins, local, obj)
     return files
 
 
