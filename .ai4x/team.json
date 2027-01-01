@@ -17,7 +17,7 @@
     "Independent challenge of a proposal or revision": "critical-reviewer",
     "Implementation against accepted criteria": "implementation",
     "Epic and Story refinement, testable requirements": "requirements",
-    "Behavior-first verification, regression coverage": "testing"
+    "Test cases, behavior-first verification, regression coverage": "testing"
   },
   "default": "primary agent",
   "coauthor": [

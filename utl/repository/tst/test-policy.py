@@ -140,7 +140,7 @@ class PolicyTests(unittest.TestCase):
             'Independent challenge of a proposal or revision': 'critical-reviewer',
             'Implementation against accepted criteria': 'implementation',
             'Epic and Story refinement, testable requirements': 'requirements',
-            'Behavior-first verification, regression coverage': 'testing'})
+            'Test cases, behavior-first verification, regression coverage': 'testing'})
         self.assertEqual(policy.load(MEMORY / "startup.json"), {'architecture': 'context/architecture.md',
             'hybrid data and migration': 'context/hybrid-project-memory.md',
             'domain terms': 'context/domain-language.md',

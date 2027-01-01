@@ -669,6 +669,38 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         folder.symlink_to(repo / "moved")
         self.status(repo, "binding")
 
+    def test_follow_up_needs_role_sources_beyond_the_status_packet(self):
+        repo = self.fresh("follow-up")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        (repo / HANDOFF).write_text(json.dumps({
+            "state": "handoff", "last_result": "CSV chosen.",
+            "current_goal": "Import contacts.", "next_decision": "Skip or update?",
+        }))
+        # Check what the clients receive. Actual role use needs a two-turn host test.
+        for entry in host_instructions(repo):
+            assignments = entry.split("## Assignments", 1)[1]
+            self.assertIn("including a follow-up after a status reply", assignments)
+            self.assertIn("Read `.ai4x/team.json`", assignments)
+            self.assertIn("requested deliverable", assignments)
+            self.assertIn("`cap/<id>.meta.json`", assignments)
+        packet = self.status(repo)
+        behavior = packet["startup"][0]["text"].split("## Assignments", 1)[1]
+        self.assertIn("each prerequisite", behavior)
+        self.assertIn("stop before answering", behavior)
+
+        # A missing indirect prerequisite must be detected during the assignment.
+        # It cannot prevent an otherwise valid greeting or be supplied by that greeting.
+        routes = json.loads((memory / "team.json").read_text())
+        profile = memory / routes["roles"]["testing"]
+        profile.write_text(profile.read_text() + "\nLocal testing instruction.\n")
+        self.assertEqual(self.status(repo), packet)
+        cap = profile.parent / "cap"
+        parent = json.loads((cap / "domain-modeling-rigor.meta.json").read_text())
+        self.assertIn("deterministic-reasoning", parent["requires"])
+        (cap / "deterministic-reasoning.meta.json").unlink()
+        self.assertEqual(self.status(repo), packet)
+
     def test_both_entries_share_one_local_role_and_handoff(self):
         repo = self.fresh("switch")
         self.created(repo, ".", cwd=repo)
