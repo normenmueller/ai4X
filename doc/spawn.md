@@ -50,7 +50,9 @@ The [assignment table](../.ai4x/team.json) in a newly generated project uses sta
 
 Keep the role paths in `.ai4x/team.json` and the matching first-level profile headings when adapting the team. For example, `agent/testing/ROLE.md` starts with `# Testing` and has a nonempty body. A folder alone cannot establish that the role is available. See [host facades](system-design/project-architecture/README.md#host-facades).
 
-Review the generated files and adapt them to your project. You choose what to stage and commit. Include both host entries, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
+When a task requires a separate contributor, the client can run local Python checks automatically. Inspect the scripts in `.codex/` and `.github/hooks/`, the Copilot worker in `.github/agents/` and the shared reader before you trust the project. In Codex, review the project hooks with `/hooks`. Start in the project root. See [delegation and its limits](system-design/project-architecture/README.md#delegating-one-contribution).
+
+Review the generated files and adapt them to your project. You choose what to stage and commit. Include `AGENTS.md`, `.codex/`, `.github/`, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
 
 ### Switch clients
 

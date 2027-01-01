@@ -122,7 +122,7 @@ def identifiers(values):
             and len(set(values)) == len(values))
 
 
-def load_methods(role, method, pins, read_text, read_object):
+def load_methods(role, method, pins, read_text, read_object, additional=()):
     """Load each local source pair once, rejecting back edges before returning any work."""
     base = f"agent/{role}/cap/"
     methods = {}
@@ -156,6 +156,10 @@ def load_methods(role, method, pins, read_text, read_object):
         methods[name] = {"text": text, "metadata": meta}
 
     visit(method)
+    for name in additional:
+        if not identifier(name):
+            raise ValueError("invalid linked capability")
+        visit(name)
     for name, pair in methods.items():
         for other in pair["metadata"]["conflicts"]:
             if other in methods:
@@ -163,7 +167,7 @@ def load_methods(role, method, pins, read_text, read_object):
     return methods
 
 
-def activate(task):
+def activate(task, *, self_contained=False):
     """A task selects a role. Loading it never grants authority or supplies another actor."""
     team = object_at("team.json")
     routes = team_routes(team)
@@ -177,11 +181,46 @@ def activate(task):
     pins = object_at(selection).get("capabilities")
     if not isinstance(pins, dict):
         raise ValueError(f"invalid selection in {selection}")
-    methods = load_methods(role, rule["method"], pins, read, object_at)
+    # A receiver without tools cannot follow the profile's other method links.
+    # Check the combined graph in one traversal, including cross-method conflicts.
+    linked = re.findall(r"\]\(cap/([^)]+)\.md\)", profile) if self_contained else ()
+    methods = load_methods(role, rule["method"], pins, read, object_at, linked)
     # Relative links in the embedded profile need the same base as the source file.
     return {"task": task, "role": role, "profile_path": ".ai4x/" + path,
             "profile": profile, "methods": methods, "policy": policy(team),
             "deliverable": rule["deliverable"]}
+
+
+def delegation(task=None):
+    """Read the current project contract afresh. Never reconstruct it from a chat.
+
+    A receiver without tools needs the resolved assignment in the same transfer.
+    A receiver with project access runs its own task check.
+    """
+    entry = Path("AGENTS.md")
+    if entry.is_symlink() or not entry.is_file() or entry.stat().st_size > 32768:
+        raise ValueError("invalid project entry")
+    text = entry.read_bytes().decode("utf-8")
+    if not nonblank(text):
+        raise ValueError("empty project entry")
+    parts = ["Delegated assignment. Apply these current project instructions in order.",
+             "AGENTS.md\n" + text]
+    for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md", "coordination/collaboration.md"):
+        parts.append(".ai4x/" + name + "\n" + read(name))
+    if task is not None:
+        result = activate(task, self_contained=True)
+        for name in ("coordination/work-management.md", "governance/quality/requirements.md",
+                     "governance/quality/agentic-artifacts.md"):
+            if "](../../" + name in result["profile"]:
+                parts.append(".ai4x/" + name + "\n" + read(name))
+        parts.append("Current task check\n" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    else:
+        parts.append("Run the required task check for this assignment before working.")
+    parts.append("End of project instructions. Return your contribution or a gap directly to the primary agent.")
+    packet = "\n\n".join(parts)
+    if len(packet.encode("utf-8")) > 32768:
+        raise ValueError("project instructions exceed the transfer limit")
+    return packet
 
 
 def handoff():

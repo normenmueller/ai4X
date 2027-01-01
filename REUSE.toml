@@ -36,6 +36,7 @@ path = [
   ".ai4x/utl/**",
   ".ai4x/generated/**",
   ".codex/**",
+  ".github/hooks/**",
   ".github/workflows/**",
   ".github/CODEOWNERS",
   ".gitignore",

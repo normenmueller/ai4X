@@ -118,7 +118,16 @@ def main():
     check_identity("entry.md", entry)
     for path, text in files.items():
         check_identity(path, text)
-    fields = ["\n".join(inputs), version, entry]
+    # Each registered adapter names its own static inputs. Relocate the reader
+    # at assembly time so a missing deployed reader can never select a fallback.
+    assets = []
+    for name in sys.argv[1:]:
+        if not re.fullmatch(r"[.a-zA-Z0-9_-]+(?:/[.a-zA-Z0-9_-]+)+", name) or ".." in name:
+            raise ValueError("invalid adapter source")
+        text = read(name).replace(READER, ".ai4x/utl/status.py")
+        check_identity(name, text)
+        assets.extend((name, text))
+    fields = ["\n".join(inputs), version, entry, *assets]
     for path, text in sorted(files.items()):
         fields.extend((path, text))
     sys.stdout.buffer.write("\0".join(fields).encode("utf-8"))

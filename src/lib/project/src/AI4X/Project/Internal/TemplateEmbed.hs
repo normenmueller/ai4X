@@ -35,12 +35,19 @@ embed = do
   script <- makeRelativeToProject "assemble.py"
   addDependentFile script
   let root = takeDirectory script </> "../../.."
-  output <- runIO (assemble script)
+      registry = (Codex.assets, Codex.render) :| [(Copilot.assets, Copilot.render)]
+      names = foldMap fst registry
+  output <- runIO (assemble script names)
   case BS.split 0 output of
     sources : version : entry : fields -> do
       mapM_ (addDependentFile . (root </>) . ASCII.unpack) (ASCII.lines sources)
-      resources <- pairs fields
-      files <- either fail pure (Host.project (Codex.render :| [Copilot.render]) entry resources)
+      inputs <- pairs fields
+      let (assets, resources) = splitAt (length names) inputs
+          attach (paths, render) = render (filter ((`elem` paths) . fst) assets)
+          adapters = fmap attach registry
+      unless (map fst assets == names) $
+        fail "missing host adapter inputs"
+      files <- either fail pure (Host.project adapters entry resources)
       lift (version, seal version files, files)
     _ -> fail "incomplete bare template"
   where
@@ -48,9 +55,9 @@ embed = do
     pairs (name : bytes : rest) = ((ASCII.unpack name, bytes) :) <$> pairs rest
     pairs [_] = fail "missing template content"
 
-assemble :: FilePath -> IO ByteString
-assemble script =
-  withCreateProcess (proc "python3" ["-I", script]) {std_out = CreatePipe} $
+assemble :: FilePath -> [FilePath] -> IO ByteString
+assemble script assets =
+  withCreateProcess (proc "python3" (["-I", script] <> assets)) {std_out = CreatePipe} $
     \_ output _ process -> do
       bytes <- maybe (fail "missing template stream") BS.hGetContents output
       status <- waitForProcess process

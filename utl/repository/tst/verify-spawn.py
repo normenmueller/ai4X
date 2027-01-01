@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import shutil
 import runpy
 import subprocess
 import sys
@@ -458,6 +459,142 @@ class SpawnTest(unittest.TestCase):
             if anchor:
                 headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
                 self.assertIn(anchor, [title.lower().replace(" ", "-") for title in headings])
+
+    def test_delegation(self):
+        bare = self.fresh("bare")
+        self.created(bare, ".", cwd=bare)
+        own = self.fresh("self")
+        adapters = [".codex/config.toml", ".codex/hooks.json", ".codex/delegate.py",
+                    ".github/hooks/delegate.json", ".github/hooks/delegate.py",
+                    ".github/agents/ai4x-worker.agent.md"]
+        for path in adapters:
+            expected = (ROOT / path).read_bytes()
+            self.assertEqual((bare / path).read_bytes(), expected.replace(
+                b"src/lib/project/status.py", b".ai4x/utl/status.py"))
+        # The repository's entry and reader live at different paths from the template.
+        for path in ["AGENTS.md", ".github/copilot-instructions.md", "src/lib/project/status.py",
+                     *adapters, ".ai4x/BEHAVIOR.md",
+                     ".ai4x/CONTEXT.md", ".ai4x/TEAM.md", ".ai4x/team.json",
+                     ".ai4x/coordination/collaboration.md", ".ai4x/coordination/work-management.md",
+                     ".ai4x/governance/quality/requirements.md", ".ai4x/governance/quality/agentic-artifacts.md"]:
+            (own / path).parent.mkdir(parents=True, exist_ok=True)
+            (own / path).write_bytes((ROOT / path).read_bytes())
+        shutil.copytree(ROOT / ".ai4x/agent", own / ".ai4x/agent")
+        for repo in [bare, own]:
+            with self.subTest(repo=repo.name):
+                self.check_delegation(repo)
+
+    def check_delegation(self, repo):
+        # Exercise the actual commands and wire formats, with no inherited login.
+        codex = json.loads((repo / ".codex/hooks.json").read_text())["hooks"]
+        copilot = json.loads((repo / ".github/hooks/delegate.json").read_text())["hooks"]
+        self.assertIn("max_depth = 1", (repo / ".codex/config.toml").read_text())
+        worker = repo / ".github/agents/ai4x-worker.agent.md"
+        self.assertIn("\ntools: []\n", worker.read_text())
+        args = dict(agent_type="ai4x-worker", mode="sync", prompt="ai4x implementation\nPropose A.")
+        def call(event, **changes):
+            if event == "task":
+                hook, = copilot["preToolUse"]
+                self.assertTrue(re.fullmatch(hook["matcher"], event))
+                command = hook["bash"]
+                data = dict(toolName=event, toolArgs=args)
+            else:
+                group, = codex[event]
+                if event == "PreToolUse":
+                    self.assertTrue(re.search(group["matcher"], "spawn_agent"))
+                hook, = group["hooks"]
+                command = hook["command"]
+                data = dict(hook_event_name=event, tool_name="spawn_agent")
+            result = subprocess.run(["/bin/sh", "-c", command], cwd=repo, env=self.env,
+                                    input=json.dumps(dict(data, cwd=str(repo)) | changes),
+                                    text=True, capture_output=True, timeout=5, check=True)
+            self.assertEqual(result.stderr, "")
+            return json.loads(result.stdout)
+
+        root = repo / "AGENTS.md"
+        root.write_bytes(b"First\n" + root.read_bytes() + "Mitte ü\r\nLast\n".encode())
+        limit = repo / ".codex/config.toml"
+        settings = limit.read_text()
+        limit.write_text(settings.replace("max_depth = 1", "max_depth = 2"))
+        self.assertEqual(call("PreToolUse")["hookSpecificOutput"]["permissionDecision"], "deny")
+        limit.write_text(settings)
+        before = snapshot(repo)
+        self.assertEqual(call("PreToolUse"), {})
+        packet = call("SubagentStart")["hookSpecificOutput"]
+        self.assertEqual(packet["hookEventName"], "SubagentStart")
+        reply = call("task")
+        self.assertEqual(set(reply), {"modifiedArgs"})
+        self.assertEqual(call("task", toolArgs=json.dumps(args)), reply)
+        prompt = reply["modifiedArgs"]["prompt"]
+        self.assertTrue(prompt.endswith(args["prompt"]))
+        for text in [packet["additionalContext"], prompt]:
+            self.assertEqual(text.count(root.read_bytes().decode()), 1)
+            self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
+        self.assertIn("interface-contract-first", prompt)
+        self.assertTrue(prompt.startswith("Project task check completed before dispatch for implementation."))
+        self.assertIn("Apply the supplied task check directly", worker.read_text())
+        self.assertIn("no tools", worker.read_text())
+        self.assertEqual(snapshot(repo), before)
+        self.assertIn("assignment key", (repo / ".ai4x/TEAM.md").read_text())
+        self.assertIn("result.task", (repo / ".github/copilot-instructions.md").read_text())
+        for task in json.loads((repo / ".ai4x/team.json").read_text())["assignments"]:
+            # The issue number in a checkout or brief cannot name a specialist.
+            entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
+            checked = json.loads(subprocess.check_output(
+                [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
+            reply = call("task", toolArgs=dict(args, prompt="ai4x " + checked["task"] + "\nCheck Issue #161."))
+            packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
+            current, _ = json.JSONDecoder().raw_decode(packet)
+            self.assertEqual(current["task"], task)
+            self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
+                f"Project task check completed before dispatch for {task}."))
+            for name in re.findall(r"\]\(cap/([a-z0-9-]+)\.md\)", current["profile"]):
+                self.assertIn(name, current["methods"])
+            for pair in current["methods"].values():
+                self.assertTrue(set(pair["metadata"]["requires"]) <= current["methods"].keys())
+        review = dict(args, prompt="ai4x independent-review\nCheck A.")
+        source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
+        saved = source.read_bytes()
+        source.write_bytes(b"{}")
+        self.assertEqual(call("task", toolArgs=review)["permissionDecision"], "deny")
+        source.write_bytes(saved)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt="ai4x 161\nA"))["permissionDecision"], "deny")
+        duplicate = json.dumps(args).replace('"prompt":', '"prompt":"ignored","prompt":')
+        self.assertEqual(call("task", toolArgs=duplicate)["permissionDecision"], "deny")
+        method = repo / ".ai4x/agent/implementation/cap/interface-contract-first.md"
+        original = method.read_bytes()
+        method.write_bytes(b"")
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        method.write_bytes(original)
+        for change in [dict(agent_type="general-purpose"), dict(mode="background"),
+                       dict(prompt="ai4x unknown\nWork"), dict(prompt="Do work"), dict(prompt="")]:
+            self.assertEqual(call("task", toolArgs=args | change)["permissionDecision"], "deny")
+        for invalid in [None, "not json", '{"agent_type":1,"agent_type":2}']:
+            self.assertEqual(call("task", toolArgs=invalid)["permissionDecision"], "deny")
+        self.assertEqual(call("task", cwd=str(repo.parent))["permissionDecision"], "deny")
+        full = worker.read_text()
+        worker.write_text(full.split("\n---\n", 1)[0] + "\n---\n")
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        worker.write_text(full.replace(full.splitlines()[-2], ""))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        worker.write_text(full.replace("tools: []", "tools: [task]"))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        worker.write_bytes((ROOT / ".github/agents/ai4x-worker.agent.md").read_bytes())
+        # A previous success must not substitute for the current entry.
+        outside = repo.parent / "AGENTS.md"
+        outside.write_bytes(root.read_bytes())
+        for data in [b" ", b"\xff", b"bad\0entry", b"x" * 100000, None, "link"]:
+            root.unlink(missing_ok=True)
+            if data == "link":
+                root.symlink_to(outside)
+            elif data is not None:
+                root.write_bytes(data)
+            self.assertEqual(call("task")["permissionDecision"], "deny")
+            denied = call("PreToolUse")["hookSpecificOutput"]
+            self.assertEqual(denied["permissionDecision"], "deny")
+            blocked = call("SubagentStart")["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("STOP", blocked)
+            self.assertNotIn("First", blocked)
 
     def test_agent_guidance_is_self_contained(self):
         repo = self.fresh("guidance")

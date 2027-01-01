@@ -74,8 +74,12 @@ flowchart TB
     port -.-> future["Future adapter"]
     codex --> root["AGENTS.md"]
     copilot --> supplement[".github/copilot-instructions.md"]
-    root --> cx["Codex CLI"]
-    root --> cp["Copilot CLI"]
+    codex --> depth[".codex/ delegation checks"]
+    copilot --> worker[".github/ hooks and worker"]
+    depth --> cx["Codex CLI"]
+    worker --> cp["Copilot CLI"]
+    root --> cx
+    root --> cp
     supplement --> cp
 ```
 
@@ -90,6 +94,17 @@ The Codex adapter writes the shared entry to `AGENTS.md` in plain Markdown. [Cop
 In a local test with Copilot CLI 1.0.129, two different files that shared a block of instructions sent that block twice in the first model request. An explicit `@../AGENTS.md` import also sent it twice. Two identical files produced one copy, but left no place for Copilot-specific guidance. The short supplement preserved that guidance and sent the status command once. The test measured the request before any tool call. It could not establish which action a model would choose.
 
 The [port](../../../src/lib/project/src/AI4X/Project/Internal/Host.hs) takes the ordered startup paths and shared guidance. Each adapter is a pure function that returns one or more files. [Template assembly](../../../src/lib/project/src/AI4X/Project/Internal/TemplateEmbed.hs) combines the selected adapters with the project's resources at build time. It checks paths and collisions, sorts the files and includes their contents in the release identity. To add a host, implement its adapter, register it in the build and run the [contract tests](../../../src/lib/project/tst/TemplateTest.hs) and the same fresh-session cases on that host. Static registration keeps a project independent of plugin discovery at runtime.
+
+### Delegating one contribution
+
+Suppose you ask Gertrud to have someone write a function and someone else check it. Both contributors report directly to Gertrud. She gives the second person the first contribution verbatim and checks who returned each result. A specialist needing help returns the gap to Gertrud.
+
+A **hook** is a local check the host can run at a particular event. Review the project scripts before trusting a checkout. Start the client in the project root and keep the checkout stable. For each assignment the [shared reader](../../../src/lib/project/status.py) reads the current root entry, startup files and collaboration rules. The brief carries the task, scope, criteria and evidence. The check returns no partial packet on missing, indirect or invalid input. Its 32 KiB limit keeps oversized instructions from turning into a preview.
+
+- **Codex CLI.** The [project configuration](../../../.codex/config.toml) limits native delegation to one level. The [hooks](../../../.codex/hooks.json) require the shipped two-line configuration unchanged, check the sources before a start and deliver the complete packet at child startup. The child runs the task check itself. Codex may also load the same root entry through normal discovery. The extra copy protects against stale or shortened inherited instructions. Review the hooks in [`/hooks`](https://developers.openai.com/codex/hooks/) and trust them only after inspecting [their code](../../../.codex/delegate.py).
+- **GitHub Copilot CLI.** A [pre-tool hook](../../../.github/hooks/delegate.json) checks the receiver before the call. The [adapter](../../../.github/hooks/delegate.py) adds the packet, the current task result and the methods linked from the profile with their prerequisites to the original brief for a synchronous [worker](../../../.github/agents/ai4x-worker.agent.md). This worker has [no tools](https://docs.github.com/en/copilot/reference/custom-agents-configuration). It can propose code or review supplied evidence. Gertrud performs authorized file operations and runs checks.
+
+These checks cover native delegation in a trusted project. They grant no additional permissions, make no network calls, request no credentials and write no logs. The client can retain the conversation as usual. Client settings, competing agent definitions or a disabled hook can invalidate the boundary. [Hook timeouts in Copilot CLI](https://docs.github.com/en/copilot/reference/hooks-reference) can let a call proceed. If the required checks or the actual contribution cannot be confirmed, stop that work. A host hook cannot guarantee how a model interprets a request.
 
 ### Designing for mistakes
 
