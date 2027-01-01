@@ -28,7 +28,9 @@ tests = do
   unless (all (`BS.isInfixOf` other) ["`AGENTS.md`", "`view`", "stop without a tool call"] &&
           not (any (`BS.isInfixOf` other) [command, ".ai4x/", "@"])) $
     fail "Copilot must supplement the root entry without repeating or importing it"
-  unless (all (`BS.isInfixOf` other) ["including follow-ups", "permitted command tool"] &&
+  let specialist = snd (BS.breakSubstring "On specialist assignments" other)
+  unless (all (`BS.isInfixOf` specialist) ["including follow-ups", "use a permitted command tool", "task check"] &&
+          "full root `AGENTS.md` text in the assignment" `BS.isInfixOf` other &&
           "--task <id>" `BS.isInfixOf` entry && not ("project-read_file" `BS.isInfixOf` other)) $
     fail "expected shared task activation and a tool-independent Copilot supplement"
   _ <- find ".ai4x/utl/status.py"

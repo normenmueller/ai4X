@@ -591,7 +591,8 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         self.assertEqual(packet["startup"], [
             {"path": path, "text": (repo / path).read_text()} for path in startup
         ])
-        self.assertEqual(packet["profile"], (repo / ".ai4x/agent/principal-adviser/ROLE.md").read_text())
+        self.assertEqual(packet["profile_path"], ".ai4x/agent/principal-adviser/ROLE.md")
+        self.assertEqual(packet["profile"], (repo / packet["profile_path"]).read_text())
         team = ".ai4x/team.json"
         profiles = [".ai4x/" + p for p in json.loads((repo / team).read_text())["roles"].values()]
         observe([*startup, team, *profiles, HANDOFF], 0)
@@ -670,6 +671,29 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
         folder.rename(repo / "moved")
         folder.symlink_to(repo / "moved")
         self.status(repo, "binding")
+
+    def test_own_and_generated_tasks_share_profile_origins_and_methods(self):
+        repo = self.fresh("same-team")
+        self.created(repo, ".", cwd=repo)
+        team = json.loads((ROOT / ".ai4x/team.json").read_text())
+        for task, rule in team["assignments"].items():
+            with self.subTest(task=task):
+                own = subprocess.check_output(
+                    [sys.executable, "-I", "-B", "-S", "src/lib/project/status.py", "--task", task],
+                    cwd=ROOT, env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+                    text=True, timeout=5,
+                )
+                generated = self.status(repo, args=("--task", task))
+                self.assertEqual(json.loads(own), generated)
+                profile = Path(".ai4x") / team["roles"][rule["role"]]
+                self.assertEqual(generated["profile_path"], profile.as_posix())
+                for root in (ROOT, repo):
+                    source = root / generated["profile_path"]
+                    self.assertEqual(source.read_text(), generated["profile"])
+                    for link in re.findall(r"\]\((cap/[^)]+\.md)\)", generated["profile"]):
+                        contract = source.parent / link
+                        self.assertTrue(contract.is_file(), link)
+                        self.assertTrue(contract.with_suffix(".meta.json").is_file(), link)
 
     def test_assignment_activates_selected_role_only(self):
         repo = self.fresh("activation")
@@ -890,7 +914,11 @@ runpy.run_path('.ai4x/utl/status.py', run_name='__main__')
             self.assertTrue((copy / name).read_text().strip(), name)
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())
-        self.assertIn("You are Gertrud", (memory / "BEHAVIOR.md").read_text())
+        primary = json.loads((memory / "team.json").read_text())["primary"]
+        behavior = (memory / "BEHAVIOR.md").read_text()
+        self.assertIn("Gertrud", behavior)
+        self.assertIn(f"(agent/{primary}/ROLE.md)", behavior)
+        self.assertEqual((memory / "TEAM.md").read_bytes(), (ROOT / ".ai4x/TEAM.md").read_bytes())
         for instructions in host_instructions(copy):
             self.assertIn("within that root", instructions)
             for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):

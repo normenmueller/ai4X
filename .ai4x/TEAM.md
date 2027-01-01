@@ -1,10 +1,10 @@
 # ai4X Team Routing
 
-Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the PO conversation. Delegated agents follow their assignments.
+Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), handles the PO conversation. Only the primary agent delegates. As a delegated specialist or reviewer, perform your assigned part directly. Return the result or a specific gap to the primary agent without delegating again.
 
 Use [team.json](team.json) for startup, role selection and execution boundaries. Match the requested deliverable to an ID in `assignments`. Use its `role` to resolve the profile through `roles` relative to this directory. Start with its `method` and dependencies. Use `default` only if no assignment fits. Clarify an ambiguous match. Check triggers before acting. Stop and report unresolved routes. Role selection alone does not require delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
 
-For candidate methods, check triggers and exclusions in `cap/<id>.md` and `cap/<id>.meta.json`. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply only relevant methods. Compare `distinguish_from` without recursively loading neighbors.
+Use the returned `methods` directly. Resolve links in the profile relative to its `profile_path` from the project root. Only for additional methods, read `cap/<id>.md` and `cap/<id>.meta.json` beside that profile. Check triggers and exclusions. Resolve transitive `requires` once per source pair and revision per task. If a required source is unavailable, report its path and stop the affected work. Apply only relevant methods. Compare `distinguish_from` without recursively loading neighbors.
 
 ## Direct work
 
@@ -14,7 +14,7 @@ Work directly when scope is bounded, capability is available, effects are revers
 
 ## Co-author
 
-For a `coauthor` trigger, assign a specialist to resolve the gap or risk. The primary agent retains scope, integration and verification.
+For a `coauthor` trigger, the primary agent assigns a specialist to resolve the gap or risk. The primary agent retains scope, integration and verification.
 
 ## Independent reviewer
 

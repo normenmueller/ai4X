@@ -178,8 +178,10 @@ def activate(task):
     if not isinstance(pins, dict):
         raise ValueError(f"invalid selection in {selection}")
     methods = load_methods(role, rule["method"], pins, read, object_at)
-    return {"task": task, "role": role, "profile": profile, "methods": methods,
-            "policy": policy(team), "deliverable": rule["deliverable"]}
+    # Relative links in the embedded profile need the same base as the source file.
+    return {"task": task, "role": role, "profile_path": ".ai4x/" + path,
+            "profile": profile, "methods": methods, "policy": policy(team),
+            "deliverable": rule["deliverable"]}
 
 
 def handoff():
@@ -207,7 +209,9 @@ def status():
                for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
     profile, team = checked_team()
     # Do not open the handoff until every team check has succeeded.
-    return {"startup": startup, "profile": profile, "assignments": team["assignments"],
+    return {"startup": startup, "profile": profile,
+            "profile_path": ".ai4x/" + team["roles"][team["primary"]],
+            "assignments": team["assignments"],
             "policy": policy(team), "handoff": handoff()}
 
 
