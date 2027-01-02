@@ -15,7 +15,7 @@ If the dedicated agent identity is demonstrably unavailable and the PO explicitl
 Use the [Issue label definitions](../../CONTRIBUTING.md#issue-labels) when classifying work in this repository. Classify by the expected result and evidence. A heading such as “Research question” is insufficient.
 
 - Choose `kind:discovery` to clarify a need or identify options, `kind:evaluation` to judge known options against criteria, and `kind:research` to test a hypothesis for new knowledge or establish a formal result. Reviewing sources or running a trial can support any of these.
-- Choose the area by the main decision. Use `area:usage` for how people adopt, update or use ai4X in their projects, `area:integration` for technical compatibility with a host or external system, and `area:distribution` for delivering or installing the software.
+- Choose the area by the main decision. Use `area:usage` for how people adopt or use ai4X in projects or preserve local practices during an update, `area:integration` for technical compatibility with a host or external system, and `area:distribution` for delivering, installing or upgrading the software.
 - Preserve unrelated labels when changing a classification. Check the result on GitHub. Keep board status, parent relationships, signals and implementation authority separate.
 
 ## Tracked changes
