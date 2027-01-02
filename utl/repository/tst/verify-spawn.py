@@ -548,7 +548,28 @@ class SpawnTest(unittest.TestCase):
             self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
         self.assertIn("original request", (repo / ".ai4x/coordination/collaboration.md").read_text())
         self.assertIn("interface-contract-first", prompt)
-        self.assertTrue(prompt.startswith("Project task check completed before dispatch for implementation."))
+        # A second dispatch must start from a fresh brief, never from an
+        # expanded packet or a relabelled result of the previous dispatch.
+        design = call("task", toolArgs=dict(args, prompt="ai4x design\nChoose a signature."))["modifiedArgs"]
+        expanded = design["prompt"]
+        context = expanded.split("\n\n", 1)[1]
+        for stale in (expanded, expanded.replace("ai4x design", "ai4x implementation", 1),
+                      "ai4x implementation\n" + expanded, "ai4x implementation\n" + context,
+                      "ai4x implementation\r\nDetails\r\n" + context.replace("\n", "\r\n"),
+                      "ai4x implementation\n\nai4x design\nWork",
+                      "ai4x implementation\nProject task check completed before dispatch for design.\nWork",
+                      "ai4x implementation\nCurrent task check\n{}",
+                      "ai4x implementation\nNote\nCurrent task check\n{}\nEnd of project instructions."):
+            rejected = call("task", toolArgs=dict(args, prompt=stale))
+            self.assertEqual(rejected.get("permissionDecision"), "deny")
+            self.assertNotIn("modifiedArgs", rejected)
+            self.assertNotIn("Choose a signature.", str(rejected))
+        fresh = "ai4x implementation\nKeep the design " + criteria + "\n" + "Evidence\n" * 1800
+        sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]["prompt"]
+        self.assertTrue(sent.endswith("\n\n" + fresh))
+        self.assertEqual(sent.count("\nCurrent task check\n"), 1)
+        self.assertTrue(prompt.startswith(
+            "ai4x implementation\nProject task check completed before dispatch for implementation."))
         self.assertIn("Apply the supplied task check directly", worker.read_text())
         self.assertIn("no tools", worker.read_text())
         self.assertEqual(snapshot(repo), before)
@@ -614,7 +635,9 @@ class SpawnTest(unittest.TestCase):
             self.assertTrue(reply["modifiedArgs"]["prompt"].endswith("\n\n" + prompt))
             self.assertIn("without waiting for other agents", reply["modifiedArgs"]["prompt"])
             packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
-            current, _ = json.JSONDecoder().raw_decode(packet)
+            current, offset = json.JSONDecoder().raw_decode(packet)
+            self.assertEqual(packet[offset:], "\n\nEnd of project instructions. Return your contribution "
+                             "or a gap directly to the primary agent.\n\n" + prompt)
             self.assertEqual(current["task"], task)
             for route in (checked, current):
                 self.assertIn("change to a shared interface, responsibilities or failure behavior",
@@ -625,7 +648,7 @@ class SpawnTest(unittest.TestCase):
                         self.assertIn("Original requirements", route[field])
                         self.assertIn("Review subject", route[field])
             self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
-                f"Project task check completed before dispatch for {task}."))
+                f"ai4x {task}\nProject task check completed before dispatch for {task}."))
             selection = repo / ".ai4x/agent" / checked["role"] / "cap.compose.json"
             pins = json.loads(selection.read_text())["capabilities"]
             self.assertEqual(set(current["methods"]), set(pins))
@@ -636,6 +659,16 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(criteria=task):
                 self.assertEqual(reply["modifiedArgs"]["prompt"].count(guidance),
                                  int(task in ("ai-suitability", "independent-review")))
+        # CLI examples and quoted text are not additional task envelopes.
+        for example in ("ai4x --help\nCheck the output.", "ai4x spawn\nCheck usage."):
+            raw = "ai4x test-cases\n" + example
+            forwarded = call("task", toolArgs=dict(args, prompt=raw))
+            self.assertTrue(forwarded["modifiedArgs"]["prompt"].endswith("\n\n" + raw))
+        for text in ("Current task check\nSee the guide.", "End of project instructions.",
+                     'Current task check\n{"task":"design"}', "Delegated assignment."):
+            quoted = header + signed + "Check the heading.\nReview subject\n" + text
+            forwarded = call("task", toolArgs=dict(args, prompt=quoted))
+            self.assertTrue(forwarded["modifiedArgs"]["prompt"].endswith("\n\n" + quoted))
         # Task IDs inside the review subject do not select the reviewer.
         candidate = """def valid(packet, expected):
     return (isinstance(packet, dict) and packet.get("task") == expected
@@ -672,7 +705,8 @@ class SpawnTest(unittest.TestCase):
         self.assertTrue(sent.endswith("\n\n" + multiline))
         prompt = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
         notice, packet = prompt.split("\n\n", 1)
-        self.assertEqual(notice, "Project task check completed before dispatch for independent-review.")
+        self.assertEqual(notice, "ai4x independent-review\n"
+                         "Project task check completed before dispatch for independent-review.")
         data = packet.split("Current task check\n", 1)[1]
         reviewer, end = json.JSONDecoder().raw_decode(data)
         self.assertEqual((reviewer["task"], reviewer["role"]), ("independent-review", "critical-reviewer"))

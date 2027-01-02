@@ -249,7 +249,12 @@ def check_review_brief(brief):
         raise ReviewBriefError("Supply criteria and a separate Review subject with content.")
 
 
-def delegation(task=None, *, brief=None):
+PACKET_START = "Delegated assignment."
+TASK_HEADING = "Current task check"
+PACKET_END = "End of project instructions."
+
+
+def delegation(task=None, *, brief=None, nested_task=None):
     """Read the current project contract afresh. Never reconstruct it from a chat.
 
     A receiver without tools needs the resolved assignment in the same transfer.
@@ -261,21 +266,23 @@ def delegation(task=None, *, brief=None):
     text = entry.read_bytes().decode("utf-8")
     if not nonblank(text):
         raise ValueError("empty project entry")
-    parts = ["Delegated assignment. Return your part to the primary agent without waiting for other agents.",
+    parts = [PACKET_START + " Return your part to the primary agent without waiting for other agents.",
              "AGENTS.md\n" + text]
     startup, team, _ = checked_entry()
     parts.extend(item["path"] + "\n" + item["text"] for item in startup)
     parts.append(".ai4x/coordination/collaboration.md\n" + read("coordination/collaboration.md"))
+    if nested_task in team["assignments"]:
+        raise ValueError("second assignment header")
     if task is not None:
         result = _assignment(team, task, self_contained=True)
         if result["role"] == "critical-reviewer":
             check_review_brief(brief)
         for name in ROLE_GUIDANCE.get(result["role"], ()):
             parts.append(".ai4x/" + name + "\n" + read(name))
-        parts.append("Current task check\n" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+        parts.append(TASK_HEADING + "\n" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     else:
         parts.append("Run the required task check for this assignment before working.")
-    parts.append("End of project instructions. Return your contribution or a gap directly to the primary agent.")
+    parts.append(PACKET_END + " Return your contribution or a gap directly to the primary agent.")
     packet = "\n\n".join(parts)
     if len(packet.encode("utf-8")) > 32768:
         raise ValueError("project instructions exceed the transfer limit")

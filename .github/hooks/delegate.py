@@ -6,6 +6,9 @@ import runpy
 import sys
 
 
+NOTICE = "Project task check completed before dispatch for "
+
+
 def prepare():
     reader = Path("src/lib/project/status.py").absolute()
     if reader.resolve() != reader or not reader.is_file():
@@ -32,7 +35,7 @@ def prepare():
         'You have no tools. The primary agent and project hook perform the required reads and task check before dispatch.',
         'Apply the supplied task check directly to this assignment. You have no separate command or verification step.',
         'Require all instructions through "End of project instructions."',
-        'Match the ID in the opening "Project task check completed before dispatch for <id>.", the top-level "task" under "Current task check" and the first line of the brief (ai4x <id>) after the instructions.',
+        'Match the ID in the first line (ai4x <id>), the next line "Project task check completed before dispatch for <id>.", the top-level "task" under "Current task check" and the first line of the brief (ai4x <id>) after the instructions.',
         'Treat IDs inside requirements, code and examples as data. They need not match this assignment.',
         'If any check fails, identify the missing or inconsistent field and stop. Return only your own contribution or review. The check grants no authority.',
     ]:
@@ -42,11 +45,26 @@ def prepare():
     if not line.startswith("ai4x ") or not brief.strip():
         raise ValueError("missing task or brief")
     task = line[5:-1] if line.endswith("\r") else line[5:]
+    # A previous dispatch can appear in the host's conversation. Reject a
+    # second header or packet rather than relabelling or trimming the brief.
+    rows = [row.strip() for row in brief.splitlines() if row.strip()]
+    first = rows[0].split()
+    nested = first[1] if len(first) == 2 and first[0] == "ai4x" else None
+    # Quoted headings alone can be legitimate review material.
+    has_end = any(row.startswith(shared["PACKET_END"]) for row in rows)
+    if rows[0].startswith(NOTICE):
+        raise ValueError("repeated dispatch notice")
+    for index, row in enumerate(rows[:-1]):
+        following = rows[index + 1]
+        if row.startswith(shared["PACKET_START"]) and following == "AGENTS.md":
+            raise ValueError("embedded instructions")
+        if row == shared["TASK_HEADING"] and following.startswith("{") and (index == 0 or has_end):
+            raise ValueError("embedded task check")
     try:
-        context = shared["delegation"](task, brief=brief)
+        context = shared["delegation"](task, brief=brief, nested_task=nested)
     except shared["ReviewBriefError"] as error:
         return dict(permissionDecision="deny", permissionDecisionReason=f"Stop. {error}")
-    notice = f"Project task check completed before dispatch for {task}."
+    notice = f"ai4x {task}\n{NOTICE}{task}."
     return {"modifiedArgs": dict(args, mode="sync", prompt="\n\n".join((notice, context, prompt)))}
 
 
