@@ -249,17 +249,21 @@ def check_review_brief(brief):
         raise ReviewBriefError("Supply criteria and a separate Review subject with content.")
 
 
+PACKET_LIMIT = 32768
 PACKET_START = "Delegated assignment."
 TASK_HEADING = "Current task check"
 PACKET_END = "End of project instructions."
 
 
-def delegation(task=None, *, brief=None, nested_task=None):
+def delegation(task=None, *, brief=None, nested_task=None, for_receiver=False):
     """Read the current project contract afresh. Never reconstruct it from a chat.
 
     A receiver without tools needs the resolved assignment in the same transfer.
     A receiver with project access runs its own task check.
     """
+    # The start event carries the receiver identity but no copy of the brief.
+    if for_receiver and (task is None or brief is not None or nested_task is not None):
+        raise ValueError("unexpected receiver input")
     entry = Path("AGENTS.md")
     if entry.is_symlink() or not entry.is_file() or entry.stat().st_size > 32768:
         raise ValueError("invalid project entry")
@@ -275,7 +279,7 @@ def delegation(task=None, *, brief=None, nested_task=None):
         raise ValueError("second assignment header")
     if task is not None:
         result = _assignment(team, task, self_contained=True)
-        if result["role"] == "critical-reviewer":
+        if result["role"] == "critical-reviewer" and not for_receiver:
             check_review_brief(brief)
         for name in ROLE_GUIDANCE.get(result["role"], ()):
             parts.append(".ai4x/" + name + "\n" + read(name))
@@ -284,7 +288,7 @@ def delegation(task=None, *, brief=None, nested_task=None):
         parts.append("Run the required task check for this assignment before working.")
     parts.append(PACKET_END + " Return your contribution or a gap directly to the primary agent.")
     packet = "\n\n".join(parts)
-    if len(packet.encode("utf-8")) > 32768:
+    if len(packet.encode("utf-8")) > PACKET_LIMIT:
         raise ValueError("project instructions exceed the transfer limit")
     return packet
 

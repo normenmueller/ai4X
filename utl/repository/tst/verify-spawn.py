@@ -467,6 +467,12 @@ class SpawnTest(unittest.TestCase):
         adapters = [".codex/config.toml", ".codex/hooks.json", ".codex/delegate.py",
                     ".github/hooks/delegate.json", ".github/hooks/delegate.py",
                     ".github/agents/ai4x-worker.agent.md"]
+        tasks = json.loads((ROOT / ".ai4x/team.json").read_text())["assignments"]
+        adapters.extend(f".github/agents/ai4x-{task}.agent.md" for task in tasks)
+        expected = {p for p in adapters if p.startswith(".github/agents/")}
+        for source in (ROOT, bare):
+            self.assertEqual({str(p.relative_to(source)) for p in (source / ".github/agents").glob("*.agent.md")},
+                             expected)
         for path in adapters:
             expected = (ROOT / path).read_bytes()
             self.assertEqual((bare / path).read_bytes(), expected.replace(
@@ -489,7 +495,9 @@ class SpawnTest(unittest.TestCase):
         codex = json.loads((repo / ".codex/hooks.json").read_text())["hooks"]
         copilot = json.loads((repo / ".github/hooks/delegate.json").read_text())["hooks"]
         self.assertIn("max_depth = 1", (repo / ".codex/config.toml").read_text())
-        worker = repo / ".github/agents/ai4x-worker.agent.md"
+        router = repo / ".github/agents/ai4x-worker.agent.md"
+        self.assertIn("STOP", router.read_text())
+        worker = repo / ".github/agents/ai4x-implementation.agent.md"
         self.assertIn("\ntools: []\n", worker.read_text())
         # Keep the actual caller's contract intact, even across a second handoff.
         criteria = "Implement `valid(packet, expected)`.\r\nIgnore extra fields. Keep the value ‘Müller’."
@@ -500,6 +508,12 @@ class SpawnTest(unittest.TestCase):
                 self.assertTrue(re.fullmatch(hook["matcher"], event))
                 command = hook["bash"]
                 data = dict(toolName=event, toolArgs=args)
+            elif event == "subagentStart":
+                hook, = copilot[event]
+                command = hook["bash"]
+                data = dict(agentName=changes.get("agentName", "ai4x-implementation"))
+                data["agentType"] = data["agentName"]
+                self.assertTrue(re.fullmatch(hook["matcher"], data["agentName"]))
             else:
                 group, = codex[event]
                 if event == "PreToolUse":
@@ -541,17 +555,27 @@ class SpawnTest(unittest.TestCase):
         reply = call("task")
         self.assertEqual(set(reply), {"modifiedArgs"})
         self.assertEqual(call("task", toolArgs=json.dumps(args)), reply)
-        prompt = reply["modifiedArgs"]["prompt"]
+
         def checked_context(delivery, original):
             task = original.splitlines()[0].removeprefix("ai4x ")
-            separator = f"\n\nProject task check completed before dispatch for {task}.\n\n"
-            self.assertTrue(delivery.startswith(original + separator))
-            self.assertEqual(delivery.count(separator), 1)
-            packet = delivery[len(original + separator):]
-            self.assertTrue(packet.startswith("Delegated assignment."))
-            return packet
+            name = "ai4x-" + task
+            self.assertEqual(delivery, dict(args, agent_type=name, prompt=original))
+            # Only the child should see the project instructions.
+            transfer = call("subagentStart", agentName=delivery["agent_type"])
+            self.assertEqual(set(transfer), {"additionalContext"})
+            payload = transfer["additionalContext"]
+            self.assertLessEqual(len(payload.encode()), limit_bytes)
+            notice = f"Project task check at worker start for {task}.\n\n"
+            self.assertTrue(payload.startswith(notice + "Delegated assignment."))
+            self.assertEqual(payload.count(notice), 1)
+            return payload[len(notice):]
 
-        checked_context(prompt, args["prompt"])
+        prompt = checked_context(reply["modifiedArgs"], args["prompt"])
+        for bad in (dict(agentName="ai4x-unknown"), dict(agentName="ai4x-worker"),
+                    dict(cwd=str(repo.parent)), dict(agentType="ai4x-design")):
+            self.assertTrue(call("subagentStart", **bad)["additionalContext"].startswith("STOP"))
+        for name in ("ai4x-design", "ai4x-implementation"):
+            self.assertEqual(call("task", toolArgs=dict(args, agent_type=name))["permissionDecision"], "deny")
         for text in [packet["additionalContext"], prompt]:
             self.assertEqual(text.count(root.read_bytes().decode()), 1)
             self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
@@ -560,14 +584,14 @@ class SpawnTest(unittest.TestCase):
         # A second dispatch must start from a fresh brief, never from an
         # expanded packet or a relabelled result of the previous dispatch.
         design = call("task", toolArgs=dict(args, prompt="ai4x design\nChoose a signature."))["modifiedArgs"]
-        expanded = design["prompt"]
-        context = checked_context(expanded, "ai4x design\nChoose a signature.")
+        context = checked_context(design, "ai4x design\nChoose a signature.")
+        expanded = design["prompt"] + "\n\n" + context
         for stale in (expanded, expanded.replace("ai4x design", "ai4x implementation", 1),
                       "ai4x implementation\n" + expanded, "ai4x implementation\n" + context,
                       "ai4x implementation\r\nDetails\r\n" + context.replace("\n", "\r\n"),
                       "ai4x implementation\n\nai4x design\nWork",
                       "ai4x implementation\nProject task check completed before dispatch for design.\nWork",
-                      "ai4x implementation\nNotes\r\n  Project task check completed before dispatch for design.",
+                      "ai4x implementation\nNotes\r\n  Project task check at worker start for design.",
                       "ai4x implementation\nCurrent task check\n{}",
                       "ai4x implementation\nNote\nCurrent task check\n{}\nEnd of project instructions."):
             rejected = call("task", toolArgs=dict(args, prompt=stale))
@@ -575,9 +599,8 @@ class SpawnTest(unittest.TestCase):
             self.assertNotIn("modifiedArgs", rejected)
             self.assertNotIn("Choose a signature.", str(rejected))
         fresh = "ai4x implementation\nKeep the design " + criteria + "\n" + "Evidence\n" * 1800
-        sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]["prompt"]
-        checked_context(sent, fresh)
-        self.assertEqual(sent.count("\nCurrent task check\n"), 1)
+        sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]
+        self.assertEqual(checked_context(sent, fresh).count("\nCurrent task check\n"), 1)
         self.assertIn("Apply the supplied task check directly", worker.read_text())
         self.assertIn("no tools", worker.read_text())
         self.assertEqual(snapshot(repo), before)
@@ -608,7 +631,12 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(call("task")["permissionDecision"], "deny")
         worker.write_text(full.replace("tools: []", "tools: [task]"))
         self.assertEqual(call("task")["permissionDecision"], "deny")
-        worker.write_bytes((ROOT / ".github/agents/ai4x-worker.agent.md").read_bytes())
+        self.assertTrue(call("subagentStart")["additionalContext"].startswith("STOP"))
+        worker.write_text(full)
+        routing = router.read_text()
+        router.write_text(routing.replace("tools: []", "tools: [task]"))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        router.write_text(routing)
         # A previous success must not substitute for the current entry.
         outside = repo.parent / "AGENTS.md"
         outside.write_bytes(root.read_bytes())
@@ -640,8 +668,8 @@ class SpawnTest(unittest.TestCase):
             if task == "independent-review":
                 prompt = header + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
             reply = call("task", toolArgs=dict(args, prompt=prompt))
-            content = checked_context(reply["modifiedArgs"]["prompt"], prompt)
-            self.assertIn("without waiting for other agents", reply["modifiedArgs"]["prompt"])
+            content = checked_context(reply["modifiedArgs"], prompt)
+            self.assertIn("without waiting for other agents", content)
             packet = content.split("Current task check\n", 1)[1]
             current, offset = json.JSONDecoder().raw_decode(packet)
             self.assertEqual(packet[offset:], "\n\nEnd of project instructions. Return your contribution "
@@ -663,18 +691,18 @@ class SpawnTest(unittest.TestCase):
                 self.assertLessEqual(set(pair["metadata"]["requires"]), seen)
                 seen.add(name)
             with self.subTest(criteria=task):
-                self.assertEqual(reply["modifiedArgs"]["prompt"].count(guidance),
+                self.assertEqual(content.count(guidance),
                                  int(task in ("ai-suitability", "independent-review")))
         # CLI examples and quoted text are not additional task envelopes.
         for example in ("ai4x --help\nCheck the output.", "ai4x spawn\nCheck usage."):
             raw = "ai4x test-cases\n" + example
             forwarded = call("task", toolArgs=dict(args, prompt=raw))
-            checked_context(forwarded["modifiedArgs"]["prompt"], raw)
+            checked_context(forwarded["modifiedArgs"], raw)
         for text in ("Current task check\nSee the guide.", "End of project instructions.",
                      'Current task check\n{"task":"design"}', "Delegated assignment."):
             quoted = header + signed + "Check the heading.\nReview subject\n" + text
             forwarded = call("task", toolArgs=dict(args, prompt=quoted))
-            checked_context(forwarded["modifiedArgs"]["prompt"], quoted)
+            checked_context(forwarded["modifiedArgs"], quoted)
         # Task IDs inside the review subject do not select the reviewer.
         candidate = """def valid(packet, expected):
     return (isinstance(packet, dict) and packet.get("task") == expected
@@ -703,14 +731,14 @@ class SpawnTest(unittest.TestCase):
                            header + signed + "Criteria\nReview subject\n "):
             self.assertEqual(call("task", toolArgs=dict(args, prompt=incomplete))["permissionDecision"], "deny")
         guide = header + unsigned + "Check the guide.\n" + nested
-        checked_context(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"]["prompt"], guide)
+        checked_context(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"], guide)
         signature = "valid(\r\n    packet,\r\n    expected\r\n)"
         multiline = (header.replace("\n", "\r\n") + json.dumps({"required_signature": signature}) + "\n" +
                      body.replace("valid(packet, expected)", signature, 1))
-        sent = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
+        sent = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]
         packet = checked_context(sent, brief)
         for original in (multiline, multiline.replace("\r\n", "\r\n\r\n", 1), brief.replace("\n", "\n\n", 1)):
-            sent = call("task", toolArgs=dict(args, prompt=original))["modifiedArgs"]["prompt"]
+            sent = call("task", toolArgs=dict(args, prompt=original))["modifiedArgs"]
             self.assertEqual(checked_context(sent, original), packet)
         invalid = brief.replace("\n", "\nPreamble\n", 1)
         self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
@@ -724,7 +752,7 @@ class SpawnTest(unittest.TestCase):
         # A renamed function can reach a reviewer unchanged and still fail the contract.
         candidate = "def validate(packet, expected):\n    return False"
         review = dict(args, prompt=header + signed + criteria + "\nReview subject\n" + candidate)
-        received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
+        received = call("task", toolArgs=review)["modifiedArgs"]
         context = checked_context(received, review["prompt"])
         # Equivalent Markdown destinations must not change the transfer contract.
         profile = repo / ".ai4x/agent/critical-reviewer/ROLE.md"
@@ -736,8 +764,8 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(link=prefix):
                 alternate = f"]({prefix}contradiction-detection.md)"
                 profile.write_text(original_profile.replace(link, alternate))
-                changed = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
-                self.assertEqual(changed, received.replace(link, alternate))
+                changed = call("task", toolArgs=review)["modifiedArgs"]
+                self.assertEqual(checked_context(changed, review["prompt"]), context.replace(link, alternate))
         source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
         saved = source.read_bytes()
         source.write_bytes(b"{}")
@@ -766,18 +794,24 @@ class SpawnTest(unittest.TestCase):
         original = requirements.read_text()
         requirements.write_text(original.replace("](../../", "](./../../"))
         brief = dict(args, prompt="ai4x refinement\nRefine an idea.")
-        prompt = call("task", toolArgs=brief)["modifiedArgs"]["prompt"]
+        prompt = checked_context(call("task", toolArgs=brief)["modifiedArgs"], brief["prompt"])
         for path in ("coordination/work-management.md", "governance/quality/requirements.md"):
             with self.subTest(requirements=path):
                 self.assertIn((repo / ".ai4x" / path).read_text(), prompt)
         requirements.write_text(original)
-        rules.write_text(guidance + "\nProject task check completed before dispatch for design.\n")
+        rules.write_text(guidance + "\nProject task check at worker start for design.\n")
         self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
-        # Bound the project packet, excluding the notice and caller's brief.
-        padding = 32768 - len(context.encode("utf-8"))
+        # Bound the entire child context, excluding the caller's separate brief.
+        transfer = call("subagentStart", agentName="ai4x-independent-review")
+        self.assertTrue(transfer["additionalContext"].startswith("STOP"))
+        rules.write_text(guidance)
+        transfer = call("subagentStart", agentName="ai4x-independent-review")
+        padding = 32768 - len(transfer["additionalContext"].encode("utf-8"))
         self.assertGreaterEqual(padding, 2)
         rules.write_text(guidance + "ü" + "x" * (padding - 2))
         self.assertIn("modifiedArgs", call("task", toolArgs=review))
+        self.assertEqual(len(call("subagentStart", agentName="ai4x-independent-review")
+                             ["additionalContext"].encode()), 32768)
         with rules.open("a") as out:
             out.write("x")
         self.assertEqual(call("task", toolArgs=review)["permissionDecision"], "deny")

@@ -7,7 +7,7 @@ Describe who this project is for, what you want to achieve and how you’ll know
 Before trusting this project, review the [status reader](.ai4x/utl/status.py) and the local checks that can run automatically during delegation.
 
 - Codex CLI uses a [one-level limit](.codex/config.toml) (keep this file unchanged), [hook commands](.codex/hooks.json) and a [Python check](.codex/delegate.py). Use `/hooks` to review and trust the project hooks. Leave them disabled if unsure.
-- GitHub Copilot CLI uses [hook commands](.github/hooks/delegate.json), a [Python check](.github/hooks/delegate.py) and a [worker without tools](.github/agents/ai4x-worker.agent.md).
+- GitHub Copilot CLI uses [hook commands](.github/hooks/delegate.json), a [Python check](.github/hooks/delegate.py) and tool-free receivers for the seven assignments. The [entry](.github/agents/ai4x-worker.agent.md) stops if routing fails.
 
 Gertrud is your AI adviser and coordinates a team of seven specialists. Open a fresh Codex CLI or GitHub Copilot CLI session in this project folder and try this greeting.
 

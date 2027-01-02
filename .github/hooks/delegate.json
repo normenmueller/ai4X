@@ -8,6 +8,14 @@
         "bash": "test -e .git && test ! -L .github && test ! -L .github/hooks && test ! -L .github/hooks/delegate.py && python3 -I -B -S .github/hooks/delegate.py || exit 2",
         "timeoutSec": 10
       }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "matcher": "ai4x-.*",
+        "bash": "test -e .git && test ! -L .github && test ! -L .github/hooks && test ! -L .github/hooks/delegate.py && python3 -I -B -S .github/hooks/delegate.py subagentStart || exit 2",
+        "timeoutSec": 10
+      }
     ]
   }
 }
