@@ -2,7 +2,9 @@
 """Read-only evidence for ai4X delivery on a developer workstation."""
 
 import argparse
+from contextlib import ExitStack, contextmanager
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -21,24 +23,78 @@ def require(condition, message):
 
 
 def run(*args):
-    result = subprocess.run(args, capture_output=True, text=True)
+    env = dict(os.environ, GIT_OPTIONAL_LOCKS="0") if args[0] == "git" else None
+    result = subprocess.run(args, capture_output=True, text=True, env=env)
     require(result.returncode == 0, result.stderr.strip() or result.stdout.strip()
             or f"{args[0]} failed with exit {result.returncode}")
     return result.stdout.rstrip("\n")
 
 
-def worktree(branch):
+def _registration(branch, primary=None, candidate=None):
+    """Observe placement. A supplied primary anchors discovery outside the candidate."""
     prefix, separator, topic = branch.partition("/")
     require(separator and prefix in PREFIXES and topic, f"Unexpected topic branch: {branch}")
+    require(not {"GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE"}.intersection(os.environ),
+            "Git checkout or index redirected by environment")
     run("git", "check-ref-format", "--branch", branch)
-    require(run("git", "branch", "--show-current") == branch, f"Expected checkout of {branch}")
-    root = Path(run("git", "rev-parse", "--show-toplevel")).resolve()
-    records = run("git", "worktree", "list", "--porcelain", "-z").split("\0\0")
-    fields = records[0].split("\0")
-    require("branch refs/heads/trunk" in fields, "Main worktree must be on trunk")
-    main_root = Path(fields[0].removeprefix("worktree ")).resolve()
-    expected = main_root.parent / branch
-    require(root != main_root and root == expected, f"Expected registered sibling worktree at {expected}")
+    anchor = primary if primary is not None else "."
+    raw = run("git", "-C", anchor, "worktree", "list", "--porcelain", "-z")
+    records = [entry.split("\0") for entry in raw.split("\0\0") if entry]
+    require(records and "branch refs/heads/trunk" in records[0], "Main worktree must be on trunk")
+    main = Path(records[0][0].removeprefix("worktree "))
+    require(main == main.resolve(strict=True) and (primary is None or primary == main),
+            "Unexpected primary worktree")
+    expected = main.parent / branch
+    matches = [record for record in records[1:] if record[0] == f"worktree {expected}"]
+    require(len(matches) == 1 and f"branch refs/heads/{branch}" in matches[0]
+            and not any(field.startswith("prunable") for field in matches[0]),
+            f"Expected registered sibling worktree at {expected}")
+    require(candidate is None or Path(candidate) == expected, f"Expected checkout at {expected}")
+    git = ("git", "-C", candidate if candidate is not None else ".")
+    root = Path(run(*git, "rev-parse", "--show-toplevel")).resolve(strict=True)
+    require(root != main and root == expected, f"Expected registered sibling worktree at {expected}")
+    require(run(*git, "symbolic-ref", "HEAD") == f"refs/heads/{branch}", f"Expected checkout of {branch}")
+    head = run(*git, "rev-parse", "--verify", "HEAD")
+    require(f"HEAD {head}" in matches[0], "Checkout revision differs from registration")
+    common = Path(run(*git, "rev-parse", "--path-format=absolute", "--git-common-dir"))
+    linked = Path(run(*git, "rev-parse", "--absolute-git-dir"))
+    require(common == main / ".git" and linked.parent == common / "worktrees"
+            and linked.resolve(strict=True) == linked, "Unexpected Git registration directory")
+    backpointer = (linked / "gitdir").read_text().removesuffix("\n")
+    require((root / ".git").is_file() and not (root / ".git").is_symlink()
+            and (linked / backpointer).resolve(strict=True) == root / ".git",
+            "Wrong Git registration backpointer")
+    return main, common, root, linked
+
+
+def worktree(branch):
+    _registration(branch)
+
+
+@contextmanager
+def assigned_worktree(primary, branch):
+    """Pin directory identities from trusted setup for repeated snapshot checks.
+
+    The caller owns the assignment lifetime and must separately control writes.
+    No successful observation authorizes a later operation.
+    """
+    primary = Path(primary)
+    paths = _registration(branch, primary, primary.parent / branch)
+    with ExitStack() as stack:
+        handles = []
+        for path in paths:
+            fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            stack.callback(os.close, fd)
+            handles.append(fd)
+        stack.callback(handles.clear)
+
+        def verify(candidate):
+            require(handles and candidate is not None, "Missing or expired worktree assignment")
+            require(_registration(branch, primary, candidate) == paths
+                    and all(os.path.samefile(fd, path) for fd, path in zip(handles, paths)),
+                    "Assigned worktree changed")
+
+        yield verify
 
 
 def new_worktree():
