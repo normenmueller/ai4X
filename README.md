@@ -70,7 +70,7 @@ Whether you call it an AI agent or an assistant, I treat it as I would a colleag
 
 *Handle it!*
 
-[Nine design principles](doc/principles.md) guide how we build ai4X and how your team works across AI hosts.
+[Nine design principles](doc/principles.md) guide how we build ai4X.
 
 # Explore
 
