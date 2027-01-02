@@ -6,6 +6,8 @@ Use [work authority](../governance/work-authority.md#capture-and-admit-an-issue)
 
 On an explicit request to record a new ai4X idea, check for an existing Issue. Use the [agent identity](../governance/work-authority.md#identity-and-permission-separation) and create once with a title and brief need. Confirm the same open Issue has one active project item in `Inbox`. If routing fails, the result is uncertain or the old automation assigns Backlog, report the gap and stop without repair. Never retry an uncertain creation.
 
+For a new Issue created with Gertrud’s account, [classify the work](#classify-issues) at capture. Apply one existing `kind:*` and one existing `area:*` when clear. Include `level:story` for a scoped outcome with acceptance criteria or `level:epic` for a group of Stories when established. Signals are additional. Read back the labels on the same Issue and report any gaps. Never repeat creation to fix labels. For [delegated capture](#delegated-capture), report pending labels without writing them.
+
 ### Delegated capture
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
@@ -34,6 +36,8 @@ Reviewing sources or running a trial can support discovery, evaluation or resear
 | `area:distribution` | Package, release, install or upgrade the software |
 | `area:knowledge` | Help people find or understand information, including onboarding |
 | `area:portfolio` | Maintain, evolve or reuse Portfolio offerings |
+
+`signal:second-mac` identifies a separate test that requires another Mac. Link the test and its source Issue in both directions. Only the test needs this label. It leaves board status and the source Issue’s progress unchanged.
 
 Classification grants no permission to edit, move or implement an Issue. For an authorized kind or area change, preserve all unrelated labels and verify the result on GitHub. Leave the board and native hierarchy unchanged. Preserve `level:epic` and `level:story` (hierarchy), `signal:cold-start` (session entry), `signal:deferred` (deferred Inbox decision) and `topic:tsr` (typed separation of responsibilities).
 
