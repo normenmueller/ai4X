@@ -10,6 +10,14 @@ On an explicit request to record a new ai4X idea, check for an existing Issue. U
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
 
+## Classify Issues
+
+Use the [Issue label definitions](../../CONTRIBUTING.md#issue-labels) when classifying work in this repository. Classify by the expected result and evidence. A heading such as “Research question” is insufficient.
+
+- Choose `kind:discovery` to clarify a need or identify options, `kind:evaluation` to judge known options against criteria, and `kind:research` to test a hypothesis for new knowledge or establish a formal result. Reviewing sources or running a trial can support any of these.
+- Choose the area by the main decision. Use `area:usage` for how people adopt, update or use ai4X in their projects, `area:integration` for technical compatibility with a host or external system, and `area:distribution` for delivering or installing the software.
+- Preserve unrelated labels when changing a classification. Check the result on GitHub. Keep board status, parent relationships, signals and implementation authority separate.
+
 ## Tracked changes
 
 Use the same Issue. If it is in Inbox, wait for [PO admission](#triage). Refine admitted work before implementation and follow the [Story start rule](../governance/work-authority.md#start-a-story). A direct request or Backlog admission cannot replace Ready. If work began before admission, reconcile the actual result with the PO. Never backfill approval steps.
