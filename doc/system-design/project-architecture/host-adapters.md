@@ -1,6 +1,6 @@
 # AI host adapters
 
-The [host-independent design principle](../../principles.md#the-eight-principles) gives us a rule for every adapter.
+The [host-independent design principle](../../principles.md#the-nine-principles) gives us a rule for every adapter.
 
 > **Define once in ai4X. Apply consistently across AI hosts. Specialize only where necessary.**
 

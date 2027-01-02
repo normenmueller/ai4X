@@ -8,7 +8,7 @@ ai4X helps people clarify a need and, on request, curates an [Agentic Constellat
 
 **Recognizing one’s own need can be the first insight.** Discover the need with the person through [dialogue](../../src/res/corpus/cognition/capability/analysis/requirement/need-elicitation.md). Reflect the outcome, why it matters and how to recognize success. Invite correction and let the person confirm the need. If an assumption could change the desired outcome or how success is judged, ask one focused question and confirm any revision. Stop if clarification alone suffices.
 
-- **Need → Capability** combines the [Need-first and Capability-based design principles](../../doc/principles.md#the-eight-principles). Derive the work from the confirmed need. Scout cognitive and technological capabilities in the same [released corpus](curation.md#capability-selection-and-role-composition). If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
+- **Need → Capability** combines the [Need-first and Capability-based design principles](#design-principles). Derive the work from the confirmed need. Scout cognitive and technological capabilities in the same [released corpus](curation.md#capability-selection-and-role-composition). If asked only to find candidates, list them without selecting or composing them. During curation, justify each selection or exclusion. For each proposed tool, identify the cognitive capabilities needed to use it and judge its results.
 - **Need → Agentic Constellation** is the product promise. Once the person confirms the need and requests a proposal, [ai4X curates](../../src/res/corpus/cognition/capability/organization/curation/agent-team-curation.md) the capabilities, team and operating model. Never require the person to design the team or select tools. Explain how collaboration, workflow and decision rights serve the need. Surface uncovered work and blocking gaps.
 - **Insight Chain** (data → information → knowledge → insight) is an [application example](../../doc/system-design/need-to-capability/README.md#an-example-of-the-insight-chain). A need can arise at any step. Never require this sequence for scouting or curation.
 
@@ -30,6 +30,22 @@ Need-to-Capability journey
 ```
 
 The Portfolio may contain cognitive and technological capabilities, deterministic Governance controls, Collaboration and Work Management Models, operational tools, Assurance Packs, integrations, and adapters. Portfolio membership does not imply project fitness, selection, composition, or activation.
+
+## Design principles
+
+Use these questions for product design and review.
+
+| Principle | Question |
+| --- | --- |
+| Need-first | What outcome does the person need and how will they recognize it? |
+| Capability-based | Which capability meets that need and which role supplies it? |
+| Agentic-first | Can an agent find the entry point, choose the next action, carry it out and verify the result with bounded context? |
+| Human-approvable | Can the person judge the evidence, uncertainty, effects and trade-offs? |
+| Typed separation of responsibilities | What requires judgment, what can a deterministic check establish and who decides? |
+| Lean governance | What error does this safeguard prevent or what effort does it save? Is it worth the cost? |
+| Host-independent | Which roles, workflow and decision rights must survive a host change? |
+| Self-applicable | How will ai4X use and test this in its own work? |
+| Agentic-facing | Can an agent find the task-specific instructions, rules and context in [Project Memory](project.md) and apply them if the human guide is missing or contradicts them? |
 
 ## Core differentiators
 
