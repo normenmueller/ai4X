@@ -12,7 +12,7 @@ author: ai4X contributors
 maintainer: ai4X contributors
 category: Development
 build-type: Simple
-extra-source-files: assemble.py
+extra-source-files: assemble.py status.py
 
 common project
   default-language: GHC2024
@@ -37,6 +37,7 @@ library
       AI4X.Project.Internal.Entry
       AI4X.Project.Internal.Result
       AI4X.Project.Internal.Target
+      AI4X.Project.Internal.Host
       AI4X.Project.Internal.Template
       AI4X.Project.Internal.TemplateEmbed
       AI4X.Project.Internal.Write
@@ -55,6 +56,7 @@ test-suite ai4x-project-test
       AI4X.Project.Internal.Entry
       AI4X.Project.Internal.Result
       AI4X.Project.Internal.Target
+      AI4X.Project.Internal.Host
       AI4X.Project.Internal.Template
       AI4X.Project.Internal.TemplateEmbed
       AI4X.Project.Internal.Write

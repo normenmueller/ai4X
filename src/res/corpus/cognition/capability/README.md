@@ -2,7 +2,7 @@
 
 Start with the requested result. Use Purpose and Use When in the matching index to find candidates. Check the trigger and expected output in the contract and the exclusions in its sibling `.meta.json`.
 
-Resolve candidates and transitive `requires` once per source pair and revision per task. Apply each contract only when its trigger fits and no exclusion applies. Check the purpose as well as the trigger. For example, persisting a file alone does not make an import an agentic system. Use `distinguish_from` to compare plausible alternatives. Stop when the boundary is clear. A shared prerequisite, a neighboring method or a matching keyword alone creates no extra assignment.
+When delivering a profile as text, include its source path so the recipient can resolve relative references. Reuse the supplied contracts and metadata. Resolve candidates and transitive `requires` once per source pair and revision per task. Apply each contract only when its trigger fits and no exclusion applies. Check the purpose as well as the trigger. For example, persisting a file alone does not make an import an agentic system. Use `distinguish_from` to compare plausible alternatives. Stop when the boundary is clear. A shared prerequisite, a neighboring method or a matching keyword alone creates no extra assignment.
 
 | Result sought | Source index |
 | --- | --- |

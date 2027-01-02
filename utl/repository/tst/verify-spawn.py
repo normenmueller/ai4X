@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import re
 import resource
+import shutil
 import runpy
 import subprocess
 import sys
@@ -14,6 +15,13 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 HANDOFF = ".ai4x/coordination/handoff.json"
+
+
+def host_instructions(root):
+    """Check the combined inputs each CLI receives before the first tool call."""
+    shared = (root / "AGENTS.md").read_text()
+    copilot = (root / ".github/copilot-instructions.md").read_text()
+    return shared, copilot + "\n" + shared
 
 
 def snapshot(root, exclude=None):
@@ -434,6 +442,12 @@ class SpawnTest(unittest.TestCase):
             self.assertNotIn(guide.casefold(), readme.casefold())
         self.assertIn("## Getting started with ai4X", readme)
         self.assertIn("Hi Gertrud", readme)
+        self.assertIn("without a commit", readme)
+        limit = next((p for p in readme.split("\n\n") if "v0.1 limitation" in p), "")
+        for term in ("GitHub Copilot CLI", "Architecture", "Implementation", "Testing",
+                     "stop", "withhold the draft", "Codex CLI", "original request"):
+            self.assertIn(term, limit)
+        self.assertIn("(.ai4x/coordination/handoff.json)", readme)
         for host in ("Codex CLI", "GitHub Copilot CLI"):
             self.assertIn(host, readme)
         alert = re.search(r"^> \[!IMPORTANT\]\n((?:> .+\n?)+)", readme, re.MULTILINE)
@@ -449,6 +463,392 @@ class SpawnTest(unittest.TestCase):
             if anchor:
                 headings = re.findall(r"^#+ (.+)$", target.read_text(), re.MULTILINE)
                 self.assertIn(anchor, [title.lower().replace(" ", "-") for title in headings])
+
+    def test_delegation(self):
+        bare = self.fresh("bare")
+        self.created(bare, ".", cwd=bare)
+        own = self.fresh("self")
+        adapters = [".codex/config.toml", ".codex/hooks.json", ".codex/delegate.py",
+                    ".github/hooks/delegate.json", ".github/hooks/delegate.py",
+                    ".github/agents/ai4x-worker.agent.md"]
+        tasks = json.loads((ROOT / ".ai4x/team.json").read_text())["assignments"]
+        adapters.extend(f".github/agents/ai4x-{task}.agent.md" for task in tasks)
+        expected = {p for p in adapters if p.startswith(".github/agents/")}
+        for source in (ROOT, bare):
+            self.assertEqual({str(p.relative_to(source)) for p in (source / ".github/agents").glob("*.agent.md")},
+                             expected)
+        for path in adapters:
+            expected = (ROOT / path).read_bytes()
+            self.assertEqual((bare / path).read_bytes(), expected.replace(
+                b"src/lib/project/status.py", b".ai4x/utl/status.py"))
+        # The repository's entry and reader live at different paths from the template.
+        for path in ["AGENTS.md", ".github/copilot-instructions.md", "src/lib/project/status.py",
+                     *adapters, ".ai4x/BEHAVIOR.md",
+                     ".ai4x/CONTEXT.md", ".ai4x/TEAM.md", ".ai4x/team.json",
+                     ".ai4x/coordination/collaboration.md", ".ai4x/coordination/work-management.md",
+                     ".ai4x/governance/quality/requirements.md", ".ai4x/governance/quality/agentic-artifacts.md"]:
+            (own / path).parent.mkdir(parents=True, exist_ok=True)
+            (own / path).write_bytes((ROOT / path).read_bytes())
+        shutil.copytree(ROOT / ".ai4x/agent", own / ".ai4x/agent")
+        for repo in [bare, own]:
+            with self.subTest(repo=repo.name):
+                self.check_delegation(repo)
+
+    def check_delegation(self, repo):
+        # Exercise the actual commands and wire formats, with no inherited login.
+        codex = json.loads((repo / ".codex/hooks.json").read_text())["hooks"]
+        copilot = json.loads((repo / ".github/hooks/delegate.json").read_text())["hooks"]
+        self.assertIn("max_depth = 1", (repo / ".codex/config.toml").read_text())
+        router = repo / ".github/agents/ai4x-worker.agent.md"
+        self.assertIn("STOP", router.read_text())
+        worker = repo / ".github/agents/ai4x-implementation.agent.md"
+        self.assertIn("\ntools: []\n", worker.read_text())
+        # Keep the actual caller's contract intact, even across a second handoff.
+        criteria = "Implement `valid(packet, expected)`.\r\nIgnore extra fields. Keep the value ‘Müller’."
+        args = dict(agent_type="ai4x-worker", mode="sync", prompt="ai4x implementation\n" + criteria)
+        def call(event, **changes):
+            if event == "task":
+                hook, = copilot["preToolUse"]
+                self.assertTrue(re.fullmatch(hook["matcher"], event))
+                command = hook["bash"]
+                data = dict(toolName=event, toolArgs=args)
+            elif event == "subagentStart":
+                hook, = copilot[event]
+                command = hook["bash"]
+                data = dict(agentName=changes.get("agentName", "ai4x-implementation"))
+                data["agentType"] = data["agentName"]
+                self.assertTrue(re.fullmatch(hook["matcher"], data["agentName"]))
+            else:
+                group, = codex[event]
+                if event == "PreToolUse":
+                    self.assertRegex(changes.get("tool_name", "spawn_agent"), group["matcher"])
+                hook, = group["hooks"]
+                command = hook["command"]
+                data = dict(hook_event_name=event, tool_name="spawn_agent")
+            result = subprocess.run(["/bin/sh", "-c", command], cwd=repo, env=self.env,
+                                    input=json.dumps(dict(data, cwd=str(repo)) | changes),
+                                    text=True, capture_output=True, timeout=5, check=True)
+            self.assertEqual(result.stderr, "")
+            return json.loads(result.stdout)
+
+        root = repo / "AGENTS.md"
+        root.write_bytes(b"First\n" + root.read_bytes() + "Mitte ü\r\nLast\n".encode())
+        limit = repo / ".codex/config.toml"
+        settings = limit.read_text()
+        # Codex reports the namespaced tool without a separator.
+        tools = ("spawn_agent", "Agent", "collaborationspawn_agent")
+        group, = codex["PreToolUse"]
+        for tool in tools:
+            self.assertNotRegex("other" + tool, group["matcher"])
+            self.assertNotRegex(tool + "_extra", group["matcher"])
+        limit.write_text(settings.replace("max_depth = 1", "max_depth = 2"))
+        for tool in tools:
+            with self.subTest(tool=tool, depth=2):
+                denied = call("PreToolUse", tool_name=tool)["hookSpecificOutput"]
+                self.assertEqual(denied["permissionDecision"], "deny")
+        limit.write_text(settings)
+        before = snapshot(repo)
+        for tool in tools:
+            with self.subTest(tool=tool, depth=1):
+                self.assertEqual(call("PreToolUse", tool_name=tool), {})
+        packet = call("SubagentStart")["hookSpecificOutput"]
+        self.assertEqual(packet["hookEventName"], "SubagentStart")
+        limit_bytes = codex["SubagentStart"][0]["hooks"][0]["additionalContextLimit"]
+        self.assertEqual(limit_bytes, 32768)
+        self.assertLessEqual(len(packet["additionalContext"].encode("utf-8")), limit_bytes)
+        reply = call("task")
+        self.assertEqual(set(reply), {"modifiedArgs"})
+        self.assertEqual(call("task", toolArgs=json.dumps(args)), reply)
+
+        def checked_context(delivery, original):
+            task = original.splitlines()[0].removeprefix("ai4x ")
+            name = "ai4x-" + task
+            self.assertEqual(delivery, dict(args, agent_type=name, prompt=original))
+            # Only the child should see the project instructions.
+            transfer = call("subagentStart", agentName=delivery["agent_type"])
+            self.assertEqual(set(transfer), {"additionalContext"})
+            payload = transfer["additionalContext"]
+            self.assertLessEqual(len(payload.encode()), limit_bytes)
+            notice = f"Project task check at worker start for {task}.\n\n"
+            self.assertTrue(payload.startswith(notice + "Delegated assignment."))
+            self.assertEqual(payload.count(notice), 1)
+            return payload[len(notice):]
+
+        prompt = checked_context(reply["modifiedArgs"], args["prompt"])
+        for bad in (dict(agentName="ai4x-unknown"), dict(agentName="ai4x-worker"),
+                    dict(cwd=str(repo.parent)), dict(agentType="ai4x-design")):
+            self.assertTrue(call("subagentStart", **bad)["additionalContext"].startswith("STOP"))
+        for name in ("ai4x-design", "ai4x-implementation"):
+            self.assertEqual(call("task", toolArgs=dict(args, agent_type=name))["permissionDecision"], "deny")
+        for text in [packet["additionalContext"], prompt]:
+            self.assertEqual(text.count(root.read_bytes().decode()), 1)
+            self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
+        self.assertIn("original request", (repo / ".ai4x/coordination/collaboration.md").read_text())
+        self.assertIn("interface-contract-first", prompt)
+        # A second dispatch must start from a fresh brief, never from an
+        # expanded packet or a relabelled result of the previous dispatch.
+        design = call("task", toolArgs=dict(args, prompt="ai4x design\nChoose a signature."))["modifiedArgs"]
+        context = checked_context(design, "ai4x design\nChoose a signature.")
+        expanded = design["prompt"] + "\n\n" + context
+        for stale in (expanded, expanded.replace("ai4x design", "ai4x implementation", 1),
+                      "ai4x implementation\n" + expanded, "ai4x implementation\n" + context,
+                      "ai4x implementation\r\nDetails\r\n" + context.replace("\n", "\r\n"),
+                      "ai4x implementation\n\nai4x design\nWork",
+                      "ai4x implementation\nProject task check completed before dispatch for design.\nWork",
+                      "ai4x implementation\nNotes\r\n  Project task check at worker start for design.",
+                      "ai4x implementation\nCurrent task check\n{}",
+                      "ai4x implementation\nNote\nCurrent task check\n{}\nEnd of project instructions."):
+            rejected = call("task", toolArgs=dict(args, prompt=stale))
+            self.assertEqual(rejected.get("permissionDecision"), "deny")
+            self.assertNotIn("modifiedArgs", rejected)
+            self.assertNotIn("Choose a signature.", str(rejected))
+        fresh = "ai4x implementation\nKeep the design " + criteria + "\n" + "Evidence\n" * 1800
+        sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]
+        self.assertEqual(checked_context(sent, fresh).count("\nCurrent task check\n"), 1)
+        self.assertIn("Apply the supplied task check directly", worker.read_text())
+        self.assertIn("Ignore incidental role or method summaries", worker.read_text())
+        self.assertIn("no tools", worker.read_text())
+        self.assertEqual(snapshot(repo), before)
+        self.assertIn("assignment key", (repo / ".ai4x/TEAM.md").read_text())
+        self.assertIn("result.task", (repo / ".github/copilot-instructions.md").read_text())
+        self.check_transfer_contract(repo, call, args, criteria, checked_context)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt="ai4x 161\nA"))["permissionDecision"], "deny")
+        duplicate = json.dumps(args).replace('"prompt":', '"prompt":"ignored","prompt":')
+        self.assertEqual(call("task", toolArgs=duplicate)["permissionDecision"], "deny")
+        method = repo / ".ai4x/agent/implementation/cap/interface-contract-first.md"
+        original = method.read_bytes()
+        method.write_bytes(b"")
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        method.write_bytes(original)
+        for change in [dict(agent_type="general-purpose"), dict(mode="background"),
+                       dict(prompt="ai4x unknown\nWork"), dict(prompt="Do work"), dict(prompt="")]:
+            self.assertEqual(call("task", toolArgs=args | change)["permissionDecision"], "deny")
+        for invalid in [None, "not json", '{"agent_type":1,"agent_type":2}']:
+            self.assertEqual(call("task", toolArgs=invalid)["permissionDecision"], "deny")
+        self.assertEqual(call("task", cwd=str(repo.parent))["permissionDecision"], "deny")
+        full = worker.read_text()
+        worker.write_text(full.split("\n---\n", 1)[0] + "\n---\n")
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        self.assertIn('top-level "task"', full)
+        self.assertIn("first line of the brief", full)
+        self.assertIn("examples as data", full)
+        worker.write_text(full.replace('top-level "task"', 'any "task"'))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        worker.write_text(full.replace("tools: []", "tools: [task]"))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        self.assertTrue(call("subagentStart")["additionalContext"].startswith("STOP"))
+        worker.write_text(full)
+        routing = router.read_text()
+        router.write_text(routing.replace("tools: []", "tools: [task]"))
+        self.assertEqual(call("task")["permissionDecision"], "deny")
+        router.write_text(routing)
+        # A previous success must not substitute for the current entry.
+        outside = repo.parent / "AGENTS.md"
+        outside.write_bytes(root.read_bytes())
+        for data in [b" ", b"\xff", b"bad\0entry", b"x" * 100000, None, "link"]:
+            root.unlink(missing_ok=True)
+            if data == "link":
+                root.symlink_to(outside)
+            elif data is not None:
+                root.write_bytes(data)
+            self.assertEqual(call("task")["permissionDecision"], "deny")
+            denied = call("PreToolUse")["hookSpecificOutput"]
+            self.assertEqual(denied["permissionDecision"], "deny")
+            blocked = call("SubagentStart")["hookSpecificOutput"]["additionalContext"]
+            self.assertIn("STOP", blocked)
+            self.assertNotIn("First", blocked)
+
+    def check_transfer_contract(self, repo, call, args, criteria, checked_context):
+        rules = repo / ".ai4x/governance/quality/agentic-artifacts.md"
+        guidance = rules.read_text()
+        entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
+        header = "ai4x independent-review\nOriginal requirements\n"
+        signed = '{"required_signature":"valid(packet, expected)"}\n'
+        unsigned = '{"required_signature":null}\n'
+        tasks = sorted(json.loads((repo / ".ai4x/team.json").read_text())["assignments"])
+        supplement = (repo / ".github/copilot-instructions.md").read_text()
+        lines = [line for line in supplement.splitlines() if line.startswith("ai4x ")]
+        self.assertEqual(lines, ["ai4x " + task for task in tasks])
+        for bad in ("ai4x architecture", "ai4x ai4x-design", "ai4x result.task", r"ai4x design\nBrief"):
+            denied = call("task", toolArgs=dict(args, prompt=bad + "\nCheck Issue #161."))
+            self.assertEqual(denied["permissionDecision"], "deny")
+            self.assertNotIn("modifiedArgs", denied)
+        for task, line in zip(tasks, lines):
+            # The issue number in a checkout or brief cannot name a specialist.
+            checked = json.loads(subprocess.check_output(
+                [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
+            self.assertEqual(line, "ai4x " + checked["task"])
+            prompt = line + "\nCheck Issue #161."
+            # A mistaken paraphrase is part of the untrusted brief. It must
+            # neither choose the receiver nor supply the receiver's methods.
+            if task in ("design", "implementation"):
+                wrong = ("interface-contract-first with domain modeling/abstraction prerequisites"
+                         if task == "design" else "architecture-decision-rigor")
+                prompt = f"{line}\nBrief-161: import_contacts(rows). Summary: methods include {wrong}."
+            if task == "independent-review":
+                prompt = line + "\nOriginal requirements\n" + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
+            reply = call("task", toolArgs=dict(args, prompt=prompt))
+            content = checked_context(reply["modifiedArgs"], prompt)
+            self.assertIn("without waiting for other agents", content)
+            packet = content.split("Current task check\n", 1)[1]
+            current, offset = json.JSONDecoder().raw_decode(packet)
+            self.assertEqual(packet[offset:], "\n\nEnd of project instructions. Return your contribution "
+                             "or a gap directly to the primary agent.")
+            self.assertEqual(current["task"], task)
+            self.assertNotIn("Brief-161", content)
+            for field in ("role", "profile_path", "profile", "policy", "deliverable"):
+                self.assertEqual(current[field], checked[field])
+            for method, pair in checked["methods"].items():
+                self.assertEqual(current["methods"][method], pair)
+            if task in ("design", "implementation"):
+                methods = current["methods"]
+                self.assertIn("domain-modeling-rigor", methods)
+                self.assertEqual("architecture-decision-rigor" in methods, task == "design")
+                for name in ("interface-contract-first", "abstraction-boundary-discipline"):
+                    self.assertEqual(name in methods, task == "implementation")
+            for route in (checked, current):
+                self.assertIn("change to a shared interface, responsibilities or failure behavior",
+                              route["policy"]["coauthor"])
+                if task == "independent-review":
+                    self.assertIn("required_signature", route["profile"])
+                    for field in ("deliverable", "profile"):
+                        self.assertIn("Original requirements", route[field])
+                        self.assertIn("Review subject", route[field])
+            selection = repo / ".ai4x/agent" / checked["role"] / "cap.compose.json"
+            pins = json.loads(selection.read_text())["capabilities"]
+            self.assertEqual(set(current["methods"]), set(pins))
+            seen = set()
+            for name, pair in current["methods"].items():
+                self.assertLessEqual(set(pair["metadata"]["requires"]), seen)
+                seen.add(name)
+            with self.subTest(criteria=task):
+                self.assertEqual(content.count(guidance),
+                                 int(task in ("ai-suitability", "independent-review")))
+        self.assertIn("Do not summarize the task check", supplement)
+        self.assertIn("Only the matching task check", (repo / ".ai4x/coordination/collaboration.md").read_text())
+        # CLI examples and quoted text are not additional task envelopes.
+        for example in ("ai4x --help\nCheck the output.", "ai4x spawn\nCheck usage."):
+            raw = "ai4x test-cases\n" + example
+            forwarded = call("task", toolArgs=dict(args, prompt=raw))
+            checked_context(forwarded["modifiedArgs"], raw)
+        for text in ("Current task check\nSee the guide.", "End of project instructions.",
+                     'Current task check\n{"task":"design"}', "Delegated assignment."):
+            quoted = header + signed + "Check the heading.\nReview subject\n" + text
+            forwarded = call("task", toolArgs=dict(args, prompt=quoted))
+            checked_context(forwarded["modifiedArgs"], quoted)
+        # Task IDs inside the review subject do not select the reviewer.
+        candidate = """def valid(packet, expected):
+    return (isinstance(packet, dict) and packet.get("task") == expected
+            and isinstance(packet.get("role"), str) and bool(packet["role"].strip())
+            and isinstance(packet.get("methods"), dict) and bool(packet["methods"]))"""
+        base = {"task": "implementation", "role": "implementation", "methods": {"check": {}}}
+        cases = [dict(base, task="design"), dict(base, role="  "), dict(base, methods={})]
+        body = ("Accept a dict with matching task, a nonblank role and a nonempty methods dict. "
+                "Ignore other fields.\nReview subject\n" + candidate +
+                "\nCheck these packets against expected 'implementation'.\n" + json.dumps(cases))
+        brief = header + signed + body
+        # A correct implementation cannot supply a missing requirement.
+        for declaration in ("", "{}\n", '{"required_signature":"  "}\n',
+                            '{"required_signature":false}\n', '{"required_signature":null,"other":1}\n',
+                            '{"required_signature":null,"required_signature":"valid"}\n'):
+            with self.subTest(declaration=declaration):
+                invalid = dict(args, prompt=header + declaration + body)
+                denied = call("task", toolArgs=invalid)
+                self.assertEqual(denied["permissionDecision"], "deny")
+                self.assertIn("required_signature", denied["permissionDecisionReason"])
+                self.assertNotIn("def valid", denied["permissionDecisionReason"])
+        # A heading inside the subject cannot supply missing criteria.
+        nested = "Review subject\nThe guide says\nReview subject\nUse the template."
+        for incomplete in (header + unsigned + nested,
+                           header + body + "\n" + signed, header + signed + "No subject.",
+                           header + signed + "Criteria\nReview subject\n "):
+            self.assertEqual(call("task", toolArgs=dict(args, prompt=incomplete))["permissionDecision"], "deny")
+        guide = header + unsigned + "Check the guide.\n" + nested
+        checked_context(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"], guide)
+        signature = "valid(\r\n    packet,\r\n    expected\r\n)"
+        multiline = (header.replace("\n", "\r\n") + json.dumps({"required_signature": signature}) + "\n" +
+                     body.replace("valid(packet, expected)", signature, 1))
+        sent = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]
+        packet = checked_context(sent, brief)
+        for original in (multiline, multiline.replace("\r\n", "\r\n\r\n", 1), brief.replace("\n", "\n\n", 1)):
+            sent = call("task", toolArgs=dict(args, prompt=original))["modifiedArgs"]
+            self.assertEqual(checked_context(sent, original), packet)
+        invalid = brief.replace("\n", "\nPreamble\n", 1)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
+        data = packet.split("Current task check\n", 1)[1]
+        reviewer, end = json.JSONDecoder().raw_decode(data)
+        self.assertEqual((reviewer["task"], reviewer["role"]), ("independent-review", "critical-reviewer"))
+        self.assertEqual(reviewer["profile_path"], ".ai4x/agent/critical-reviewer/ROLE.md")
+        self.assertTrue(data[end:].startswith("\n\nEnd of project instructions."))
+        invalid = brief.replace("ai4x independent-review", "ai4x 161", 1)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
+        # A renamed function can reach a reviewer unchanged and still fail the contract.
+        candidate = "def validate(packet, expected):\n    return False"
+        review = dict(args, prompt=header + signed + criteria + "\nReview subject\n" + candidate)
+        received = call("task", toolArgs=review)["modifiedArgs"]
+        context = checked_context(received, review["prompt"])
+        # Equivalent Markdown destinations must not change the transfer contract.
+        profile = repo / ".ai4x/agent/critical-reviewer/ROLE.md"
+        original_profile = profile.read_text()
+        link = "](cap/contradiction-detection.md)"
+        self.assertIn(link, original_profile)
+        variants = ("./cap/", "cap/./", "../critical-reviewer/cap/")
+        for prefix in variants:
+            with self.subTest(link=prefix):
+                alternate = f"]({prefix}contradiction-detection.md)"
+                profile.write_text(original_profile.replace(link, alternate))
+                changed = call("task", toolArgs=review)["modifiedArgs"]
+                self.assertEqual(checked_context(changed, review["prompt"]), context.replace(link, alternate))
+        source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
+        saved = source.read_bytes()
+        source.write_bytes(b"{}")
+        with self.subTest(link="broken metadata"):
+            self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        source.write_bytes(saved)
+        # A profile can still require a method after its pin was deleted.
+        manifest = profile.with_name("cap.compose.json")
+        original_manifest = manifest.read_bytes()
+        incomplete = json.loads(original_manifest)
+        del incomplete["capabilities"]["contradiction-detection"]
+        manifest.write_text(json.dumps(incomplete))
+        for prefix in variants:
+            with self.subTest(missing_selection=prefix):
+                reference = original_profile.replace(link, "][check]")
+                profile.write_text(reference + f"\n[check]: <{prefix}contradiction-detection.md#purpose>\n")
+                self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        manifest.write_bytes(original_manifest)
+        profile.write_text(original_profile)
+        rules.unlink()
+        with self.subTest(criteria="missing"):
+            self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        self.assertIn("modifiedArgs", call("task"))
+        rules.write_text(guidance)
+        requirements = repo / ".ai4x/agent/requirements/ROLE.md"
+        original = requirements.read_text()
+        requirements.write_text(original.replace("](../../", "](./../../"))
+        brief = dict(args, prompt="ai4x refinement\nRefine an idea.")
+        prompt = checked_context(call("task", toolArgs=brief)["modifiedArgs"], brief["prompt"])
+        for path in ("coordination/work-management.md", "governance/quality/requirements.md"):
+            with self.subTest(requirements=path):
+                self.assertIn((repo / ".ai4x" / path).read_text(), prompt)
+        requirements.write_text(original)
+        rules.write_text(guidance + "\nProject task check at worker start for design.\n")
+        self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        # Bound the entire child context, excluding the caller's separate brief.
+        transfer = call("subagentStart", agentName="ai4x-independent-review")
+        self.assertTrue(transfer["additionalContext"].startswith("STOP"))
+        rules.write_text(guidance)
+        transfer = call("subagentStart", agentName="ai4x-independent-review")
+        padding = 32768 - len(transfer["additionalContext"].encode("utf-8"))
+        self.assertGreaterEqual(padding, 2)
+        rules.write_text(guidance + "ü" + "x" * (padding - 2))
+        self.assertIn("modifiedArgs", call("task", toolArgs=review))
+        self.assertEqual(len(call("subagentStart", agentName="ai4x-independent-review")
+                             ["additionalContext"].encode()), 32768)
+        with rules.open("a") as out:
+            out.write("x")
+        self.assertEqual(call("task", toolArgs=review)["permissionDecision"], "deny")
+        rules.write_text(guidance)
 
     def test_agent_guidance_is_self_contained(self):
         repo = self.fresh("guidance")
@@ -489,13 +889,576 @@ class SpawnTest(unittest.TestCase):
         source = (ROOT / "src/res/corpus" / path).read_text()
         self.assertEqual((ROOT / ".ai4x" / path).read_text(), source.replace("Draft for review.\n\n", "", 1))
 
+    def test_ambiguous_team_cannot_be_published(self):
+        project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]
+        path = ".ai4x/team.json"
+        team = json.loads((ROOT / path).read_text())
+        # Exercise the serialized input. A plain JSON decoder silently keeps
+        # only the last occurrence, hiding a second route for the same task.
+        assignments = json.dumps(team["assignments"])
+        task = next(iter(team["assignments"]))
+        duplicate = '{"' + task + '": "testing", ' + assignments[1:]
+        cases = {
+            "wrong adviser": json.dumps(dict(team, primary="testing")),
+            "unknown default": json.dumps(dict(team, default="absent")),
+            "wrong executor": json.dumps(dict(team, remote_mutation_executor="implementation")),
+            "extra route": json.dumps(dict(team, assignments={"Extra": "testing", **team["assignments"]})),
+            "self review": json.dumps(dict(team, review_independence=False)),
+            "missing triggers": json.dumps({k: v for k, v in team.items() if k != "coauthor"}),
+            "invalid triggers": json.dumps(dict(team, independent_review=[None])),
+            "ambiguous task": json.dumps(dict(team, assignments={
+                name: dict(rule, deliverable="  " + team["assignments"][task]["deliverable"].upper())
+                if name == "test-cases" else rule for name, rule in team["assignments"].items()})),
+            "unknown entry method": json.dumps(team).replace("interface-contract-first", "unknown"),
+            "invalid role": json.dumps(team).replace('"role": "testing"', '"role": "implementation"'),
+            "blank task": json.dumps(dict(team, assignments={" ": "testing", **team["assignments"]})),
+            "conflicting task": json.dumps(team).replace(assignments, duplicate),
+        }
+        for case, body in cases.items():
+            with self.subTest(case=case), self.assertRaises(ValueError):
+                project(lambda name: body if name == path else (ROOT / name).read_text())
+
+        empty = ".ai4x/agent/testing/cap.compose.json"
+        with self.assertRaises(ValueError):
+            project(lambda name: '{"capabilities": {}}' if name == empty else (ROOT / name).read_text())
+
+        selection = ".ai4x/agent/critical-reviewer/cap.compose.json"
+        incomplete = json.loads((ROOT / selection).read_text())
+        del incomplete["capabilities"]["contradiction-detection"]
+        with self.assertRaisesRegex(ValueError, "contradiction-detection"):
+            project(lambda name: json.dumps(incomplete) if name == selection else (ROOT / name).read_text())
+
+    def status(self, repo, error=None, args=()):
+        before = snapshot(repo)
+        # No ai4x, Git or third-party packages on the reader's search path.
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-S", ".ai4x/utl/status.py", *args],
+            cwd=repo, env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(snapshot(repo), before)
+        if error is not None:
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(result.stdout, "")
+            self.assertIn(error, result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
+            self.assertNotIn("private-marker", result.stderr)
+            return
+        self.assertEqual((result.returncode, result.stderr), (0, ""), result.stderr)
+        return json.loads(result.stdout)
+
+    def test_preparation_and_tasks_require_ordered_startup_without_handoff(self):
+        generated = self.fresh("prepare")
+        self.created(generated, ".", cwd=generated)
+        (generated / HANDOFF).unlink()
+        own = self.fresh("self-prepare")
+        # Use the repository entry with its real rules, without GitHub or local state.
+        team = json.loads((ROOT / ".ai4x/team.json").read_text())
+        primary = ".ai4x/" + team["roles"][team["primary"]]
+        prefix = [".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md",
+                  ".ai4x/team.json", primary]
+        for name in [*prefix[:-1], "src/lib/project/status.py"]:
+            (own / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, own / name)
+        shutil.copytree(ROOT / ".ai4x/agent", own / ".ai4x/agent")
+        for root, script in [(own, "src/lib/project/status.py"),
+                             (generated, ".ai4x/utl/status.py")]:
+            with self.subTest(script=script):
+                # Include the direct task path even if the host omitted preparation.
+                task = ("--task", "test-cases")
+                prepare = ("--prepare",)
+                startup = root / prefix[1]
+                saved = startup.read_text()
+                startup.unlink()
+                for args in (task, prepare):
+                    self.observe_reader(root, script, args, prefix[:1], 1)
+                startup.write_text(saved)
+                result = self.observe_reader(root, script, prepare, prefix)
+                self.assertEqual(result["assignments"], team["assignments"])
+                # The default selects the primary agent, never a specialist task.
+                self.assertEqual(result["policy"]["default"], "primary agent")
+                self.assertNotIn("default", result["assignments"])
+                self.assertIn("without `--task`", result["startup"][2]["text"])
+                self.observe_reader(root, script, ("--task", "default"), prefix, 1)
+                self.assertEqual(result["profile"], (root / primary).read_text())
+                self.assertEqual(result["profile_path"], primary)
+                self.assertEqual(result["startup"], [
+                    {"path": p, "text": (root / p).read_text()} for p in prefix[:3]])
+                self.assertNotIn("handoff", result)
+                self.assertNotIn("methods", result)
+                # Revalidate on every call, even after a successful preparation.
+                for i, name in enumerate(prefix):
+                    path = root / name
+                    original = path.read_bytes()
+                    path.write_text("# Wrong\\nInvalid" if name == primary else " ")
+                    for args in (task, prepare):
+                        self.observe_reader(root, script, args, prefix[:i+1], 1)
+                    path.write_bytes(original)
+                role = ".ai4x/agent/testing/"
+                reads = [*prefix, role + "ROLE.md", role + "cap.compose.json"]
+                for method in ("interface-contract-first", "domain-modeling-rigor",
+                               "deterministic-reasoning", "abstraction-boundary-discipline"):
+                    reads.extend([role + "cap/" + method + ext for ext in (".md", ".meta.json")])
+                checked = self.observe_reader(root, script, task, reads)
+                self.assertEqual(checked["role"], "testing")
+                self.assertEqual(checked["policy"], result["policy"])
+                self.assertFalse({"startup", "handoff", "assignments"} & checked.keys())
+
+                # A local handoff supplies the exact reply only for status discovery.
+                saved_work = {"state": "handoff", "next_decision": "Keep ‘Ä’ or ‘A’?",
+                              "current_goal": "Import contacts.", "last_result": "CSV chosen."}
+                (root / HANDOFF).parent.mkdir(exist_ok=True)
+                (root / HANDOFF).write_text(json.dumps(saved_work))
+                local = json.loads((root / ".ai4x/team.json").read_text())
+                other = [".ai4x/" + path for key, path in local["roles"].items() if key != local["primary"]]
+                status = self.observe_reader(root, script, (), [*prefix, *other, HANDOFF])
+                self.assertEqual(status["handoff"], saved_work)
+                self.assertEqual(status["reply_verbatim"], "CSV chosen.\nImport contacts.\nKeep ‘Ä’ or ‘A’?")
+                for flags, files in ((prepare, prefix), (task, reads)):
+                    self.assertNotIn("reply_verbatim", self.observe_reader(root, script, flags, files))
+
+    def observe_reader(self, root, script, args, expected, code=0):
+        """Check actual open calls and the all-or-nothing CLI contract."""
+        probe = """
+import runpy, sys
+def observe(event, args):
+    if event == 'open' and str(args[0]).startswith('.ai4x/'):
+        print(args[0], file=sys.stderr)
+sys.addaudithook(observe)
+sys.argv.pop(0)
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+        result = subprocess.run(
+            [sys.executable, "-I", "-B", "-S", "-c", probe, script, *args], cwd=root,
+            env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+            capture_output=True, text=True, timeout=5,
+        )
+        self.assertEqual(result.returncode, code, result.stderr)
+        opened = [p for p in result.stderr.splitlines() if p.startswith(".ai4x/")]
+        self.assertEqual(opened, ([script] if script.startswith(".ai4x/") else []) + expected)
+        if code:
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)
+            return
+        return json.loads(result.stdout)
+
+    def test_one_call_reads_the_current_instructions_in_order(self):
+        repo = self.fresh("sequence")
+        self.created(repo, ".", cwd=repo)
+        command = "python3 -I -B -S .ai4x/utl/status.py"
+        startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
+        for entry in host_instructions(repo):
+            self.assertEqual(entry.count(command), 1)
+            self.assertEqual(entry.count("If a required file is missing, empty or unreadable, stop"), 1)
+            self.assertLess(entry.index(command), entry.index(startup[0]))
+            for path in startup:
+                self.assertEqual(entry.count(path), 1)
+            self.assertEqual(sorted(startup, key=entry.index), startup)
+
+        def observe(expected, code):
+            self.observe_reader(repo, ".ai4x/utl/status.py", (), expected, code)
+
+        # An adaptation made after generation must be part of the one response.
+        context = repo / startup[1]
+        context.write_text(context.read_text() + "\nLocal context marker.\n")
+        packet = self.status(repo)
+        self.assertEqual(packet["startup"], [
+            {"path": path, "text": (repo / path).read_text()} for path in startup
+        ])
+        self.assertEqual(packet["profile_path"], ".ai4x/agent/principal-adviser/ROLE.md")
+        self.assertEqual(packet["profile"], (repo / packet["profile_path"]).read_text())
+        team = ".ai4x/team.json"
+        profiles = [".ai4x/" + p for p in json.loads((repo / team).read_text())["roles"].values()]
+        observe([*startup, team, *profiles, HANDOFF], 0)
+        (repo / profiles[-1]).unlink()
+        observe([*startup, team, *profiles[:-1]], 1)
+        for index, path in reversed(list(enumerate(startup))):
+            (repo / path).write_text(" ")
+            self.status(repo, path)
+            observe(startup[:index + 1], 1)
+
+    def test_status_checks_actual_profiles_before_handoff(self):
+        repo = self.fresh("status")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        initial = self.status(repo)
+        self.assertEqual(initial["handoff"], {"state": "not_started"})
+        self.assertNotIn("reply_verbatim", initial)
+        team = memory / "team.json"
+        original = team.read_text()
+        routes = json.loads(original)
+        (repo / HANDOFF).write_text("private-marker")  # Team errors must take precedence.
+        for path in routes["roles"].values():
+            profile = memory / path
+            saved = profile.read_bytes()
+            profile.unlink()
+            self.status(repo, path)
+            profile.write_bytes(saved)
+        role = memory / routes["roles"]["testing"]
+        saved = role.read_bytes()
+        for bad in (b"", b"  \n", b"\xff", b"\x00", b"# Architecture\n\nWrong role."):
+            role.write_bytes(bad)
+            self.status(repo, "testing/ROLE.md")
+        role.unlink()
+        role.symlink_to(memory / routes["roles"]["architecture"])
+        self.status(repo, "testing/ROLE.md")
+        role.unlink()
+        role.write_bytes(saved)
+        for value in (json.dumps(dict(routes, coauthor=[])),
+                      json.dumps(dict(routes, independent_review="wrong")),
+                      original.replace("agent/testing/", "agent/architecture/"),
+                      original.replace("agent/testing/", "../outside/"),
+                      original.replace('"testing":', '"testing": "x", "testing":'),
+                      "[]", '{"roles":null}', '{"primary":false}', "{}"):
+            team.write_text(value)
+            self.status(repo, "team.json")
+        team.write_text(original)
+        self.status(repo, "handoff.json")
+
+    def test_status_rejects_bad_handoffs_and_reads_only_local_binding(self):
+        repo = self.fresh("binding")
+        self.created(repo, ".", cwd=repo)
+        handoff = repo / HANDOFF
+        handoff.unlink()
+        self.status(repo, "handoff.json")
+        for value in ('{"state":"not_started","state":"not_started"}',
+                      '{"state":"not_started","extra":1}', '{"state":"handoff"}',
+                      '{"state":"handoff","last_result":"x","current_goal":" ","next_decision":"y"}',
+                      '{"state":"unknown"}', '[]', '{}', 'null', 'true', 'invalid'):
+            handoff.write_text(value)
+            self.status(repo, "handoff.json")
+        folder = repo / ".ai4x/binding"
+        folder.mkdir()
+        binding = folder / "example.json"
+        for path in ("../binding/sub/file.json", "../binding/../file.json", "/tmp/file.json",
+                     "../binding/example.json"):
+            handoff.write_text(json.dumps({"state": "external", "binding": path}))
+            self.status(repo, "binding")
+        binding.symlink_to(repo / ".ai4x/team.json")
+        self.status(repo, "binding")
+        binding.unlink()
+        for value in ('{"system":"A","extra":NaN}', '{"system":"A","system":"B"}', '{"system":""}', '{}'):
+            binding.write_text(value)
+            self.status(repo, "binding")
+        binding.write_text('{"system":"Example Tracker","credential":"private-marker"}')
+        result = self.status(repo)
+        self.assertEqual(result["handoff"], {"state": "external", "system": "Example Tracker"})
+        self.assertNotIn("reply_verbatim", result)
+        self.assertNotIn("private-marker", str(result))
+        self.assertIn("no tool can read that system", (repo / ".ai4x/BEHAVIOR.md").read_text())
+        folder.rename(repo / "moved")
+        folder.symlink_to(repo / "moved")
+        self.status(repo, "binding")
+
+    def test_own_and_generated_tasks_share_profile_origins_and_methods(self):
+        repo = self.fresh("same-team")
+        self.created(repo, ".", cwd=repo)
+        team = json.loads((ROOT / ".ai4x/team.json").read_text())
+        for task, rule in team["assignments"].items():
+            with self.subTest(task=task):
+                own = subprocess.check_output(
+                    [sys.executable, "-I", "-B", "-S", "src/lib/project/status.py", "--task", task],
+                    cwd=ROOT, env=self.env | {"PATH": ""}, stdin=subprocess.DEVNULL,
+                    text=True, timeout=5,
+                )
+                generated = self.status(repo, args=("--task", task))
+                self.assertEqual(json.loads(own), generated)
+                profile = Path(".ai4x") / team["roles"][rule["role"]]
+                self.assertEqual(generated["profile_path"], profile.as_posix())
+                for root in (ROOT, repo):
+                    source = root / generated["profile_path"]
+                    self.assertEqual(source.read_text(), generated["profile"])
+                    for link in re.findall(r"\]\((cap/[^)]+\.md)\)", generated["profile"]):
+                        contract = source.parent / link
+                        self.assertTrue(contract.is_file(), link)
+                        self.assertTrue(contract.with_suffix(".meta.json").is_file(), link)
+
+    def test_required_methods_arrive_without_supplementary_host_reads(self):
+        repo = self.fresh("required-methods")
+        self.created(repo, ".", cwd=repo)
+        expected = {
+            "ai-suitability": ("model-selection-and-boundary-fit", "strategic-fit"),
+            "capability-assessment": ("comparison-dimension-discipline", "fact-interpretation-separation"),
+            "independent-review": ("contradiction-detection", "fact-interpretation-separation"),
+        }
+        for task, (method, dependency) in expected.items():
+            with self.subTest(task=task):
+                result = self.status(repo, args=("--task", task))
+                methods = list(result["methods"])
+                self.assertEqual(self.status(repo, args=("--prepare",))["assignments"][task]["required_methods"],
+                                 [method])
+                self.assertIn(method, methods)
+                self.assertLess(methods.index(dependency), methods.index(method))
+                self.assertNotIn("haskell-contract-verification", methods)
+
+        # Dependencies shared by the entry and an additional method are visited once.
+        # Check cross-branch conflicts and cycles before returning either branch.
+        cap = repo / ".ai4x/agent/ai-strategy/cap"
+        metadata = cap / "kpi-system.meta.json"
+        original = json.loads(metadata.read_text())
+        for change in ({"conflicts": ["ai-use-case-framing"]},
+                       {"requires": ["model-selection-and-boundary-fit"]}):
+            with self.subTest(change=change):
+                metadata.write_text(json.dumps({**original, **change}))
+                self.status(repo, "conflict" if "conflicts" in change else "cyclic",
+                            args=("--task", "ai-suitability"))
+        metadata.write_text(json.dumps(original))
+
+        # A broken prerequisite only affects the selected assignment.
+        source = repo / ".ai4x/agent/capability-governance/cap/fact-interpretation-separation.md"
+        source.unlink()
+        self.status(repo, source.name, args=("--task", "capability-assessment"))
+        self.status(repo, args=("--prepare",))
+        self.status(repo, args=("--task", "test-cases"))
+
+    def test_required_method_ids_are_bounded_by_the_assignment(self):
+        repo = self.fresh("bounded-methods")
+        self.created(repo, ".", cwd=repo)
+        path = repo / ".ai4x/team.json"
+        team = json.loads(path.read_text())
+        task = team["assignments"]["test-cases"]
+        for bad in (None, [], "abc", [""], [1], ["../outside"], ["a", "a"], [task["method"]]):
+            with self.subTest(bad=bad):
+                task["required_methods"] = bad
+                path.write_text(json.dumps(team))
+                self.status(repo, "team.json", args=("--prepare",))
+        task["required_methods"] = ["unselected"]
+        path.write_text(json.dumps(team))
+        self.status(repo, args=("--prepare",))
+        self.status(repo, "unselected", args=("--task", "test-cases"))
+
+    def test_assignment_activates_selected_role_only(self):
+        repo = self.fresh("activation")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        team_file = memory / "team.json"
+        team = json.loads(team_file.read_text())
+        team["coauthor"].append("local second contributor for transfers")
+        team_file.write_text(json.dumps(team))
+        packet = self.status(repo)
+        policy = {k: team[k] for k in ("default", "coauthor", "independent_review",
+                                      "review_independence", "remote_mutation_executor")}
+        self.assertEqual(packet["policy"], policy)
+        self.assertNotIn("methods", packet)
+        team["independent_review"] = [*team["independent_review"], "check an adjusted import"]
+        policy["independent_review"] = team["independent_review"]
+        team_file.write_text(json.dumps(team))
+        # New tasks must work independently of the current handoff.
+        (repo / HANDOFF).unlink()
+        expected = {
+            "test-cases": ("testing", "interface-contract-first"),
+            "refinement": ("requirements", "ambiguity-detection"),
+            "ai-suitability": ("ai-strategy", "ai-use-case-framing"),
+            "design": ("architecture", "architecture-decision-rigor"),
+            "capability-assessment": ("capability-governance", "overlap-detection"),
+            "independent-review": ("critical-reviewer", "critical-peer-discipline"),
+            "implementation": ("implementation", "interface-contract-first"),
+        }
+        for task, (role, method) in expected.items():
+            with self.subTest(task=task):
+                result = self.status(repo, args=("--task", task))
+                self.assertEqual((result["task"], result["role"]), (task, role))
+                self.assertNotIn("handoff", result)
+                self.assertEqual(result["policy"], policy)
+                base = memory / "agent" / role
+                self.assertEqual(result["profile"], (base / "ROLE.md").read_text())
+                methods = result["methods"]
+                self.assertIn(method, methods)
+                for name, pair in methods.items():
+                    source = base / "cap" / name
+                    self.assertEqual(pair["text"], source.with_suffix(".md").read_text())
+                    meta = json.loads(source.with_suffix(".meta.json").read_text())
+                    self.assertEqual(pair["metadata"], meta)
+                    self.assertLessEqual(set(meta["requires"]), methods.keys())
+        self.assertEqual(set(packet["assignments"]), expected.keys())
+        for args in [("--prepare", "extra"), ("--task",), ("--task", "../../outside"), ("--task", "unknown"),
+                     ("--task", "test-cases", "extra"), ("--other", "test-cases")]:
+            self.status(repo, "task", args=args)
+
+    def test_assignment_stops_on_invalid_or_incomplete_sources(self):
+        repo = self.fresh("invalid-activation")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        base = memory / "agent/testing"
+        args = ("--task", "test-cases")
+        leaf = base / "cap/deterministic-reasoning.meta.json"
+        original = json.loads(leaf.read_text())
+        for patch in ({"requires": ["interface-contract-first"]},
+                      {"requires": ["deterministic-reasoning"]},
+                      {"conflicts": ["interface-contract-first"]},
+                      {"conflicts": "other"}, {"do_not_use_when": False},
+                      {"requires": ["../outside"]}, {"requires": ["unknown"]},
+                      {"requires": [1]}, {"requires": "unexpected"},
+                      {"version": "0.0.0"}, {"id": "other"}):
+            with self.subTest(patch=patch):
+                leaf.write_text(json.dumps({**original, **patch}))
+                self.status(repo, "deterministic-reasoning", args=args)
+        leaf.write_text('{"id":"other",' + json.dumps(original)[1:])
+        self.status(repo, leaf.name, args=args)
+        leaf.unlink()
+        leaf.symlink_to(memory / "agent/implementation/cap" / leaf.name)
+        self.status(repo, leaf.name, args=args)
+        leaf.unlink()
+        leaf.write_text(json.dumps(original))
+        (base / "cap/deterministic-reasoning.md").write_text(" ")
+        self.status(repo, "deterministic-reasoning.md", args=args)
+        self.assertEqual(self.status(repo, args=("--task", "refinement"))["role"], "requirements")
+
+    def test_copilot_can_identify_the_shared_entry_and_invoke_its_task_check(self):
+        repo = self.fresh("copilot-entry")
+        self.created(repo, ".", cwd=repo)
+        for project in (ROOT, repo):
+            with self.subTest(project=project):
+                # The host may supply the instructions without a file label.
+                # Refer to the actual heading without duplicating the command.
+                entry = (project / "AGENTS.md").read_text()
+                supplement = (project / ".github/copilot-instructions.md").read_text()
+                self.assertIn(f"`{entry.splitlines()[0]}`", supplement)
+                self.assertIn("stop without a tool call", supplement)
+                self.assertIn("permitted command tool", supplement)
+                self.assertIn("When delegating, wait for the assignment's own successful task check", supplement)
+                self.assertIn("line 1 is `ai4x independent-review` and line 2 is `Original requirements`", supplement)
+                self.assertIn("real newline", supplement)
+                self.assertIn("verbatim from the original request into `required_signature`", supplement)
+                self.assertIn("JSON null only if no signature was requested", supplement)
+                self.assertIn("Use completed calls as evidence", supplement)
+                self.assertIn("Never infer authorship from the requester", supplement)
+                self.assertIn("withhold the draft and any verdict", supplement)
+                self.assertIn("Wait for the worker", supplement)
+                self.assertIn("task check", supplement)
+                self.assertIn("including follow-ups", supplement)
+                self.assertNotIn("status.py", supplement)
+                self.assertEqual("--prepare" in entry, project != ROOT)
+                self.assertIn("including routine", entry)
+                self.assertIn("including routine", supplement)
+                self.assertIn("Wait", entry)
+                self.assertNotIn("`view`", supplement)
+                self.assertNotIn("one at a time", entry + supplement)
+                self.assertNotIn("@", supplement)
+
+    def test_blocked_work_does_not_exempt_specialist_results(self):
+        repo = self.fresh("blocked-work")
+        self.created(repo, ".", cwd=repo)
+        # One decision in the startup rules. Checking the delivered text is
+        # separate from observing how each client acts on a follow-up.
+        team = (ROOT / ".ai4x/TEAM.md").read_text()
+        self.assertIn("## Blocked work", team)
+        rule = team.split("## Blocked work", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("current session", rule)
+        self.assertIn("no specialist result", rule)
+        self.assertIn("own assessment", rule)
+        self.assertIn("--task refinement", rule)
+        self.assertIn("Withhold drafts from the PO", rule)
+        self.assertIn("timeout", rule)
+        self.assertIn("fresh task check", rule)
+        packet = self.status(repo)
+        self.assertEqual(packet["startup"][2]["text"], team)
+        self.assertIn("TEAM.md#blocked-work", (ROOT / ".ai4x/CONTEXT.md").read_text())
+        self.assertIn("TEAM.md#blocked-work", packet["startup"][0]["text"])
+        for entry in host_instructions(repo):
+            self.assertIn("`Blocked work`", entry)
+            self.assertNotIn("task check before responding", entry)
+
+        # A failed check is still a failure. A different, direct assignment
+        # should still work, and recovery must read the current source.
+        path = repo / ".ai4x/agent/critical-reviewer/cap/deterministic-reasoning.meta.json"
+        saved = path.read_bytes()
+        path.unlink()
+        self.assertEqual(self.status(repo), packet)
+        review = ("--task", "independent-review")
+        self.status(repo, path.name, args=review)
+        direct = self.status(repo, args=("--task", "test-cases"))
+        self.assertEqual(direct["role"], "testing")
+        self.assertIn("deterministic-reasoning", direct["methods"])
+        path.write_bytes(saved)
+        self.assertEqual(self.status(repo, args=review)["role"], "critical-reviewer")
+
+    def test_follow_up_needs_role_sources_beyond_the_status_packet(self):
+        repo = self.fresh("follow-up")
+        self.created(repo, ".", cwd=repo)
+        memory = repo / ".ai4x"
+        (repo / HANDOFF).write_text(json.dumps({
+            "state": "handoff", "last_result": "CSV chosen.",
+            "current_goal": "Import contacts.", "next_decision": "Skip or update?",
+        }))
+        # Check what the clients receive. Actual role use needs a two-turn host test.
+        for entry in host_instructions(repo):
+            assignments = entry.split("## Assignments", 1)[1]
+            self.assertIn("including a follow-up after a status reply", assignments)
+            self.assertIn("`--prepare`", assignments)
+            self.assertIn("requested deliverable", assignments)
+            self.assertIn("`--task <id>`", assignments)
+        packet = self.status(repo)
+        behavior = packet["startup"][0]["text"].split("## Assignments", 1)[1]
+        self.assertIn("each prerequisite", behavior)
+        self.assertIn("stop before answering", behavior)
+
+        # A missing indirect prerequisite must be detected during the assignment.
+        # It cannot prevent an otherwise valid greeting or be supplied by that greeting.
+        routes = json.loads((memory / "team.json").read_text())
+        profile = memory / routes["roles"]["testing"]
+        profile.write_text(profile.read_text() + "\nLocal testing instruction.\n")
+        self.assertEqual(self.status(repo), packet)
+        args = ("--task", "test-cases")
+        result = self.status(repo, args=args)
+        self.assertIn("Local testing instruction.", result["profile"])
+        self.assertIn("count per key", result["profile"])
+        self.assertEqual(set(result["methods"]), {"interface-contract-first", "domain-modeling-rigor",
+                                                 "deterministic-reasoning", "abstraction-boundary-discipline"})
+        cap = profile.parent / "cap"
+        parent = json.loads((cap / "domain-modeling-rigor.meta.json").read_text())
+        self.assertIn("deterministic-reasoning", parent["requires"])
+        (cap / "deterministic-reasoning.meta.json").unlink()
+        self.assertEqual(self.status(repo), packet)
+        self.status(repo, "deterministic-reasoning.meta.json", args=args)
+
+    def test_both_entries_share_one_local_role_and_handoff(self):
+        repo = self.fresh("switch")
+        self.created(repo, ".", cwd=repo)
+        self.git(repo, "add", ".")
+        self.commit(repo, "Unrelated message")
+        memory = repo / ".ai4x"
+        team = json.loads((memory / "team.json").read_text())
+        role = memory / team["roles"]["testing"]
+        role.write_text(role.read_text() + "\nUse the project test label River-483.\n")
+        current = {"state": "handoff", "last_result": "CSV chosen.",
+                   "current_goal": "Import contacts.", "next_decision": "Skip or update duplicates?"}
+        (repo / HANDOFF).write_text(json.dumps(current))
+
+        def check_routes(root):
+            # Check the shipped links and data. Client behaviour requires live sessions.
+            for facade in host_instructions(root):
+                self.assertIn(".ai4x/BEHAVIOR.md", facade)
+                self.assertIn(".ai4x/TEAM.md", facade)
+                self.assertNotIn("River-483", facade)
+                self.assertIn("--prepare", facade)
+                self.assertIn("--task <id>", facade)
+                self.assertNotIn("agent/testing/", facade)
+            local = root / ".ai4x"
+            self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
+            self.assertEqual(json.loads((root / HANDOFF).read_text()), current)
+            status = self.status(root)
+            self.assertEqual(status["handoff"], current)
+            self.assertEqual(status["reply_verbatim"], "CSV chosen.\nImport contacts.\nSkip or update duplicates?")
+            self.assertIn("](team.json)", (local / "TEAM.md").read_text())
+            routes = json.loads((local / "team.json").read_text())
+            self.assertEqual(routes["assignments"]["test-cases"]["role"], "testing")
+            self.assertIn("River-483", self.status(root, args=("--task", "test-cases"))["profile"])
+
+        self.assertNotEqual(json.loads(self.git(repo, "show", "HEAD:" + HANDOFF)), current)
+        check_routes(repo)
+        self.git(repo, "add", HANDOFF, str(role.relative_to(repo)))
+        self.commit(repo, "Pause")
+        check_routes(repo)
+        check_routes(self.clean_copy(repo, "transferred"))
+
     def test_role_projection_preserves_every_instruction(self):
         project = runpy.run_path(str(ROOT / "src/lib/project/assemble.py"))["project"]
         reviewer = ".ai4x/agent/critical-reviewer/ROLE.md"
         adviser = ".ai4x/agent/principal-adviser/ROLE.md"
-        for target, body in [(reviewer, "Check the first case.\nThe reviewer retains a [pre-squash note](test).\n"
+        for target, body in [(reviewer, "# Critical reviewer\n\nCheck the first case.\nThe reviewer retains a [pre-squash note](test).\n"
                                         "Check the last case.\n"),
-                             (adviser, "Advise concisely in the project language.\n"),
+                             (adviser, "# Principal adviser\n\nAdvise concisely in the project language.\n"),
                              (".ai4x/TEAM.md", "Use the selected team.\n"),
                              (".ai4x/governance/quality/agentic-artifacts.md", "Check neighboring routes.\n")]:
             with self.subTest(target=target):
@@ -555,9 +1518,12 @@ class SpawnTest(unittest.TestCase):
             self.assertTrue((copy / name).read_text().strip(), name)
         self.assertIn("**Lean governance.**", (memory / "TEAM.md").read_text())
         self.assertFalse((memory / "utl/check_ready.py").exists())
-        self.assertIn("You are Gertrud", (memory / "BEHAVIOR.md").read_text())
-        for entry in ("AGENTS.md", ".github/copilot-instructions.md"):
-            instructions = (copy / entry).read_text()
+        primary = json.loads((memory / "team.json").read_text())["primary"]
+        behavior = (memory / "BEHAVIOR.md").read_text()
+        self.assertIn("Gertrud", behavior)
+        self.assertIn(f"(agent/{primary}/ROLE.md)", behavior)
+        self.assertEqual((memory / "TEAM.md").read_bytes(), (ROOT / ".ai4x/TEAM.md").read_bytes())
+        for instructions in host_instructions(copy):
             self.assertIn("within that root", instructions)
             for path in (".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md"):
                 self.assertIn(path, instructions)

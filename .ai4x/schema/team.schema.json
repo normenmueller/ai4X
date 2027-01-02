@@ -68,44 +68,51 @@
     },
     "assignments": {
       "type": "object",
-      "additionalProperties": false,
       "required": [
-        "AI suitability, model and tool limits, fallback",
-        "Domain boundaries, architecture decisions",
-        "Capability admission proposals, portfolio health and lifecycle",
-        "Independent challenge of a proposal or revision",
-        "Implementation against accepted criteria",
-        "Epic and Story refinement, testable requirements",
-        "Behavior-first verification, regression coverage"
+        "ai-suitability",
+        "design",
+        "capability-assessment",
+        "independent-review",
+        "implementation",
+        "refinement",
+        "test-cases"
       ],
-      "properties": {
-        "AI suitability, model and tool limits, fallback": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Domain boundaries, architecture decisions": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Capability admission proposals, portfolio health and lifecycle": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Independent challenge of a proposal or revision": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Implementation against accepted criteria": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Epic and Story refinement, testable requirements": {
-          "type": "string",
-          "pattern": "\\S"
-        },
-        "Behavior-first verification, regression coverage": {
-          "type": "string",
-          "pattern": "\\S"
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+      },
+      "minProperties": 7,
+      "maxProperties": 7,
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "deliverable",
+          "role",
+          "method"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "deliverable": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "required_methods": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+            }
+          },
+          "method": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          }
         }
       }
     },

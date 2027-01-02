@@ -14,7 +14,7 @@ Use [work authority](governance/work-authority.md) for risk and allowed effects.
 
 ## Principles
 
-- For product design and review, start with the [eight Design Principles](../README.md#principles). Apply [product rules](context/need-to-capability.md#product-identity) to ai4X and its constellations. Make work discoverable, executable and verifiable by agents. Explain intent, effects, risks and decisions in plain language.
+- For product design and review, start with the [eight design principles](../doc/principles.md). Apply [product rules](context/need-to-capability.md#product-identity) to ai4X and its constellations. Make work discoverable, executable and verifiable by agents. Explain intent, effects, risks and decisions in plain language.
 - Keep agent instructions exclusively in [Project Memory](context/project.md). Load them on demand. Apply [artifact review](governance/quality/agentic-artifacts.md) to changes and regressions, and [baseline review](governance/quality/baseline.md) before adoption or reboot closure.
 - Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Check every tracked `.ai4x/` change against relevant Corpus contracts for overlap, drift and reusable lessons. Keep local decisions local. Apply transferable changes within scope or raise them separately. Route [working agreements](governance/work-authority.md#record-a-working-agreement-during-a-story) to their owner.
 - Apply [Lean governance](TEAM.md#direct-work) to rules, checks and structure. Require a concrete error prevented, check enabled, reading saved or complexity removed. Scale verification to risk while preserving correctness.
@@ -26,7 +26,7 @@ On request, [prepare the handover](operation/session-continuity.md#prepare-in-th
 
 ## Cold Start
 
-On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Live Issue, board and PR facts override notes. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
+On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. On failure report the reason and stop. Use only the returned profile and evidence. Read `work` in focus order. Returned live facts override notes. Never probe separately. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report progress, gaps, owners and the next supported step. Wait without further calls. A greeting permits no writes or execution.
 
 ## Navigation
 
