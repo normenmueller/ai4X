@@ -4,7 +4,7 @@ Draft for review.
 
 Review refined requirements or architecture before implementation when the workflow calls for it. Before merge, an independent reviewer checks the current implementation, tests and acceptance contract. Name the revision, affected components and evidence inspected.
 
-Give the reviewer the original criteria, including any required signature verbatim, separately from the exact proposal or a readable immutable revision. Compare expected and actual names and behavior. If either input is insufficient, report the gap and withhold the verdict.
+Give the reviewer the original criteria, including any required signature verbatim, separately from the exact proposal or a readable immutable revision. Make the required signature a separate input. Explicitly record when none was specified. Never infer it from the candidate. Compare expected and actual names and behavior. If either input is insufficient, report the gap and withhold the verdict.
 
 For a new or stricter rule, check which concrete mistake it prevents, whether a simpler safeguard would work and whether the benefit justifies the effort and the risk of blocking valid work. Use the existing review.
 

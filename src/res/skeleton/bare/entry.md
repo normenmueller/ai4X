@@ -10,7 +10,7 @@ If trust, permission, Python or a complete successful JSON result is missing, re
 
 ## Assignments
 
-For every new task or question, including routine edits in chat, first run the command above with `--prepare` alone. Wait for success before replying or acting. Apply the returned `startup` texts in order, adviser `profile`, `assignments` and `policy`. Never request separate startup reads or saved work. For a resumption use the status result. For a follow-up reuse current guidance. Prepare again if missing or changed.
+For every other new task or question, including routine edits in chat, first run the command above with `--prepare` alone. Wait for success before replying or acting. Apply the returned `startup` texts in order, adviser `profile`, `assignments` and `policy`. Never request separate startup reads or saved work. For a resumption use the status result. For a follow-up reuse current guidance. Prepare again if missing or changed.
 
 As primary agent, apply the team's `Blocked work` rule after startup. Before specialist work or dispatch, make a fresh task call yourself in this turn, including a follow-up after a status reply. A greeting never activates a specialist.
 

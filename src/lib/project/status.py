@@ -216,7 +216,33 @@ def _assignment(team, task, *, self_contained=False):
             "deliverable": rule["deliverable"]}
 
 
-def delegation(task=None):
+class ReviewBriefError(ValueError):
+    """Only fixed field diagnostics may reach the caller."""
+
+
+def check_review_brief(brief):
+    """Inspect a copy. The original brief travels unchanged."""
+    if not nonblank(brief):
+        raise ReviewBriefError("Missing review brief.")
+    heading, _, body = brief.replace("\r\n", "\n").partition("\n")
+    if heading != "Original requirements":
+        raise ReviewBriefError("Start the brief with Original requirements.")
+    header, _, rest = body.partition("\n")
+    try:
+        fields = json.loads(header, object_pairs_hook=unique_fields, parse_constant=reject_constant)
+    except (ValueError, RecursionError):
+        fields = None
+    if (not isinstance(fields, dict) or set(fields) != {"required_signature"}
+            or (fields["required_signature"] is not None and not nonblank(fields["required_signature"]))):
+        raise ReviewBriefError("Below Original requirements, supply one JSON object with only "
+                               "required_signature as a nonblank string or null if unspecified.")
+    # Match the first heading even if the criteria are missing.
+    criteria, _, subject = ("\n" + rest).partition("\nReview subject\n")
+    if not nonblank(criteria) or not nonblank(subject):
+        raise ReviewBriefError("Supply criteria and a separate Review subject with content.")
+
+
+def delegation(task=None, *, brief=None):
     """Read the current project contract afresh. Never reconstruct it from a chat.
 
     A receiver without tools needs the resolved assignment in the same transfer.
@@ -235,6 +261,8 @@ def delegation(task=None):
     parts.append(".ai4x/coordination/collaboration.md\n" + read("coordination/collaboration.md"))
     if task is not None:
         result = _assignment(team, task, self_contained=True)
+        if result["role"] == "critical-reviewer":
+            check_review_brief(brief)
         for name in ROLE_GUIDANCE.get(result["role"], ()):
             parts.append(".ai4x/" + name + "\n" + read(name))
         parts.append("Current task check\n" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))

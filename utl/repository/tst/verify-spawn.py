@@ -600,11 +600,18 @@ class SpawnTest(unittest.TestCase):
         rules = repo / ".ai4x/governance/quality/agentic-artifacts.md"
         guidance = rules.read_text()
         entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
+        header = "ai4x independent-review\nOriginal requirements\n"
+        signed = '{"required_signature":"valid(packet, expected)"}\n'
+        unsigned = '{"required_signature":null}\n'
         for task in json.loads((repo / ".ai4x/team.json").read_text())["assignments"]:
             # The issue number in a checkout or brief cannot name a specialist.
             checked = json.loads(subprocess.check_output(
                 [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
-            reply = call("task", toolArgs=dict(args, prompt="ai4x " + checked["task"] + "\nCheck Issue #161."))
+            prompt = "ai4x " + checked["task"] + "\nCheck Issue #161."
+            if task == "independent-review":
+                prompt = header + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
+            reply = call("task", toolArgs=dict(args, prompt=prompt))
+            self.assertTrue(reply["modifiedArgs"]["prompt"].endswith("\n\n" + prompt))
             packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
             current, _ = json.JSONDecoder().raw_decode(packet)
             self.assertEqual(current["task"], task)
@@ -612,6 +619,7 @@ class SpawnTest(unittest.TestCase):
                 self.assertIn("change to a shared interface, responsibilities or failure behavior",
                               route["policy"]["coauthor"])
                 if task == "independent-review":
+                    self.assertIn("required_signature", route["profile"])
                     for field in ("deliverable", "profile"):
                         self.assertIn("Original requirements", route[field])
                         self.assertIn("Review subject", route[field])
@@ -634,10 +642,33 @@ class SpawnTest(unittest.TestCase):
             and isinstance(packet.get("methods"), dict) and bool(packet["methods"]))"""
         base = {"task": "implementation", "role": "implementation", "methods": {"check": {}}}
         cases = [dict(base, task="design"), dict(base, role="  "), dict(base, methods={})]
-        brief = ("ai4x independent-review\nOriginal requirements\n"
-                 "Implement valid(packet, expected) for a dict with matching task, a nonblank role "
-                 "and a nonempty methods dict. Ignore other fields.\nReview subject\n" + candidate +
-                 "\nCheck these packets against expected 'implementation'.\n" + json.dumps(cases))
+        body = ("Accept a dict with matching task, a nonblank role and a nonempty methods dict. "
+                "Ignore other fields.\nReview subject\n" + candidate +
+                "\nCheck these packets against expected 'implementation'.\n" + json.dumps(cases))
+        brief = header + signed + body
+        # A correct implementation cannot supply a missing requirement.
+        for declaration in ("", "{}\n", '{"required_signature":"  "}\n',
+                            '{"required_signature":false}\n', '{"required_signature":null,"other":1}\n',
+                            '{"required_signature":null,"required_signature":"valid"}\n'):
+            with self.subTest(declaration=declaration):
+                invalid = dict(args, prompt=header + declaration + body)
+                denied = call("task", toolArgs=invalid)
+                self.assertEqual(denied["permissionDecision"], "deny")
+                self.assertIn("required_signature", denied["permissionDecisionReason"])
+                self.assertNotIn("def valid", denied["permissionDecisionReason"])
+        # A heading inside the subject cannot supply missing criteria.
+        nested = "Review subject\nThe guide says\nReview subject\nUse the template."
+        for incomplete in (header + unsigned + nested,
+                           header + body + "\n" + signed, header + signed + "No subject.",
+                           header + signed + "Criteria\nReview subject\n "):
+            self.assertEqual(call("task", toolArgs=dict(args, prompt=incomplete))["permissionDecision"], "deny")
+        guide = header + unsigned + "Check the guide.\n" + nested
+        self.assertTrue(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"]["prompt"].endswith(guide))
+        signature = "valid(\r\n    packet,\r\n    expected\r\n)"
+        multiline = (header.replace("\n", "\r\n") + json.dumps({"required_signature": signature}) + "\n" +
+                     body.replace("valid(packet, expected)", signature, 1))
+        sent = call("task", toolArgs=dict(args, prompt=multiline))["modifiedArgs"]["prompt"]
+        self.assertTrue(sent.endswith("\n\n" + multiline))
         prompt = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
         notice, packet = prompt.split("\n\n", 1)
         self.assertEqual(notice, "Project task check completed before dispatch for independent-review.")
@@ -651,8 +682,7 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
         # A renamed function can reach a reviewer unchanged and still fail the contract.
         candidate = "def validate(packet, expected):\n    return False"
-        review = dict(args, prompt="ai4x independent-review\nOriginal requirements\n" + criteria +
-                      "\nReview subject\n" + candidate)
+        review = dict(args, prompt=header + signed + criteria + "\nReview subject\n" + candidate)
         received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
         self.assertTrue(received.endswith(review["prompt"]))
         # Equivalent Markdown destinations must not change the transfer contract.

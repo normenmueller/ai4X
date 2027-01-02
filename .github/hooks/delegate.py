@@ -41,8 +41,11 @@ def prepare():
     line, _, brief = prompt.partition("\n")
     if not line.startswith("ai4x ") or not brief.strip():
         raise ValueError("missing task or brief")
-    task = line[5:]
-    context = shared["delegation"](task)
+    task = line[5:-1] if line.endswith("\r") else line[5:]
+    try:
+        context = shared["delegation"](task, brief=brief)
+    except shared["ReviewBriefError"] as error:
+        return dict(permissionDecision="deny", permissionDecisionReason=f"Stop. {error}")
     notice = f"Project task check completed before dispatch for {task}."
     return {"modifiedArgs": dict(args, mode="sync", prompt="\n\n".join((notice, context, prompt)))}
 
