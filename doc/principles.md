@@ -10,13 +10,13 @@
 | --- | --- |
 | **Need-first** | Describe what you want to achieve and how you will recognize success. Clarifying the need may be enough. |
 | **Capability-based** | Choose the knowledge and tools each role needs for that outcome. Explain why each belongs in the [proposed team](usp.md#from-a-human-need-to-an-agentic-constellation). |
+| **[Self-applicable](system-design/project-architecture/operating-model.md#how-ai4x-applies-the-same-principle)** | Use ai4X to build and improve ai4X. We call this “Eat Your Own Dog Food” (`#eyodf`). |
 | **Agentic-first** | Give agents a clear entry point, enough context for the task and a way to check their work. |
+| **Agentic-facing** | Keep project instructions, rules and context written for agents exclusively in `.ai4x/`. Organize them by task so agents can find and use what they need without consulting human guides. |
+| **[Host-independent](system-design/project-architecture/host-adapters.md)** | Keep the roles, collaboration rules, workflow and decision rights when you switch to another compatible host. |
 | **Human-approvable** | Show reasons, evidence, uncertainty and risks so you can challenge a recommendation and decide for yourself. |
 | **[Typed separation of responsibilities](usp.md#typed-separation-of-responsibilities)** | AI interprets the request. Formal checks verify explicit rules. People retain their decision rights. |
 | **Lean governance**[^pmi][^lean-governance] | Make responsibilities explicit and match the effort of verification and review to the risk. |
-| **[Host-independent](system-design/project-architecture/host-adapters.md)** | Keep the roles, collaboration rules, workflow and decision rights when you switch to another compatible host. |
-| **[Self-applicable](system-design/project-architecture/operating-model.md#how-ai4x-applies-the-same-principle)** | Use ai4X to build and improve ai4X. We call this “Eat Your Own Dog Food” (`#eyodf`). |
-| **Agentic-facing** | Keep project instructions, rules and context written for agents exclusively in `.ai4x/`. Organize them by task so agents can find and use what they need without consulting human guides. |
 
 ### How Agentic-first and Agentic-facing work together
 
