@@ -481,7 +481,9 @@ assert "`AGENTS.md`" in copilot and "stop without a tool call" in copilot
 assert not any(line.lstrip().startswith("@") for line in copilot.splitlines())
 startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
 assert "`cat " + " ".join(startup) + "`" in greeting
-assert "never a command" not in copilot
+assert "Skip this section on a greeting" in assignments
+assert "literal `cat` command in step 1" in copilot and "step 2 alone" in copilot
+assert "--prepare" not in copilot
 for name, text in (("Codex", shared), ("Copilot", copilot + "\n" + shared)):
     assert all(text.count(path) == 1 for path in startup), name
     assert sorted(startup, key=text.index) == startup, name
