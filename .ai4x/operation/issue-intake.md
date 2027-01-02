@@ -12,11 +12,30 @@ If the dedicated agent identity is demonstrably unavailable and the PO explicitl
 
 ## Classify Issues
 
-Use the [Issue label definitions](../../CONTRIBUTING.md#issue-labels) when classifying work in this repository. Classify by the expected result and evidence. A heading such as “Research question” is insufficient.
+Classify by the expected result and the main decision. Use the rules below independently of human guides. A heading such as “Research question” is insufficient.
 
-- Choose `kind:discovery` to clarify a need or identify options, `kind:evaluation` to judge known options against criteria, and `kind:research` to test a hypothesis for new knowledge or establish a formal result. Reviewing sources or running a trial can support any of these.
-- Choose the area by the main decision. Use `area:usage` for how people adopt or use ai4X in projects or preserve local practices during an update, `area:integration` for technical compatibility with a host or external system, and `area:distribution` for delivering, installing or upgrading the software.
-- Preserve unrelated labels when changing a classification. Check the result on GitHub. Keep board status, parent relationships, signals and implementation authority separate.
+| Kind | Choose when the result is |
+| --- | --- |
+| `kind:discovery` | A clearer need, problem or set of options |
+| `kind:evaluation` | An assessment of a known approach or comparison against criteria |
+| `kind:research` | New knowledge from testing a hypothesis or a formal result |
+| `kind:feature` | A new or improved capability |
+| `kind:bug` | A correction of defective behavior |
+| `kind:chore` | Maintenance, housekeeping or routine governance work |
+
+Reviewing sources or running a trial can support discovery, evaluation or research. Choose by what the evidence must establish.
+
+| Area | Main decision |
+| --- | --- |
+| `area:curation` | Match needs to capabilities and compose a team |
+| `area:governance` | Assign decision rights, controls or evidence requirements |
+| `area:integration` | Enable technical interoperability with hosts or external systems |
+| `area:usage` | Adopt ai4X, preserve local practices during updates or coordinate projects |
+| `area:distribution` | Package, release, install or upgrade the software |
+| `area:knowledge` | Help people find or understand information, including onboarding |
+| `area:portfolio` | Maintain, evolve or reuse Portfolio offerings |
+
+Classification grants no permission to edit, move or implement an Issue. For an authorized kind or area change, preserve all unrelated labels and verify the result on GitHub. Leave the board and native hierarchy unchanged. Preserve `level:epic` and `level:story` (hierarchy), `signal:cold-start` (session entry), `signal:deferred` (deferred Inbox decision) and `topic:tsr` (typed separation of responsibilities).
 
 ## Tracked changes
 
