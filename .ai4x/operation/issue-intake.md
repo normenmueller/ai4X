@@ -10,6 +10,33 @@ On an explicit request to record a new ai4X idea, check for an existing Issue. U
 
 If the dedicated agent identity is demonstrably unavailable and the PO explicitly requests a new ai4X idea, Gertrud may use the verified PO connection once for creation. Confirm identity and creation permission. Send only `repository_full_name` (`normenmueller/ai4X`), `title` and `body` to create the Issue. Include “Captured by Gertrud at the Product Owner’s request.” in the body. Verify routing read-only. This exception permits no other write, including labels, assignments, edits, repairs, decisions or transitions. Never count delegated activity as a personal PO decision. A mismatched or uncertain identity stops the operation.
 
+## Classify Issues
+
+Classify by the expected result and the main decision. Use the rules below independently of human guides. A heading such as “Research question” is insufficient.
+
+| Kind | Choose when the result is |
+| --- | --- |
+| `kind:discovery` | A clearer need, problem or set of options |
+| `kind:evaluation` | An assessment of a known approach or comparison against criteria |
+| `kind:research` | New knowledge from testing a hypothesis or a formal result |
+| `kind:feature` | A new or improved capability |
+| `kind:bug` | A correction of defective behavior |
+| `kind:chore` | Maintenance, housekeeping or routine governance work |
+
+Reviewing sources or running a trial can support discovery, evaluation or research. Choose by what the evidence must establish.
+
+| Area | Main decision |
+| --- | --- |
+| `area:curation` | Match needs to capabilities and compose a team |
+| `area:governance` | Assign decision rights, controls or evidence requirements |
+| `area:integration` | Enable technical interoperability with hosts or external systems |
+| `area:usage` | Adopt ai4X, preserve local practices during updates or coordinate projects |
+| `area:distribution` | Package, release, install or upgrade the software |
+| `area:knowledge` | Help people find or understand information, including onboarding |
+| `area:portfolio` | Maintain, evolve or reuse Portfolio offerings |
+
+Classification grants no permission to edit, move or implement an Issue. For an authorized kind or area change, preserve all unrelated labels and verify the result on GitHub. Leave the board and native hierarchy unchanged. Preserve `level:epic` and `level:story` (hierarchy), `signal:cold-start` (session entry), `signal:deferred` (deferred Inbox decision) and `topic:tsr` (typed separation of responsibilities).
+
 ## Tracked changes
 
 Use the same Issue. If it is in Inbox, wait for [PO admission](#triage). Refine admitted work before implementation and follow the [Story start rule](../governance/work-authority.md#start-a-story). A direct request or Backlog admission cannot replace Ready. If work began before admission, reconcile the actual result with the PO. Never backfill approval steps.

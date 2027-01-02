@@ -29,6 +29,10 @@ flowchart TD
 
 The [team rules](.ai4x/TEAM.md) identify when specialists or independent reviewers are needed. A Story stays in progress during technical review. The PO decides whether to accept the result.
 
+## Issue labels
+
+Use the [Issue label guide](doc/issue-labels.md) to choose a label by the outcome you expect and the part of ai4X it affects.
+
 ## Before changing code
 
 For repository checks, install the [JSON Schema dependency](utl/repository/requirements.txt) in an isolated Python environment. Run the checks in that environment or pass its interpreter to Make with `JSON_PYTHON`.
