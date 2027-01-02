@@ -10,7 +10,7 @@
 | --- | --- |
 | **Need-first** | Describe what you want to achieve and how you will recognize success. Clarifying the need may be enough. |
 | **Capability-based** | Choose the knowledge and tools each role needs for that outcome. Explain why each belongs in the [proposed team](usp.md#from-a-human-need-to-an-agentic-constellation). |
-| **Agentic-first** | Give agents a clear entry point, enough context for the task and a way to check their work. |
+| **Agentic-first** | Give agents a clear entry point, enough context for the task and a way to check their work. Keep all project instructions for agents in `.ai4x/`. Agents must be able to follow them without consulting human guides. |
 | **Human-approvable** | Show reasons, evidence, uncertainty and risks so you can challenge a recommendation and decide for yourself. |
 | **[Typed separation of responsibilities](usp.md#typed-separation-of-responsibilities)** | AI interprets the request. Formal checks verify explicit rules. People retain their decision rights. |
 | **Lean governance**[^pmi][^lean-governance] | Make responsibilities explicit and match the effort of verification and review to the risk. |
