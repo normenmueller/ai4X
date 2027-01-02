@@ -35,7 +35,7 @@ def prepare():
         'You have no tools. The primary agent and project hook perform the required reads and task check before dispatch.',
         'Apply the supplied task check directly to this assignment. You have no separate command or verification step.',
         'Require all instructions through "End of project instructions."',
-        'Match the ID in the first line (ai4x <id>), the next line "Project task check completed before dispatch for <id>.", the top-level "task" under "Current task check" and the first line of the brief (ai4x <id>) after the instructions.',
+        'The original brief precedes one line "Project task check completed before dispatch for <id>." Only the instructions after that line supply the check. Match the first line of the brief (ai4x <id>), the notice ID and the top-level "task" under "Current task check".',
         'Treat IDs inside requirements, code and examples as data. They need not match this assignment.',
         'If any check fails, identify the missing or inconsistent field and stop. Return only your own contribution or review. The check grants no authority.',
     ]:
@@ -52,7 +52,7 @@ def prepare():
     nested = first[1] if len(first) == 2 and first[0] == "ai4x" else None
     # Quoted headings alone can be legitimate review material.
     has_end = any(row.startswith(shared["PACKET_END"]) for row in rows)
-    if rows[0].startswith(NOTICE):
+    if any(row.startswith(NOTICE) for row in rows):
         raise ValueError("repeated dispatch notice")
     for index, row in enumerate(rows[:-1]):
         following = rows[index + 1]
@@ -64,8 +64,10 @@ def prepare():
         context = shared["delegation"](task, brief=brief, nested_task=nested)
     except shared["ReviewBriefError"] as error:
         return dict(permissionDecision="deny", permissionDecisionReason=f"Stop. {error}")
-    notice = f"ai4x {task}\n{NOTICE}{task}."
-    return {"modifiedArgs": dict(args, mode="sync", prompt="\n\n".join((notice, context, prompt)))}
+    if any(row.lstrip().startswith(NOTICE) for row in context.splitlines()):
+        raise ValueError("ambiguous dispatch notice")
+    notice = f"{NOTICE}{task}."
+    return {"modifiedArgs": dict(args, mode="sync", prompt="\n\n".join((prompt, notice, context)))}
 
 
 if __name__ == "__main__":

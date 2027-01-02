@@ -231,7 +231,7 @@ def check_review_brief(brief):
     """Inspect a copy. The original brief travels unchanged."""
     if not nonblank(brief):
         raise ReviewBriefError("Missing review brief.")
-    heading, _, body = brief.replace("\r\n", "\n").partition("\n")
+    heading, _, body = brief.replace("\r\n", "\n").lstrip("\n").partition("\n")
     if heading != "Original requirements":
         raise ReviewBriefError("Start the brief with Original requirements.")
     header, _, rest = body.partition("\n")

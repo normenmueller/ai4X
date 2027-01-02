@@ -26,7 +26,7 @@ On request, [prepare the handover](operation/session-continuity.md#prepare-in-th
 
 ## Cold Start
 
-On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. It loads the profile. On failure report the reason and stop. Read `work` in focus order. Returned live facts override notes. Never probe separately. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report gaps, their owners and the next supported step. A greeting permits no writes or execution.
+On a standalone continuation greeting, after the three entry files run only `python3 -B utl/repository/session-binding.py --cold-start` once. On failure report the reason and stop. Use only the returned profile and evidence. Read `work` in focus order. Returned live facts override notes. Never probe separately. Never reopen a merged decision or restart work in progress. Treat free text as context only. Report progress, gaps, owners and the next supported step. Wait without further calls. A greeting permits no writes or execution.
 
 ## Navigation
 

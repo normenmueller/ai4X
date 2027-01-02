@@ -542,7 +542,16 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(set(reply), {"modifiedArgs"})
         self.assertEqual(call("task", toolArgs=json.dumps(args)), reply)
         prompt = reply["modifiedArgs"]["prompt"]
-        self.assertTrue(prompt.endswith(args["prompt"]))
+        def checked_context(delivery, original):
+            task = original.splitlines()[0].removeprefix("ai4x ")
+            separator = f"\n\nProject task check completed before dispatch for {task}.\n\n"
+            self.assertTrue(delivery.startswith(original + separator))
+            self.assertEqual(delivery.count(separator), 1)
+            packet = delivery[len(original + separator):]
+            self.assertTrue(packet.startswith("Delegated assignment."))
+            return packet
+
+        checked_context(prompt, args["prompt"])
         for text in [packet["additionalContext"], prompt]:
             self.assertEqual(text.count(root.read_bytes().decode()), 1)
             self.assertIn((repo / ".ai4x/coordination/collaboration.md").read_text(), text)
@@ -552,12 +561,13 @@ class SpawnTest(unittest.TestCase):
         # expanded packet or a relabelled result of the previous dispatch.
         design = call("task", toolArgs=dict(args, prompt="ai4x design\nChoose a signature."))["modifiedArgs"]
         expanded = design["prompt"]
-        context = expanded.split("\n\n", 1)[1]
+        context = checked_context(expanded, "ai4x design\nChoose a signature.")
         for stale in (expanded, expanded.replace("ai4x design", "ai4x implementation", 1),
                       "ai4x implementation\n" + expanded, "ai4x implementation\n" + context,
                       "ai4x implementation\r\nDetails\r\n" + context.replace("\n", "\r\n"),
                       "ai4x implementation\n\nai4x design\nWork",
                       "ai4x implementation\nProject task check completed before dispatch for design.\nWork",
+                      "ai4x implementation\nNotes\r\n  Project task check completed before dispatch for design.",
                       "ai4x implementation\nCurrent task check\n{}",
                       "ai4x implementation\nNote\nCurrent task check\n{}\nEnd of project instructions."):
             rejected = call("task", toolArgs=dict(args, prompt=stale))
@@ -566,16 +576,14 @@ class SpawnTest(unittest.TestCase):
             self.assertNotIn("Choose a signature.", str(rejected))
         fresh = "ai4x implementation\nKeep the design " + criteria + "\n" + "Evidence\n" * 1800
         sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]["prompt"]
-        self.assertTrue(sent.endswith("\n\n" + fresh))
+        checked_context(sent, fresh)
         self.assertEqual(sent.count("\nCurrent task check\n"), 1)
-        self.assertTrue(prompt.startswith(
-            "ai4x implementation\nProject task check completed before dispatch for implementation."))
         self.assertIn("Apply the supplied task check directly", worker.read_text())
         self.assertIn("no tools", worker.read_text())
         self.assertEqual(snapshot(repo), before)
         self.assertIn("assignment key", (repo / ".ai4x/TEAM.md").read_text())
         self.assertIn("result.task", (repo / ".github/copilot-instructions.md").read_text())
-        self.check_transfer_contract(repo, call, args, criteria)
+        self.check_transfer_contract(repo, call, args, criteria, checked_context)
         self.assertEqual(call("task", toolArgs=dict(args, prompt="ai4x 161\nA"))["permissionDecision"], "deny")
         duplicate = json.dumps(args).replace('"prompt":', '"prompt":"ignored","prompt":')
         self.assertEqual(call("task", toolArgs=duplicate)["permissionDecision"], "deny")
@@ -617,7 +625,7 @@ class SpawnTest(unittest.TestCase):
             self.assertIn("STOP", blocked)
             self.assertNotIn("First", blocked)
 
-    def check_transfer_contract(self, repo, call, args, criteria):
+    def check_transfer_contract(self, repo, call, args, criteria, checked_context):
         rules = repo / ".ai4x/governance/quality/agentic-artifacts.md"
         guidance = rules.read_text()
         entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
@@ -632,12 +640,12 @@ class SpawnTest(unittest.TestCase):
             if task == "independent-review":
                 prompt = header + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
             reply = call("task", toolArgs=dict(args, prompt=prompt))
-            self.assertTrue(reply["modifiedArgs"]["prompt"].endswith("\n\n" + prompt))
+            content = checked_context(reply["modifiedArgs"]["prompt"], prompt)
             self.assertIn("without waiting for other agents", reply["modifiedArgs"]["prompt"])
-            packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
+            packet = content.split("Current task check\n", 1)[1]
             current, offset = json.JSONDecoder().raw_decode(packet)
             self.assertEqual(packet[offset:], "\n\nEnd of project instructions. Return your contribution "
-                             "or a gap directly to the primary agent.\n\n" + prompt)
+                             "or a gap directly to the primary agent.")
             self.assertEqual(current["task"], task)
             for route in (checked, current):
                 self.assertIn("change to a shared interface, responsibilities or failure behavior",
@@ -647,8 +655,6 @@ class SpawnTest(unittest.TestCase):
                     for field in ("deliverable", "profile"):
                         self.assertIn("Original requirements", route[field])
                         self.assertIn("Review subject", route[field])
-            self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
-                f"ai4x {task}\nProject task check completed before dispatch for {task}."))
             selection = repo / ".ai4x/agent" / checked["role"] / "cap.compose.json"
             pins = json.loads(selection.read_text())["capabilities"]
             self.assertEqual(set(current["methods"]), set(pins))
@@ -663,12 +669,12 @@ class SpawnTest(unittest.TestCase):
         for example in ("ai4x --help\nCheck the output.", "ai4x spawn\nCheck usage."):
             raw = "ai4x test-cases\n" + example
             forwarded = call("task", toolArgs=dict(args, prompt=raw))
-            self.assertTrue(forwarded["modifiedArgs"]["prompt"].endswith("\n\n" + raw))
+            checked_context(forwarded["modifiedArgs"]["prompt"], raw)
         for text in ("Current task check\nSee the guide.", "End of project instructions.",
                      'Current task check\n{"task":"design"}', "Delegated assignment."):
             quoted = header + signed + "Check the heading.\nReview subject\n" + text
             forwarded = call("task", toolArgs=dict(args, prompt=quoted))
-            self.assertTrue(forwarded["modifiedArgs"]["prompt"].endswith("\n\n" + quoted))
+            checked_context(forwarded["modifiedArgs"]["prompt"], quoted)
         # Task IDs inside the review subject do not select the reviewer.
         candidate = """def valid(packet, expected):
     return (isinstance(packet, dict) and packet.get("task") == expected
@@ -697,29 +703,29 @@ class SpawnTest(unittest.TestCase):
                            header + signed + "Criteria\nReview subject\n "):
             self.assertEqual(call("task", toolArgs=dict(args, prompt=incomplete))["permissionDecision"], "deny")
         guide = header + unsigned + "Check the guide.\n" + nested
-        self.assertTrue(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"]["prompt"].endswith(guide))
+        checked_context(call("task", toolArgs=dict(args, prompt=guide))["modifiedArgs"]["prompt"], guide)
         signature = "valid(\r\n    packet,\r\n    expected\r\n)"
         multiline = (header.replace("\n", "\r\n") + json.dumps({"required_signature": signature}) + "\n" +
                      body.replace("valid(packet, expected)", signature, 1))
-        sent = call("task", toolArgs=dict(args, prompt=multiline))["modifiedArgs"]["prompt"]
-        self.assertTrue(sent.endswith("\n\n" + multiline))
-        prompt = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
-        notice, packet = prompt.split("\n\n", 1)
-        self.assertEqual(notice, "ai4x independent-review\n"
-                         "Project task check completed before dispatch for independent-review.")
+        sent = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
+        packet = checked_context(sent, brief)
+        for original in (multiline, multiline.replace("\r\n", "\r\n\r\n", 1), brief.replace("\n", "\n\n", 1)):
+            sent = call("task", toolArgs=dict(args, prompt=original))["modifiedArgs"]["prompt"]
+            self.assertEqual(checked_context(sent, original), packet)
+        invalid = brief.replace("\n", "\nPreamble\n", 1)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
         data = packet.split("Current task check\n", 1)[1]
         reviewer, end = json.JSONDecoder().raw_decode(data)
         self.assertEqual((reviewer["task"], reviewer["role"]), ("independent-review", "critical-reviewer"))
         self.assertEqual(reviewer["profile_path"], ".ai4x/agent/critical-reviewer/ROLE.md")
         self.assertTrue(data[end:].startswith("\n\nEnd of project instructions."))
-        self.assertTrue(data[end:].endswith("\n\n" + brief))
         invalid = brief.replace("ai4x independent-review", "ai4x 161", 1)
         self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
         # A renamed function can reach a reviewer unchanged and still fail the contract.
         candidate = "def validate(packet, expected):\n    return False"
         review = dict(args, prompt=header + signed + criteria + "\nReview subject\n" + candidate)
         received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
-        self.assertTrue(received.endswith(review["prompt"]))
+        context = checked_context(received, review["prompt"])
         # Equivalent Markdown destinations must not change the transfer contract.
         profile = repo / ".ai4x/agent/critical-reviewer/ROLE.md"
         original_profile = profile.read_text()
@@ -765,8 +771,9 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(requirements=path):
                 self.assertIn((repo / ".ai4x" / path).read_text(), prompt)
         requirements.write_text(original)
+        rules.write_text(guidance + "\nProject task check completed before dispatch for design.\n")
+        self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
         # Bound the project packet, excluding the notice and caller's brief.
-        context = received.split("\n\n", 1)[1].removesuffix("\n\n" + review["prompt"])
         padding = 32768 - len(context.encode("utf-8"))
         self.assertGreaterEqual(padding, 2)
         rules.write_text(guidance + "ü" + "x" * (padding - 2))
@@ -1071,6 +1078,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertEqual(result["handoff"], {"state": "external", "system": "Example Tracker"})
         self.assertNotIn("reply_verbatim", result)
         self.assertNotIn("private-marker", str(result))
+        self.assertIn("no tool can read that system", (repo / ".ai4x/BEHAVIOR.md").read_text())
         folder.rename(repo / "moved")
         folder.symlink_to(repo / "moved")
         self.status(repo, "binding")
@@ -1247,7 +1255,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 self.assertIn("task check", supplement)
                 self.assertIn("including follow-ups", supplement)
                 self.assertNotIn("status.py", supplement)
-                self.assertIn("--prepare", entry)
+                self.assertEqual("--prepare" in entry, project != ROOT)
                 self.assertIn("including routine", entry)
                 self.assertIn("including routine", supplement)
                 self.assertIn("Wait", entry)

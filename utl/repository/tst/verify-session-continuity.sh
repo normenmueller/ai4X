@@ -474,23 +474,18 @@ option = "--cold-start"
 expected_command = f"python3 -B {reader} {option}"
 shared = (repo / "AGENTS.md").read_text()
 copilot = (repo / ".github/copilot-instructions.md").read_text()
-greeting, assignments = shared.split("## Assignments", 1)
-assert "--prepare" not in greeting and "--prepare" in assignments
-assert expected_command in greeting and expected_command not in assignments
 assert "`AGENTS.md`" in copilot and "stop without a tool call" in copilot
 assert not any(line.lstrip().startswith("@") for line in copilot.splitlines())
 startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]
-assert "`cat " + " ".join(startup) + "`" in greeting
-assert "Skip this section on a greeting" in assignments
-assert "literal `cat` command in step 1" in copilot and "step 2 alone" in copilot
-assert "--prepare" not in copilot
 for name, text in (("Codex", shared), ("Copilot", copilot + "\n" + shared)):
     assert all(text.count(path) == 1 for path in startup), name
-    assert sorted(startup, key=text.index) == startup, name
-    assert text.count(reader.name) == text.count(expected_command) == 1, name
-    assert text.index(startup[-1]) < text.index(expected_command), name
+    assert text.count("`cat " + " ".join(startup) + "`") == 1, name
+    assert all(token not in text for token in ("python3", "--prepare", option, "--task")), name
 behavior = (repo / ".ai4x/BEHAVIOR.md").read_text()
+context = (repo / ".ai4x/CONTEXT.md").read_text()
 assert [part for part in behavior.split("`")[1::2] if reader.name in part] == [expected_command]
+assert context.count("python3 -I -B -S src/lib/project/status.py --prepare") == 1
+assert expected_command not in context and "--prepare" not in behavior
 
 env = dict(os.environ, PATH=str(tmp / "bin") + os.pathsep + os.environ["PATH"],
            GH_TOKEN="ignored", GITHUB_TOKEN="ignored", GH_HOST="ignored", CALLS=str(calls))
