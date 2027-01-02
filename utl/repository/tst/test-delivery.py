@@ -133,6 +133,39 @@ class WorktreeTests(unittest.TestCase):
                 verify(topic)
             self.assertEqual(inventory(seed.parent), before)
 
+    def test_assignment_rejects_overlapping_registered_roots(self):
+        for primary, other in (("feat", None), ("trunk", "feat"), ("trunk", "feat/a/inner"),
+                               ("trunk", "feat/A/inner")):
+            with self.subTest(primary=primary, other=other), scratch_directory() as directory:
+                main = Path(directory) / primary
+                main.mkdir()
+                git(main, "init", "-q", "-b", "trunk")
+                git(main, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                    "commit", "-q", "--allow-empty", "-m", "base")
+                branch = "feat/a"
+                topic = main.parent / branch
+                if other == "feat":
+                    git(main, "worktree", "add", "-q", "-b", "doc/other", str(main.parent / other))
+                git(main, "worktree", "add", "-q", "-b", branch, str(topic))
+                if other in (None, "feat"):
+                    probe = subprocess.run([sys.executable, str(SCRIPT), "worktree", branch],
+                                           cwd=topic, capture_output=True, text=True)
+                    self.assertNotEqual(probe.returncode, 0)
+                    self.assertIn("overlap", probe.stderr)
+                    with self.assertRaisesRegex(delivery.GateError, "overlap"):
+                        with delivery.assigned_worktree(main, branch):
+                            pass
+                    continue
+                with delivery.assigned_worktree(main, branch) as verify:
+                    verify(topic)
+                    nested = main.parent / other
+                    git(main, "worktree", "add", "-q", "-b", "doc/other", str(nested))
+                    if nested.parent.samefile(topic):
+                        with self.assertRaisesRegex(delivery.GateError, "overlap"):
+                            verify(topic)
+                    else:
+                        verify(topic)  # Distinct directories on a case-sensitive filesystem.
+
     def test_assignment_rejects_detached_stale_and_replaced_checkout(self):
         with scratch_directory() as directory:
             main = Path(directory) / "trunk"

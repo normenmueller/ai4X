@@ -30,6 +30,11 @@ def run(*args):
     return result.stdout.rstrip("\n")
 
 
+def _contains(parent, child):
+    """Compare directory identities even when a volume treats case variants as aliases."""
+    return any(parent.samefile(path) for path in (child, *child.parents))
+
+
 def _registration(branch, primary=None, candidate=None):
     """Observe placement. A supplied primary anchors discovery outside the candidate."""
     prefix, separator, topic = branch.partition("/")
@@ -52,7 +57,12 @@ def _registration(branch, primary=None, candidate=None):
     require(candidate is None or Path(candidate) == expected, f"Expected checkout at {expected}")
     git = ("git", "-C", candidate if candidate is not None else ".")
     root = Path(run(*git, "rev-parse", "--show-toplevel")).resolve(strict=True)
-    require(root != main and root == expected, f"Expected registered sibling worktree at {expected}")
+    require(root == expected, f"Expected registered sibling worktree at {expected}")
+    for record in records:
+        if record is not matches[0]:
+            other = Path(record[0].removeprefix("worktree ")).resolve(strict=True)
+            require(not (_contains(root, other) or _contains(other, root)),
+                    f"Topic and registered worktree overlap: {other}")
     require(run(*git, "symbolic-ref", "HEAD") == f"refs/heads/{branch}", f"Expected checkout of {branch}")
     head = run(*git, "rev-parse", "--verify", "HEAD")
     require(f"HEAD {head}" in matches[0], "Checkout revision differs from registration")
