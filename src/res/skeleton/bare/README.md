@@ -24,10 +24,14 @@ Gertrud will confirm the team is available and ask about your goal. Ask Gertrud 
 
 Start the client in the project root. Gertrud coordinates each contributor directly. The Copilot worker has no tools and works from the supplied material. If the checks cannot run or the contribution cannot be verified, Gertrud should report the gap and stop that work.
 
+**v0.1 limitation.** When a task requires Architecture, Implementation and Testing together, GitHub Copilot CLI may stop after the design. Keep the checks enabled and withhold the draft. To continue, save a handoff, switch to Codex CLI in the same project and repeat the full original request.
+
 ## Switch between Codex CLI and GitHub Copilot CLI
 
 For local work, ask Gertrud to save a [handoff](.ai4x/coordination/handoff.json). Review the last result, current goal and next decision. Open the other client in the same folder and greet Gertrud again. This works with or without a commit. Gertrud summarizes the saved answers and waits for you.
 
 For a fresh checkout, review, stage and commit the files you want to transfer, including the handoff. Keep `AGENTS.md`, `.codex/`, `.github/` and `.ai4x/` together, including the [original template identity](.ai4x/release.json). Any commit message works. No remote or issue tracker is required.
+
+**Version Control** records changes in Git. **Issue Tracking** follows tasks and decisions. Adding a Git remote leaves local handoffs in place. Choose an Issue Tracking System (ITS) explicitly if you want to use an issue tracker. A remote grants no access to it.
 
 [Starter material and attribution](.ai4x/attribution.md)

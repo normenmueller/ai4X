@@ -20,6 +20,8 @@ The [ai4X concept](../need-to-capability/README.md) starts with a need and ident
 
 Ask Gertrud to save the handoff. Open the other client in the same folder and ask where you stand. The saved files carry the decision, even before a commit. For a fresh checkout, [include the handoff in the commit](../../spawn.md#switch-clients). Only saved project state travels with the files.
 
+**Version Control** records changes to project files. **Issue Tracking** keeps track of tasks, requirements, bugs and their status. A project can use Git with a GitHub remote and choose Jira as its Issue Tracking System (ITS). Adding a remote leaves local handoffs in effect. It neither selects an issue tracker nor grants access to one.
+
 On greeting, Gertrud checks the team and repeats the three saved sentences exactly. If you left the choice between skipping and updating duplicates open, switching clients should never introduce a third option.
 
 A follow-up asking for test cases needs the current Testing profile and methods. Asking which requirement is ambiguous instead calls for Requirements, even if your question mentions test cases.
@@ -35,6 +37,8 @@ A follow-up asking for test cases needs the current Testing profile and methods.
 Gertrud can correct a typo or run existing tests herself when the [team rules](../../../.ai4x/TEAM.md) allow it. Using a specialist’s method still counts as her own work. A requirement for another contributor takes priority, even for a small change.
 
 Suppose the importer must now report duplicate IDs to every caller. This changes a shared interface. An Architecture agent designs the contract, an Implementation agent implements it and a Testing agent derives new boundary cases from your requirements. The same division of work applies to changes in who owns a decision or what happens on failure. Gertrud coordinates the work, checks the combined result and tells you who contributed. Each specialist can send Gertrud a draft as soon as the necessary inputs arrive. Gertrud waits for all three contributions before sharing even a draft with you.
+
+In v0.1, use Codex CLI for this combination of three specialists. [GitHub Copilot CLI can stop after the design](host-adapters.md#three-specialists-in-copilot-cli). The team still needs every required contribution before it can share the draft.
 
 An [independent review](../../../.ai4x/coordination/collaboration.md) needs findings from someone who took no part in producing the work. That reviewer receives your original criteria separately from the exact draft. If you asked for `valid(packet, expected)` and the draft defines `validate(packet, expected)`, the reviewer can flag the name change even if the body works. The assignment must state the required signature or explicitly say none was requested. Missing evidence leaves the review open.
 

@@ -56,13 +56,15 @@ Keep the role paths in `.ai4x/team.json` and the matching first-level profile he
 
 When a task requires a separate contributor, the client can run local Python checks automatically. Inspect the scripts in `.codex/` and `.github/hooks/`, the Copilot worker in `.github/agents/` and the shared reader before you trust the project. In Codex, review the project hooks with `/hooks`. Start in the project root. See [delegation and its limits](system-design/project-architecture/host-adapters.md#delegating-one-contribution).
 
+**v0.1 limitation.** For work that requires Architecture, Implementation and Testing together, use Codex CLI. GitHub Copilot CLI can [stop after the design](system-design/project-architecture/host-adapters.md#three-specialists-in-copilot-cli). Keep the checks enabled. Save a handoff, switch clients and repeat your full original request.
+
 Review the generated files and adapt them to your project. You choose what to stage and commit. Include `AGENTS.md`, `.codex/`, `.github/`, `.ai4x/` and its original release record `.ai4x/release.json` for transfer. Any commit message works, including `Start`. Greet Gertrud in a fresh Codex CLI or GitHub Copilot CLI session. Ask Gertrud for the work you need in either client. She coordinates the specialists and brings you the results and any decisions you need to make.
 
 ### Switch clients
 
 Ask Gertrud to save a local handoff. For example, you chose CSV, you want to import contacts and you still need to decide how to handle duplicates. Open the other client in the same folder and greet Gertrud. She should resume from those three facts and wait for you. You can do this before or after a commit.
 
-For a clean copy, include the updated `.ai4x/coordination/handoff.json` in your commit. The user who opens that copy can continue from the transferred files alone. A Git remote leaves local handoffs in effect until the project explicitly chooses an external work system.
+For a clean copy, include the updated `.ai4x/coordination/handoff.json` in your commit. The user who opens that copy can continue from the transferred files alone. A Git remote belongs to [Version Control](system-design/project-architecture/operating-model.md#switch-clients-without-losing-the-decision). For **Issue Tracking**, local handoffs remain the default. Choosing an Issue Tracking System (ITS) and authorizing access to that issue tracker are separate decisions.
 
 ## Four CLI principles
 

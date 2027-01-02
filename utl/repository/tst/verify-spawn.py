@@ -443,6 +443,10 @@ class SpawnTest(unittest.TestCase):
         self.assertIn("## Getting started with ai4X", readme)
         self.assertIn("Hi Gertrud", readme)
         self.assertIn("without a commit", readme)
+        limit = next((p for p in readme.split("\n\n") if "v0.1 limitation" in p), "")
+        for term in ("GitHub Copilot CLI", "Architecture", "Implementation", "Testing",
+                     "stop", "withhold the draft", "Codex CLI", "original request"):
+            self.assertIn(term, limit)
         self.assertIn("(.ai4x/coordination/handoff.json)", readme)
         for host in ("Codex CLI", "GitHub Copilot CLI"):
             self.assertIn(host, readme)
@@ -1315,6 +1319,11 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 self.assertIn("When delegating, wait for the assignment's own successful task check", supplement)
                 self.assertIn("line 1 is `ai4x independent-review` and line 2 is `Original requirements`", supplement)
                 self.assertIn("real newline", supplement)
+                self.assertIn("verbatim from the original request into `required_signature`", supplement)
+                self.assertIn("JSON null only if no signature was requested", supplement)
+                self.assertIn("Use completed calls as evidence", supplement)
+                self.assertIn("Never infer authorship from the requester", supplement)
+                self.assertIn("withhold the draft and any verdict", supplement)
                 self.assertIn("Wait for the worker", supplement)
                 self.assertIn("task check", supplement)
                 self.assertIn("including follow-ups", supplement)

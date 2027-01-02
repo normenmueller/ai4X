@@ -58,6 +58,14 @@ A **hook** is a local check the host can run at a particular event. Review the p
 
 These checks cover native delegation in a trusted project. They grant no additional permissions, make no network calls, request no credentials and write no logs. The client can retain the conversation as usual. Client settings, competing agent definitions or a disabled hook can invalidate the boundary. [Hook timeouts in Copilot CLI](https://docs.github.com/en/copilot/reference/hooks-reference) can let a call proceed. If the required checks or the actual contribution cannot be confirmed, stop that work. A host hook cannot guarantee how a model interprets a request.
 
+### Three specialists in Copilot CLI
+
+In [the v0.1 comparison](https://github.com/normenmueller/ai4X/issues/161#live-verification-in-v01), Codex CLI 0.180.0 completed Architecture, Implementation and Testing in both ai4X and a new project. GitHub Copilot CLI 1.0.129 completed the design, then addressed the internal Implementation receiver directly. The hook blocked that start. Testing never ran. A separate author and independent reviewer could work together in both clients.
+
+The receiver name identifies the intended specialist. Only the call through `ai4x-worker` lets the adapter check the original brief before dispatch. Keep that check enabled. If a contribution is missing, Gertrud should report the confirmed steps and the gap, and withhold the draft.
+
+To continue, save only what the project allows. A project using [local handoffs](../../spawn.md#switch-clients) keeps the last result, goal and next decision in the project folder. ai4X itself uses its [GitHub checkpoint](../../../.ai4x/operation/session-continuity.md#prepare-in-the-current-session). Open Codex CLI in the trusted project root, recover the handoff and repeat the full original request so the team can check each contribution against it. [Issue #316](https://github.com/normenmueller/ai4X/issues/316) tracks the Copilot fix.
+
 ## Designing for mistakes
 
 > Treat *it* as people … and people might be wrong … handle it.
