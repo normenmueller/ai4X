@@ -38,7 +38,7 @@ Suppose the importer must now report duplicate IDs to every caller. This changes
 
 An [independent review](../../../.ai4x/coordination/collaboration.md) needs findings from someone who took no part in producing the work. That reviewer receives your original criteria separately from the exact draft. If you asked for `valid(packet, expected)` and the draft defines `validate(packet, expected)`, the reviewer can flag the name change even if the body works. The assignment must state the required signature or explicitly say none was requested. Missing evidence leaves the review open.
 
-**One demonstrably impossible requirement is enough to stop the affected work. Success requires every prerequisite to be met.** Every specialist contribution and delegation still needs a current role check. Suppose Gertrud wrote the function and the current session explicitly disables the only permitted way to involve another agent. She can [report the obstacle](../../../.ai4x/TEAM.md#blocked-work) before loading a reviewer profile.
+**One demonstrably impossible requirement is enough to stop the affected work. Success requires every prerequisite to be met.** Every specialist contribution and delegation still needs a current role check. Suppose Gertrud wrote the function and the current session explicitly disables the only permitted way to involve another agent. She can [report the obstacle](../../../.ai4x/TEAM.md#blocked-work) before loading a reviewer profile. An assessment from Gertrud would still be a self-review, even if presented as a note about risk.
 
 > I wrote the function. I can’t bring in a second agent in this session. The independent review is still open.
 

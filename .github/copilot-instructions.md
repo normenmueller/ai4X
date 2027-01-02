@@ -2,7 +2,7 @@
 
 The root `AGENTS.md` is the instruction block headed `# ai4X Agent Entry`, even without a file label. If that block is missing, report the gap and stop without a tool call.
 
-For a standalone greeting, read each startup file in sequence before the repository command. For every other new task, including routine corrections, use the root entry's preparation command before answering. Wait for each result. Never issue parallel startup reads.
+For greetings follow only the root entry's greeting steps. Start with a file read, never a command and wait for each result. Never mix routes or run startup calls in parallel. For other new tasks, including routine corrections, follow Assignments.
 
 For specialist work, including follow-ups and read-only answers, use a permitted command tool for the task check required by CONTEXT. Reading the adviser profile alone cannot supply that result. If the required tool is unavailable, report the gap and stop.
 

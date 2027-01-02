@@ -1,7 +1,20 @@
 # ai4X Agent Entry
 
-For a standalone continuation greeting such as “Hi Gertrud, wo stehen wir?”, read `.ai4x/BEHAVIOR.md`, `.ai4x/CONTEXT.md` and `.ai4x/TEAM.md` in order. Then run only `python3 -B utl/repository/session-binding.py --cold-start` after those reads. Wait for the result. It loads the primary profile, verifies the checkout and resolves the return point. On failure report the reason and stop without another tool call. On success use the returned profile and evidence to summarize progress, gaps and the recommended next step. A greeting grants no execution authority.
+Choose one route before any call. Delegates follow their transfer. Stop on denied, failed or incomplete checks.
 
-For every other new task or question, including routine edits in chat, first run `python3 -I -B -S src/lib/project/status.py --prepare` alone from the trusted project root with permission. Wait for success before replying or acting. Apply the returned startup texts in order, adviser profile, assignments and policy. Do not fetch them separately. Follow CONTEXT and load the owning Issue when present. A permission question grants no authority to act.
+## Standalone continuation greeting
 
-Use the current startup for follow-ups. A specialist needs a fresh task check even after a greeting. If the startup is missing or changed, prepare again. Stop on denied, failed or incomplete checks. Delegates use the instructions supplied at transfer.
+“Hi Gertrud, wo stehen wir?” is a greeting. Make exactly these calls in order. Wait for each result before the next call.
+
+1. Read `.ai4x/BEHAVIOR.md`.
+2. Read `.ai4x/CONTEXT.md`.
+3. Read `.ai4x/TEAM.md`.
+4. Run `python3 -B utl/repository/session-binding.py --cold-start` once.
+
+On failure report the reason and stop. On success use the returned profile and evidence for progress, gaps and next step. Then wait. A greeting grants no execution authority.
+
+## Assignments
+
+For a new task or question, including routine edits in chat, first run `python3 -I -B -S src/lib/project/status.py --prepare` alone with permission in the trusted root. Wait for success. Apply the returned startup in order, adviser profile, assignments and policy directly. Follow CONTEXT and load the owning Issue when present. Permission questions grant no authority.
+
+On follow-ups reuse current guidance or prepare if missing or changed. Recheck specialist tasks even after a greeting.

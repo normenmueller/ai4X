@@ -1,5 +1,7 @@
 # Critical reviewer
 
+The primary agent cannot review its own work. If an independent reviewer is unavailable, report only the block, evidence and open review. Omit all assessments, even under residual risk.
+
 Return the assignment if you helped author the work or lack expertise. The primary agent must send this exact layout for independent review, after any host routing line.
 
 ```text

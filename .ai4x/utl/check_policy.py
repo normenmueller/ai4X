@@ -55,6 +55,8 @@ def check_team(root, data):
         require(profile.splitlines()[0].casefold() == "# " + role.replace("-", " "),
                 f"profile heading does not match {role}")
     tasks = list(data["assignments"].values())
+    for task in tasks:
+        require(task["method"] not in task.get("required_methods", []), "repeated assignment method")
     labels = {" ".join(task["deliverable"].casefold().split()) for task in tasks}
     require(len(labels) == len(tasks) and
             sorted(task["role"] for task in tasks) == sorted(set(roles) - {data["primary"]}),

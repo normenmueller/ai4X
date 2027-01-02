@@ -14,7 +14,10 @@
     "ai-suitability": {
       "deliverable": "AI suitability, model and tool limits, fallback",
       "role": "ai-strategy",
-      "method": "ai-use-case-framing"
+      "method": "ai-use-case-framing",
+      "required_methods": [
+        "model-selection-and-boundary-fit"
+      ]
     },
     "design": {
       "deliverable": "Domain boundaries, architecture decisions",
@@ -24,12 +27,18 @@
     "capability-assessment": {
       "deliverable": "Capability admission proposals, portfolio health and lifecycle",
       "role": "capability-governance",
-      "method": "overlap-detection"
+      "method": "overlap-detection",
+      "required_methods": [
+        "comparison-dimension-discipline"
+      ]
     },
     "independent-review": {
       "deliverable": "Independent review comparing Original requirements (exact signature if applicable) with a separate Review subject (exact proposal or revision). Report expected and actual behavior. Stop without a verdict if evidence is insufficient.",
       "role": "critical-reviewer",
-      "method": "critical-peer-discipline"
+      "method": "critical-peer-discipline",
+      "required_methods": [
+        "contradiction-detection"
+      ]
     },
     "implementation": {
       "deliverable": "Implementation against accepted criteria",

@@ -1063,6 +1063,60 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                         self.assertTrue(contract.is_file(), link)
                         self.assertTrue(contract.with_suffix(".meta.json").is_file(), link)
 
+    def test_required_methods_arrive_without_supplementary_host_reads(self):
+        repo = self.fresh("required-methods")
+        self.created(repo, ".", cwd=repo)
+        expected = {
+            "ai-suitability": ("model-selection-and-boundary-fit", "strategic-fit"),
+            "capability-assessment": ("comparison-dimension-discipline", "fact-interpretation-separation"),
+            "independent-review": ("contradiction-detection", "fact-interpretation-separation"),
+        }
+        for task, (method, dependency) in expected.items():
+            with self.subTest(task=task):
+                result = self.status(repo, args=("--task", task))
+                methods = list(result["methods"])
+                self.assertEqual(self.status(repo, args=("--prepare",))["assignments"][task]["required_methods"],
+                                 [method])
+                self.assertIn(method, methods)
+                self.assertLess(methods.index(dependency), methods.index(method))
+                self.assertNotIn("haskell-contract-verification", methods)
+
+        # Dependencies shared by the entry and an additional method are visited once.
+        # Check cross-branch conflicts and cycles before returning either branch.
+        cap = repo / ".ai4x/agent/ai-strategy/cap"
+        metadata = cap / "kpi-system.meta.json"
+        original = json.loads(metadata.read_text())
+        for change in ({"conflicts": ["ai-use-case-framing"]},
+                       {"requires": ["model-selection-and-boundary-fit"]}):
+            with self.subTest(change=change):
+                metadata.write_text(json.dumps({**original, **change}))
+                self.status(repo, "conflict" if "conflicts" in change else "cyclic",
+                            args=("--task", "ai-suitability"))
+        metadata.write_text(json.dumps(original))
+
+        # A broken prerequisite only affects the selected assignment.
+        source = repo / ".ai4x/agent/capability-governance/cap/fact-interpretation-separation.md"
+        source.unlink()
+        self.status(repo, source.name, args=("--task", "capability-assessment"))
+        self.status(repo, args=("--prepare",))
+        self.status(repo, args=("--task", "test-cases"))
+
+    def test_required_method_ids_are_bounded_by_the_assignment(self):
+        repo = self.fresh("bounded-methods")
+        self.created(repo, ".", cwd=repo)
+        path = repo / ".ai4x/team.json"
+        team = json.loads(path.read_text())
+        task = team["assignments"]["test-cases"]
+        for bad in (None, [], "abc", [""], [1], ["../outside"], ["a", "a"], [task["method"]]):
+            with self.subTest(bad=bad):
+                task["required_methods"] = bad
+                path.write_text(json.dumps(team))
+                self.status(repo, "team.json", args=("--prepare",))
+        task["required_methods"] = ["unselected"]
+        path.write_text(json.dumps(team))
+        self.status(repo, args=("--prepare",))
+        self.status(repo, "unselected", args=("--task", "test-cases"))
+
     def test_assignment_activates_selected_role_only(self):
         repo = self.fresh("activation")
         self.created(repo, ".", cwd=repo)
@@ -1173,6 +1227,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         rule = team.split("## Blocked work", 1)[1].split("\n## ", 1)[0]
         self.assertIn("current session", rule)
         self.assertIn("no specialist result", rule)
+        self.assertIn("own assessment", rule)
         self.assertIn("timeout", rule)
         self.assertIn("fresh task check", rule)
         packet = self.status(repo)
@@ -1226,6 +1281,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         args = ("--task", "test-cases")
         result = self.status(repo, args=args)
         self.assertIn("Local testing instruction.", result["profile"])
+        self.assertIn("count per key", result["profile"])
         self.assertEqual(set(result["methods"]), {"interface-contract-first", "domain-modeling-rigor",
                                                  "deterministic-reasoning", "abstraction-boundary-discipline"})
         cap = profile.parent / "cap"

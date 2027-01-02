@@ -474,6 +474,9 @@ option = "--cold-start"
 expected_command = f"python3 -B {reader} {option}"
 shared = (repo / "AGENTS.md").read_text()
 copilot = (repo / ".github/copilot-instructions.md").read_text()
+greeting, assignments = shared.split("## Assignments", 1)
+assert "--prepare" not in greeting and "--prepare" in assignments
+assert expected_command in greeting and expected_command not in assignments
 assert "`AGENTS.md`" in copilot and "stop without a tool call" in copilot
 assert not any(line.lstrip().startswith("@") for line in copilot.splitlines())
 startup = [".ai4x/" + name for name in ("BEHAVIOR.md", "CONTEXT.md", "TEAM.md")]

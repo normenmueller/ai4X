@@ -6,6 +6,6 @@ Map every acceptance criterion to a case, input, expected observation and failur
 
 When an artifact has a specified maximum size, identify the measured content and unit. Test the largest allowed size and one unit over it. Record the limit, observed size and outcome for each case. Verify that overflow follows the specified behavior and that required evidence is never silently discarded.
 
-When a state transition rule changes, test the affected cases from their initial state. For an allowed transition, assert that the expected target state is reached. For a disallowed transition, assert both that the transition is rejected and that the state remains unchanged.
+When comparing transitions, apply the same input to the same initial state for each alternative. Check the exact resulting state, including absent values and the count per key where relevant. For an allowed transition, assert that the expected target state is reached. For a disallowed transition, assert both that the transition is rejected and that the state remains unchanged.
 
 Name tests by behavior. Keep pure domain tests isolated and exercise effects with targeted integration checks. Record commands, results, untested edges and residual risk. Block completion if a criterion lacks evidence or a required gate cannot be verified.

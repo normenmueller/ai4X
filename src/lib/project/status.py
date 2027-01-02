@@ -50,9 +50,13 @@ def check_assignments(team):
         raise ValueError("missing assignments in team.json")
     for task, rule in tasks.items():
         if (not identifier(task) or not isinstance(rule, dict)
-                or set(rule) != {"deliverable", "role", "method"}
+                or rule.keys() - {"required_methods"} != {"deliverable", "role", "method"}
                 or not identifier(rule["role"]) or not identifier(rule["method"])):
             raise ValueError("invalid assignment in team.json")
+        if "required_methods" in rule:
+            extra = rule["required_methods"]
+            if not extra or not identifiers(extra) or rule["method"] in extra:
+                raise ValueError("invalid required_methods in team.json")
     if (not distinct_labels([rule["deliverable"] for rule in tasks.values()])
             or sorted(rule["role"] for rule in tasks.values()) != sorted(ROLES - {"principal-adviser"})):
         raise ValueError("ambiguous or incomplete assignments in team.json")
@@ -135,8 +139,9 @@ def identifiers(values):
             and len(set(values)) == len(values))
 
 
-def load_methods(role, method, pins, read_text, read_object, *, transfer_profile=None):
+def load_methods(rule, pins, read_text, read_object, *, transfer_profile=None):
     """Load each local source pair once, rejecting back edges before returning any work."""
+    role = rule["role"]
     base = f"agent/{role}/cap/"
     methods = {}
     visiting = []
@@ -168,7 +173,9 @@ def load_methods(role, method, pins, read_text, read_object, *, transfer_profile
         visiting.pop()
         methods[name] = {"text": text, "metadata": meta}
 
-    visit(method)
+    visit(rule["method"])
+    for name in rule.get("required_methods", ()):
+        visit(name)
     if transfer_profile is not None:
         # Links can expose a broken selection, but never select or open a file.
         # Check inline and reference destinations, including ./cap/ and anchors.
@@ -208,7 +215,7 @@ def _assignment(team, task, *, self_contained=False):
     pins = object_at(selection).get("capabilities")
     if not isinstance(pins, dict):
         raise ValueError(f"invalid selection in {selection}")
-    methods = load_methods(role, rule["method"], pins, read, object_at,
+    methods = load_methods(rule, pins, read, object_at,
                            transfer_profile=profile if self_contained else None)
     # Relative links in the embedded profile need the same base as the source file.
     return {"task": task, "role": role, "profile_path": ".ai4x/" + path,
