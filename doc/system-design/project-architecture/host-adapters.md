@@ -92,7 +92,7 @@ In a second trial, checking again before copying the files caught the changed de
 
 ### Can we take over all five changes at once?
 
-In a [local trial](https://github.com/normenmueller/ai4X/pull/319#exchanging-the-whole-working-copy), a separate process prepared five changes in a private copy and checked the complete result. It then exchanged the two directories in one step. When we stopped the process just before the exchange, the original files were still in place. When we stopped it just afterwards, all the changes were visible at the assigned path. Comparing both copies let us tell which result we had without repeating the exchange.
+In a [local trial](https://github.com/normenmueller/ai4X/pull/319#exchanging-the-whole-working-copy), a controller prepared five changes in a private copy and checked the complete result. It asked a separate process to exchange the two directories in one step. When we stopped that process just before the exchange, the original files were still in place. When we stopped it just afterwards, all five changes were visible at the assigned path. The controller was still running. It compared both copies with its record to find out what happened without repeating the exchange. We haven’t shown that recovery works if the controller also stops.
 
 Now imagine you save an unrelated edit while the agent is finishing. In our test that edit survived only in the displaced copy. A running tool could also keep looking at the old directory. Even when Git still reports the expected branch and path, the agent needs a fresh check of the actual directory. Before relying on this approach, the host would have to keep other writers out of the private workspace throughout the handover and ensure that tools resume on the right copy.
 
