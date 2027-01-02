@@ -14,7 +14,7 @@ Use [work authority](governance/work-authority.md) for risk and allowed effects.
 
 ## Principles
 
-- For product design and review, start with the [eight design principles](../doc/principles.md). Apply [product rules](context/need-to-capability.md#product-identity) to ai4X and its constellations. Make work discoverable, executable and verifiable by agents. Explain intent, effects, risks and decisions in plain language.
+- For product design and review, start with the [design principles](context/need-to-capability.md#design-principles). Apply [product rules](context/need-to-capability.md#product-identity) to ai4X and its constellations. Make work discoverable, executable and verifiable by agents. Explain intent, effects, risks and decisions in plain language.
 - Keep agent instructions exclusively in [Project Memory](context/project.md). Load them on demand. Apply [artifact review](governance/quality/agentic-artifacts.md) to changes and regressions, and [baseline review](governance/quality/baseline.md) before adoption or reboot closure.
 - Apply the [format rule](context/hybrid-project-memory.md#2-choose-the-format-by-function) to Project Memory and Corpus. Check every tracked `.ai4x/` change against relevant Corpus contracts for overlap, drift and reusable lessons. Keep local decisions local. Apply transferable changes within scope or raise them separately. Route [working agreements](governance/work-authority.md#record-a-working-agreement-during-a-story) to their owner.
 - Apply [Lean governance](TEAM.md#direct-work) to rules, checks and structure. Require a concrete error prevented, check enabled, reading saved or complexity removed. Scale verification to risk while preserving correctness.
