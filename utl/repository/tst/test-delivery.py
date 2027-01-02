@@ -194,10 +194,12 @@ class WorktreeTests(unittest.TestCase):
                 saved = topic.rename(main.parent / "saved")
                 with self.assertRaises((delivery.GateError, OSError)):
                     verify(topic)
-                topic.mkdir()
-                (topic / ".git").write_bytes((saved / ".git").read_bytes())
-                with self.assertRaisesRegex(delivery.GateError, "changed"):
-                    verify(topic)
+                shutil.copytree(saved, topic, symlinks=True)
+                # The same Git registration can describe a different directory at the original path.
+                with delivery.assigned_worktree(main, branch) as replacement:
+                    replacement(topic)
+                    with self.assertRaisesRegex(delivery.GateError, "changed"):
+                        verify(topic)
 
 
 class HandoffTests(unittest.TestCase):

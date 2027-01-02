@@ -90,6 +90,12 @@ One approach is to prepare both changes in a private copy. A separate component 
 
 In a second trial, checking again before copying the files caught the changed destination. A path can still change after the last check. In a separate test, we interrupted the transfer after the first file. A reader saw the new first file alongside the old second file. An error message alone cannot tell you whether it is safe to try again. [The worktree protection study](https://github.com/normenmueller/ai4X/issues/231) examines how to keep control through the last write and how to tell what happened after an interruption.
 
+### Can we take over all five changes at once?
+
+In a [local trial](https://github.com/normenmueller/ai4X/pull/319#exchanging-the-whole-working-copy), a separate process prepared five changes in a private copy and checked the complete result. It then exchanged the two directories in one step. When we stopped the process just before the exchange, the original files were still in place. When we stopped it just afterwards, all the changes were visible at the assigned path. Comparing both copies let us tell which result we had without repeating the exchange.
+
+Now imagine you save an unrelated edit while the agent is finishing. In our test that edit survived only in the displaced copy. A running tool could also keep looking at the old directory. Even when Git still reports the expected branch and path, the agent needs a fresh check of the actual directory. Before relying on this approach, the host would have to keep other writers out of the private workspace throughout the handover and ensure that tools resume on the right copy.
+
 ## Repository entry points
 
 ai4X maintains its own [shared entry](../../../AGENTS.md) and [Copilot supplement](../../../.github/copilot-instructions.md). In a new primary session both clients first read the same three files in order with one command. Only then does a greeting lead to the repository reader and a task to `--prepare`. This repeats the three texts on a new task but keeps competing commands out of the first step. The [repository reader](../../../utl/repository/session-binding.py) verifies the checkout and resolves the return point through GitHub. Generated projects use a local handoff. Both apply the [same standard for specialist work](operating-model.md#how-ai4x-applies-the-same-principle).
