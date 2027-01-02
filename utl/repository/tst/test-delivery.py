@@ -4,6 +4,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,16 +18,31 @@ delivery = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(delivery)
 
 
+def git(cwd, *args):
+    return subprocess.check_output(["git", "-C", str(cwd), *args], text=True).strip()
+
+
+def scratch_directory():
+    scratch = ROOT / ".ai4x/local/verification"
+    scratch.mkdir(parents=True, exist_ok=True)
+    return tempfile.TemporaryDirectory(dir=scratch)
+
+
+def inventory(root):
+    """Include the index, registration files, ignored files and links without following them."""
+    def contents(path):
+        if path.is_symlink():
+            return os.readlink(path)
+        if path.is_file():
+            return path.read_bytes()
+    return {path.relative_to(root): (path.lstat().st_mode, contents(path)) for path in root.rglob("*")}
+
+
 class WorktreeTests(unittest.TestCase):
     def test_new_resume_and_wrong_checkout(self):
-        scratch = ROOT / ".ai4x/local/verification"
-        scratch.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(dir=scratch) as directory:
+        with scratch_directory() as directory:
             primary = Path(directory) / "trunk"
             topic = primary.parent / "doc/example"
-
-            def git(cwd, *args):
-                return subprocess.check_output(["git", "-C", str(cwd), *args], text=True).strip()
 
             env = os.environ.copy()
             provider = primary.parent / "gh-gertrud"
@@ -49,7 +65,15 @@ class WorktreeTests(unittest.TestCase):
             wrong = primary.parent / "wrong"
             git(primary, "worktree", "add", "-q", str(wrong), "doc/example")
             self.assertIn("sibling worktree", probe(wrong).stderr)
-            topic.parent.mkdir()
+            # A copied .git file can report both the expected branch and the expected root.
+            topic.mkdir(parents=True)
+            (topic / ".git").write_bytes((wrong / ".git").read_bytes())
+            self.assertEqual(git(topic, "branch", "--show-current"), "doc/example")
+            self.assertEqual(Path(git(topic, "rev-parse", "--show-toplevel")), topic)
+            copied = probe(topic)
+            self.assertNotEqual(copied.returncode, 0)
+            self.assertIn("registered sibling", copied.stderr)
+            topic.rename(primary.parent / "unregistered")
             git(primary, "worktree", "move", str(wrong), str(topic))
             env["PUBLISHED_TRUNK"] = base
             self.assertEqual(probe(topic, "--new").returncode, 0)
@@ -63,6 +87,121 @@ class WorktreeTests(unittest.TestCase):
             self.assertNotEqual(probe(topic, "--new").returncode, 0)
             self.assertEqual(probe(topic).returncode, 0)
             self.assertEqual((topic / "ongoing").read_text(), "existing work")
+
+    def test_assignment_anchors_clone_and_preserves_local_work(self):
+        with scratch_directory() as directory:
+            seed = Path(directory) / "source"
+            seed.mkdir()
+            git(seed, "init", "-q", "-b", "trunk")
+            (seed / ".gitignore").write_text("ignored\n")
+            (seed / "tracked").write_text("initial")
+            git(seed, "add", ".gitignore", "tracked")
+            git(seed, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                "commit", "-qm", "base")
+            branch = "doc/example"
+
+            def clone(name):
+                main = seed.parent / name / "trunk"
+                topic = main.parent / branch
+                git(seed, "clone", "-q", "--no-local", str(seed), str(main))
+                git(main, "worktree", "add", "-q", "-b", branch, str(topic))
+                return main, topic
+
+            main, topic = clone("project one")
+            other, foreign = clone("project two")
+            sibling = main.parent / "doc/other"
+            git(main, "worktree", "add", "-q", "-b", "doc/other", str(sibling))
+            for checkout in (main, topic, sibling, other, foreign):
+                (checkout / "tracked").write_text("staged")
+                git(checkout, "add", "tracked")
+                (checkout / "tracked").write_text("unstaged")
+                (checkout / "untracked").write_text("keep")
+                (checkout / "ignored").write_text("also keep")
+                (checkout / "link").symlink_to("tracked")
+
+            before = inventory(seed.parent)
+            with delivery.assigned_worktree(main, branch) as verify:
+                verify(topic)
+                for target in (main, sibling, foreign, None):
+                    with self.subTest(target=target), self.assertRaises(delivery.GateError):
+                        verify(target)
+                for variable in ("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE"):
+                    with patch.dict(os.environ, {variable: str(foreign)}), self.assertRaises(delivery.GateError):
+                        verify(topic)
+                with delivery.assigned_worktree(other, branch) as verify_other:
+                    verify_other(foreign)
+                verify(topic)
+            with self.assertRaisesRegex(delivery.GateError, "expired"):
+                verify(topic)
+            self.assertEqual(inventory(seed.parent), before)
+
+    def test_assignment_rejects_overlapping_registered_roots(self):
+        for primary, other in (("feat", None), ("trunk", "feat"), ("trunk", "feat/a/inner"),
+                               ("trunk", "feat/A/inner")):
+            with self.subTest(primary=primary, other=other), scratch_directory() as directory:
+                main = Path(directory) / primary
+                main.mkdir()
+                git(main, "init", "-q", "-b", "trunk")
+                git(main, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                    "commit", "-q", "--allow-empty", "-m", "base")
+                branch = "feat/a"
+                topic = main.parent / branch
+                if other == "feat":
+                    git(main, "worktree", "add", "-q", "-b", "doc/other", str(main.parent / other))
+                git(main, "worktree", "add", "-q", "-b", branch, str(topic))
+                if other in (None, "feat"):
+                    probe = subprocess.run([sys.executable, str(SCRIPT), "worktree", branch],
+                                           cwd=topic, capture_output=True, text=True)
+                    self.assertNotEqual(probe.returncode, 0)
+                    self.assertIn("overlap", probe.stderr)
+                    with self.assertRaisesRegex(delivery.GateError, "overlap"):
+                        with delivery.assigned_worktree(main, branch):
+                            pass
+                    continue
+                with delivery.assigned_worktree(main, branch) as verify:
+                    verify(topic)
+                    nested = main.parent / other
+                    git(main, "worktree", "add", "-q", "-b", "doc/other", str(nested))
+                    if nested.parent.samefile(topic):
+                        with self.assertRaisesRegex(delivery.GateError, "overlap"):
+                            verify(topic)
+                    else:
+                        verify(topic)  # Distinct directories on a case-sensitive filesystem.
+
+    def test_assignment_rejects_detached_stale_and_replaced_checkout(self):
+        with scratch_directory() as directory:
+            main = Path(directory) / "trunk"
+            main.mkdir()
+            git(main, "init", "-q", "-b", "trunk")
+            git(main, "-c", "user.name=Test", "-c", "user.email=test@example.org",
+                "commit", "-q", "--allow-empty", "-m", "base")
+            branch = "doc/example"
+            topic = main.parent / branch
+            git(main, "worktree", "add", "-q", "-b", branch, str(topic))
+            with delivery.assigned_worktree(main, branch) as verify:
+                verify(topic)
+                git(topic, "switch", "-q", "--detach")
+                with self.assertRaises(delivery.GateError):
+                    verify(topic)
+                git(topic, "switch", "-q", branch)
+                verify(topic)
+                linked = Path(git(topic, "rev-parse", "--absolute-git-dir"))
+                original = linked.rename(main.parent / "registration")
+                shutil.copytree(original, linked)
+                with self.assertRaisesRegex(delivery.GateError, "changed"):
+                    verify(topic)
+                linked.rename(main.parent / "copy")
+                original.rename(linked)
+                verify(topic)
+                saved = topic.rename(main.parent / "saved")
+                with self.assertRaises((delivery.GateError, OSError)):
+                    verify(topic)
+                shutil.copytree(saved, topic, symlinks=True)
+                # The same Git registration can describe a different directory at the original path.
+                with delivery.assigned_worktree(main, branch) as replacement:
+                    replacement(topic)
+                    with self.assertRaisesRegex(delivery.GateError, "changed"):
+                        verify(topic)
 
 
 class HandoffTests(unittest.TestCase):

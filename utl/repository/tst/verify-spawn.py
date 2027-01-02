@@ -443,6 +443,10 @@ class SpawnTest(unittest.TestCase):
         self.assertIn("## Getting started with ai4X", readme)
         self.assertIn("Hi Gertrud", readme)
         self.assertIn("without a commit", readme)
+        safety = re.findall(r"^### Safety and limitations\n\n([^\n]+)", readme, re.MULTILINE)
+        self.assertEqual(len(safety), 1)
+        for term in ("approval rules", "make mistakes", "AI host", "permissions", "version control"):
+            self.assertIn(term, safety[0])
         limit = next((p for p in readme.split("\n\n") if "v0.1 limitation" in p), "")
         for term in ("GitHub Copilot CLI", "Architecture", "Implementation", "Testing",
                      "stop", "withhold the draft", "Codex CLI", "original request"):
