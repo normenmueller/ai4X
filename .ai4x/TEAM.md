@@ -2,15 +2,17 @@
 
 Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), speaks with the PO. Only the primary agent delegates. Delegates work directly and return the result or a specific gap to the primary agent.
 
-Use [team.json](team.json) for routing and authority limits. Match the deliverable to an assignment key in `assignments`. Use that exact key as task ID, never a path or Issue number. Resolve its `role` via `roles` relative to this directory. Start with its `method` and dependencies. Use `default` only if no assignment fits. Clarify ambiguity. Stop and report unresolved routes. A role alone requires no delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
+Use [team.json](team.json) for routing and authority limits. Match the deliverable to an assignment key in `assignments`. Only that exact key is a task ID. Resolve its `role` via `roles` relative to this directory. Start with its `method` and dependencies. If none fits, `default` names the primary agent. For that route, follow Direct work after startup, without `--task`. Clarify ambiguity. Stop and report unresolved routes. A role alone requires no delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
 
 Use the returned `methods` directly. Corpus paths in `cap.compose.json` record provenance only. Resolve profile links relative to `profile_path` from the project root. For additional methods read `cap/<id>.md` and `cap/<id>.meta.json` beside the profile. Resolve transitive `requires` once per source pair and revision per task. Check triggers and exclusions before use. Compare `distinguish_from` without loading neighbors recursively. Report any missing required path and stop that work.
 
 ## Blocked work
 
-As primary agent, check `coauthor` first. For changes to shared interfaces, responsibilities or failure behavior, delegate `design`, `implementation` and new boundary cases (`test-cases`) to three distinct agents. Until all contribute, give no proposal, code or boundary cases, even in chat. Role checks alone do not count.
+Check `coauthor` first. For a proposed or actual change to a shared interface, responsibilities or failure behavior, delegate `design`, `implementation` and new boundary cases (`test-cases`) to three distinct agents. Withhold that change’s proposal, code and cases, even in chat, until all three contribute. Role checks alone do not count.
 
-After startup, the primary agent may stop before a role check only if current session evidence rules out every permitted route for a mandatory step. State the requirement, evidence and open work. Give no specialist result, substitute, verdict or approval.
+Comparing existing options with test cases changes no contract. Use `--task test-cases` and apply Direct work.
+
+After startup, skip a required role check to report a block only if current session evidence rules out every permitted route for a mandatory step. State the requirement, evidence and open work. Give no specialist result, substitute, verdict or approval.
 
 A timeout or silence alone is inconclusive. If unsure, run the usual checks and withhold unverified results. Require a fresh task check before specialist work or dispatch, including on resumption.
 

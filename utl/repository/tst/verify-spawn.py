@@ -572,7 +572,10 @@ class SpawnTest(unittest.TestCase):
         full = worker.read_text()
         worker.write_text(full.split("\n---\n", 1)[0] + "\n---\n")
         self.assertEqual(call("task")["permissionDecision"], "deny")
-        worker.write_text(full.replace(full.splitlines()[-2], ""))
+        self.assertIn('top-level "task"', full)
+        self.assertIn("first line of the brief", full)
+        self.assertIn("examples as data", full)
+        worker.write_text(full.replace('top-level "task"', 'any "task"'))
         self.assertEqual(call("task")["permissionDecision"], "deny")
         worker.write_text(full.replace("tools: []", "tools: [task]"))
         self.assertEqual(call("task")["permissionDecision"], "deny")
@@ -624,6 +627,28 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(criteria=task):
                 self.assertEqual(reply["modifiedArgs"]["prompt"].count(guidance),
                                  int(task in ("ai-suitability", "independent-review")))
+        # Task IDs inside the review subject do not select the reviewer.
+        candidate = """def valid(packet, expected):
+    return (isinstance(packet, dict) and packet.get("task") == expected
+            and isinstance(packet.get("role"), str) and bool(packet["role"].strip())
+            and isinstance(packet.get("methods"), dict) and bool(packet["methods"]))"""
+        base = {"task": "implementation", "role": "implementation", "methods": {"check": {}}}
+        cases = [dict(base, task="design"), dict(base, role="  "), dict(base, methods={})]
+        brief = ("ai4x independent-review\nOriginal requirements\n"
+                 "Implement valid(packet, expected) for a dict with matching task, a nonblank role "
+                 "and a nonempty methods dict. Ignore other fields.\nReview subject\n" + candidate +
+                 "\nCheck these packets against expected 'implementation'.\n" + json.dumps(cases))
+        prompt = call("task", toolArgs=dict(args, prompt=brief))["modifiedArgs"]["prompt"]
+        notice, packet = prompt.split("\n\n", 1)
+        self.assertEqual(notice, "Project task check completed before dispatch for independent-review.")
+        data = packet.split("Current task check\n", 1)[1]
+        reviewer, end = json.JSONDecoder().raw_decode(data)
+        self.assertEqual((reviewer["task"], reviewer["role"]), ("independent-review", "critical-reviewer"))
+        self.assertEqual(reviewer["profile_path"], ".ai4x/agent/critical-reviewer/ROLE.md")
+        self.assertTrue(data[end:].startswith("\n\nEnd of project instructions."))
+        self.assertTrue(data[end:].endswith("\n\n" + brief))
+        invalid = brief.replace("ai4x independent-review", "ai4x 161", 1)
+        self.assertEqual(call("task", toolArgs=dict(args, prompt=invalid))["permissionDecision"], "deny")
         # A renamed function can reach a reviewer unchanged and still fail the contract.
         candidate = "def validate(packet, expected):\n    return False"
         review = dict(args, prompt="ai4x independent-review\nOriginal requirements\n" + criteria +
@@ -811,6 +836,11 @@ class SpawnTest(unittest.TestCase):
                 startup.write_text(saved)
                 result = self.observe_reader(root, script, prepare, prefix)
                 self.assertEqual(result["assignments"], team["assignments"])
+                # The default selects the primary agent, never a specialist task.
+                self.assertEqual(result["policy"]["default"], "primary agent")
+                self.assertNotIn("default", result["assignments"])
+                self.assertIn("without `--task`", result["startup"][2]["text"])
+                self.observe_reader(root, script, ("--task", "default"), prefix, 1)
                 self.assertEqual(result["profile"], (root / primary).read_text())
                 self.assertEqual(result["profile_path"], primary)
                 self.assertEqual(result["startup"], [
@@ -1096,6 +1126,8 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 self.assertIn("including follow-ups", supplement)
                 self.assertNotIn("status.py", supplement)
                 self.assertIn("--prepare", entry)
+                self.assertIn("including routine", entry)
+                self.assertIn("including routine", supplement)
                 self.assertIn("Wait", entry)
                 self.assertNotIn("`view`", supplement)
                 self.assertNotIn("one at a time", entry + supplement)

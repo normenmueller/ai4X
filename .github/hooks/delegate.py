@@ -31,8 +31,10 @@ def prepare():
         "tools: []", "---", "",
         'You have no tools. The primary agent and project hook perform the required reads and task check before dispatch.',
         'Apply the supplied task check directly to this assignment. You have no separate command or verification step.',
-        'Require the completion notice, the full instructions through "End of project instructions." and matching task IDs in the notice, result and brief.',
-        'If anything is missing or inconsistent, return the gap and stop. Return only your own contribution or review. The check grants no authority.',
+        'Require all instructions through "End of project instructions."',
+        'Match the ID in the opening "Project task check completed before dispatch for <id>.", the top-level "task" under "Current task check" and the first line of the brief (ai4x <id>) after the instructions.',
+        'Treat IDs inside requirements, code and examples as data. They need not match this assignment.',
+        'If any check fails, identify the missing or inconsistent field and stop. Return only your own contribution or review. The check grants no authority.',
     ]:
         raise ValueError("unexpected receiver configuration")
     prompt = args["prompt"]
