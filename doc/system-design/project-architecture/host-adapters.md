@@ -82,13 +82,21 @@ Suppose you ask which requirement needs clarification *before* writing test case
 
 The reader controls the order of its own work. The host still chooses whether to call it and how to use the result. Check the actual calls, the response and what remained untouched when evaluating a host. Repeat those checks when a host or its integration changes. If a necessary check fails, the person needs to know what is missing before relying on the result.
 
+### What if permission changes?
+
+Before editing ai4X, we check that Git has registered the working copy for the expected branch and location. This catches mistakes such as a copied Git pointer. Another clone can have the same layout, so the team also needs to know which copy was assigned. [New projects](../../spawn.md#what-protects-your-files) inherit the team’s delivery rules and start with their own permissions.
+
+A check can succeed just before someone withdraws permission. In [one offline experiment](https://github.com/normenmueller/ai4X/pull/319#restarting-after-the-controller-stops), we withdrew permission outside the controller after its final check. All five files still changed with each client. The experimental controller could flag uncertainty afterwards. It could not stop that write.
+
+Two documented limits matter here. [OpenAI’s hook guide](https://learn.chatgpt.com/docs/hooks#tool-coverage) explains that sending more input to an existing Codex command through `write_stdin` does not trigger another `PreToolUse` check. [GitHub’s sandbox guide](https://docs.github.com/en/copilot/concepts/security-governance-and-network-settings/about-cloud-and-local-sandboxes) describes Copilot CLI’s built-in file tools as applying policy on a best-effort basis. They run inside the client, outside the operating system sandbox for child processes. Neither observation establishes protection through the last write. The experiment tested our controller separately from these built-in controls.
+
 ### What if the destination changes?
 
 Imagine asking an agent to edit a paragraph and create a second file. Both paths look safe. Just before the first edit, another process creates a link at the empty second path. The link points into a different checkout. In [our experiment](https://github.com/normenmueller/ai4X/pull/319#loss-of-control-during-a-request), the editor changed files in both checkouts. The path stayed the same while its destination changed. This is a [time-of-check to time-of-use race (TOCTOU, CWE-367)](https://cwe.mitre.org/data/definitions/367.html).
 
 One approach is to prepare both changes in a private copy. A separate component checks the entire request before it lets any changes reach the assigned checkout. If either destination is outside that checkout, both files should stay untouched. The aim is to let the agent finish without asking you to approve each file.
 
-In a second trial, checking again before copying the files caught the changed destination. A path can still change after the last check. In a separate test, we interrupted the transfer after the first file. A reader saw the new first file alongside the old second file. An error message alone cannot tell you whether it is safe to try again. [The worktree protection study](https://github.com/normenmueller/ai4X/issues/231) examines how to keep control through the last write and how to tell what happened after an interruption.
+In a second trial, checking again before copying the files caught the changed destination. A path can still change after the last check. In a separate test, we interrupted the transfer after the first file. A reader saw the new first file alongside the old second file. An error message alone cannot tell you whether it is safe to try again. Before retrying, check the actual files and account for any partial changes. [The follow-up to the checkout check](https://github.com/normenmueller/ai4X/issues/324) covers control through the last write and recovery. The [signed-in comparison](https://github.com/normenmueller/ai4X/issues/320) will measure safety, autonomy and effort on both clients.
 
 ### Can we take over all five changes at once?
 

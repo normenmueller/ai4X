@@ -20,6 +20,10 @@ Gertrud will confirm the team is available and ask about your goal. Ask Gertrud 
 > [!IMPORTANT]
 > **Who decides?** Decide who sets priorities (the Product Owner), who can approve changes and who accepts the results. If you work alone, you can make all three decisions yourself. ai4X assigns no decision rights by default. Record any delegation and its limits in [Project Memory](.ai4x/governance/work-authority.md#authority).
 
+### Safety and limitations
+
+ai4X helps reduce the risk of unintended changes through explicit responsibilities, approval rules and verification procedures. AI agents can still make mistakes. Technical enforcement depends on the capabilities and configuration of your AI host. Review permissions carefully and keep your work under version control.
+
 ### When Gertrud needs a separate contributor
 
 Start the client in the project root. Gertrud coordinates each contributor directly. The Copilot worker has no tools and works from the supplied material. If the checks cannot run or the contribution cannot be verified, Gertrud should report the gap and stop that work.

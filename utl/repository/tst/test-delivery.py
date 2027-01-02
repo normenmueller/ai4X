@@ -70,7 +70,9 @@ class WorktreeTests(unittest.TestCase):
             (topic / ".git").write_bytes((wrong / ".git").read_bytes())
             self.assertEqual(git(topic, "branch", "--show-current"), "doc/example")
             self.assertEqual(Path(git(topic, "rev-parse", "--show-toplevel")), topic)
-            self.assertIn("registered sibling", probe(topic).stderr)
+            copied = probe(topic)
+            self.assertNotEqual(copied.returncode, 0)
+            self.assertIn("registered sibling", copied.stderr)
             topic.rename(primary.parent / "unregistered")
             git(primary, "worktree", "move", str(wrong), str(topic))
             env["PUBLISHED_TRUNK"] = base

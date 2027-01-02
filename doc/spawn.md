@@ -27,6 +27,12 @@ Your team’s roles and working agreements live in `.ai4x/`, the project’s **P
 
 All eight role profiles carry over unchanged. The adapted files in `agent/` point to local copies of the team’s capabilities. You can change your copy independently. The highlighted `handoff.json` starts with `not_started` because your project has its own goals and decisions.
 
+### What protects your files?
+
+Imagine you ask Gertrud to change two files. If only one is in the approved project, the team’s shared rules call for stopping the whole request before submitting either edit. If an edit is interrupted, you should hear which files changed and what is still uncertain before anyone tries again.
+
+The generated README explains what to check under **Safety and limitations**. Your project inherits the same delivery rules we use for ai4X. It gets its own permissions and Git layout. The ai4X repository’s checkout check stays here. Your host and its settings determine which writes it can actually block. [See what happened when permission changed during an edit](system-design/project-architecture/host-adapters.md#what-if-permission-changes).
+
 ### Other ways to specify the path
 
 Use one of these alternatives per fresh repository. A relative path starts at your working directory. An absolute path names the location directly. Your shell expands an unquoted leading tilde or a variable such as `$HOME`. Quotes keep spaces in one argument. A quoted tilde remains literal.
