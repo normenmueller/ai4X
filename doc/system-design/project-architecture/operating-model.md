@@ -12,7 +12,7 @@ The [ai4X concept](../need-to-capability/README.md) starts with a need and ident
 
 | Your question | What the team does |
 | --- | --- |
-| Who helps me? | **Collaboration.** Gertrud is your point of contact for seven specialists. She matches the result you need to a role. You can ask for test cases without selecting an agent in the client. |
+| Who helps me? | **Collaboration.** Gertrud remains your principal adviser. She matches the result you need to one of seven specialist roles. You can ask for test cases without selecting an agent in the client. |
 | Where do we pick up? | **Work management.** A saved handoff records the last result, current goal and next decision. Here those are CSV, importing contacts and how to handle duplicates. |
 | Who decides? | **Governance.** You establish who can decide and approve work. Explaining the two outcomes leaves the choice with that person. |
 
@@ -30,7 +30,11 @@ The greeting checks the team and recovers the handoff. A follow-up asking for te
 
 ## When a second agent is required
 
-Gertrud can apply a specialist role directly when your [team rules](../../../.ai4x/TEAM.md) permit it. An [independent review](../../../.ai4x/coordination/collaboration.md) needs findings from someone who took no part in producing the work. That reviewer receives the exact draft and your original criteria. Gertrud tells you who did what and which questions remain open.
+Gertrud can correct a typo or run existing tests herself when the [team rules](../../../.ai4x/TEAM.md) allow it. Using a specialist’s method still counts as her own work. A requirement for another contributor takes priority, even for a small change.
+
+Suppose the importer must now report duplicate IDs to every caller. This changes a shared interface. An Architecture agent designs the contract, an Implementation agent implements it and a Testing agent derives new boundary cases from your requirements. The same division of work applies to changes in who owns a decision or what happens on failure. Gertrud coordinates the work, checks the combined result and tells you who contributed.
+
+An [independent review](../../../.ai4x/coordination/collaboration.md) needs findings from someone who took no part in producing the work. That reviewer receives the exact draft and your original criteria.
 
 **One demonstrably impossible requirement is enough to stop the affected work. Success requires every prerequisite to be met.** Every specialist contribution and delegation still needs a current role check. Suppose Gertrud wrote the function and the current session explicitly disables the only permitted way to involve another agent. She can [report the obstacle](../../../.ai4x/TEAM.md#blocked-work) before loading a reviewer profile.
 

@@ -14,13 +14,13 @@ A timeout or silence alone is inconclusive. If uncertain, run the usual checks a
 
 ## Direct work
 
-Work directly when scope is bounded, capability is available, effects are reversible and independent review is not yet due. Avoid unnecessary teams and Issues.
+Check `coauthor` triggers first. Work directly only if none applies, scope is bounded, capability is available, effects are reversible and independent review is not yet due. Avoid unnecessary teams and Issues.
 
 **Lean governance.** Name the error a new or tighter rule prevents. Weigh the benefit against cost and false stops. Prefer the simplest effective safeguard. Reuse reviews and evidence. Propose removing waste within existing authority.
 
 ## Co-author
 
-For a `coauthor` trigger, the primary agent assigns a specialist and retains scope, integration and verification.
+For a `coauthor` trigger, assign a specialist. Changes to shared interfaces, responsibilities or failure behavior require three distinct agents for `design`, `implementation` and new boundary cases (`test-cases`). Stop affected work if a required contribution is missing. The primary agent retains scope, integration and verification and may run existing tests and routine checks.
 
 ## Independent reviewer
 
