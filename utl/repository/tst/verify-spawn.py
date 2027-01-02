@@ -660,13 +660,22 @@ class SpawnTest(unittest.TestCase):
         header = "ai4x independent-review\nOriginal requirements\n"
         signed = '{"required_signature":"valid(packet, expected)"}\n'
         unsigned = '{"required_signature":null}\n'
-        for task in json.loads((repo / ".ai4x/team.json").read_text())["assignments"]:
+        tasks = sorted(json.loads((repo / ".ai4x/team.json").read_text())["assignments"])
+        supplement = (repo / ".github/copilot-instructions.md").read_text()
+        lines = [line for line in supplement.splitlines() if line.startswith("ai4x ")]
+        self.assertEqual(lines, ["ai4x " + task for task in tasks])
+        for bad in ("ai4x architecture", "ai4x ai4x-design", "ai4x result.task", r"ai4x design\nBrief"):
+            denied = call("task", toolArgs=dict(args, prompt=bad + "\nCheck Issue #161."))
+            self.assertEqual(denied["permissionDecision"], "deny")
+            self.assertNotIn("modifiedArgs", denied)
+        for task, line in zip(tasks, lines):
             # The issue number in a checkout or brief cannot name a specialist.
             checked = json.loads(subprocess.check_output(
                 [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
-            prompt = "ai4x " + checked["task"] + "\nCheck Issue #161."
+            self.assertEqual(line, "ai4x " + checked["task"])
+            prompt = line + "\nCheck Issue #161."
             if task == "independent-review":
-                prompt = header + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
+                prompt = line + "\nOriginal requirements\n" + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
             reply = call("task", toolArgs=dict(args, prompt=prompt))
             content = checked_context(reply["modifiedArgs"], prompt)
             self.assertIn("without waiting for other agents", content)
@@ -1284,6 +1293,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
                 self.assertIn("stop without a tool call", supplement)
                 self.assertIn("permitted command tool", supplement)
                 self.assertIn("When delegating, wait for the assignment's own successful task check", supplement)
+                self.assertIn("line 1 is `ai4x independent-review` and line 2 is `Original requirements`", supplement)
                 self.assertIn("real newline", supplement)
                 self.assertIn("Wait for the worker", supplement)
                 self.assertIn("task check", supplement)

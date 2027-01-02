@@ -3,14 +3,16 @@
 module AI4X.Project.Internal.Adapter.Copilot (assets, render) where
 
 import AI4X.Project.Internal.Host (Adapter)
-import Data.ByteString (ByteString)
+import Data.ByteString.Char8 (ByteString, pack)
 import Data.List.NonEmpty (NonEmpty (..))
+
+tasks :: [String]
+tasks = ["ai-suitability", "capability-assessment", "design", "implementation",
+         "independent-review", "refinement", "test-cases"]
 
 assets :: [FilePath]
 assets = [".github/hooks/delegate.json", ".github/hooks/delegate.py", ".github/agents/ai4x-worker.agent.md"]
-  <> [".github/agents/ai4x-" <> task <> ".agent.md" |
-      task <- ["ai-suitability", "capability-assessment", "design", "implementation",
-               "independent-review", "refinement", "test-cases"]]
+  <> [".github/agents/ai4x-" <> task <> ".agent.md" | task <- tasks]
 
 -- | Copilot CLI already includes the root entry in the same request.
 -- Repeating the guidance or importing AGENTS.md would send it twice.
@@ -24,9 +26,15 @@ render static _ = (".github/copilot-instructions.md", body) :| static
       <> "Wait for its result. Never read startup files separately. "
       <> "For other new tasks, including routine corrections, follow Assignments.\n\n"
       <> "When delegating, wait for the assignment's own successful task check. Send one synchronous "
-      <> "`task` only to `ai4x-worker` with `mode` set to `sync`. Start the prompt with `\"ai4x \" + "
-      <> "result.task` from that check alone. Insert a real newline, then the brief and "
-      <> "evidence. For a design handoff include the agreed contract, exact signature and "
+      <> "`task` only to `ai4x-worker` with `mode` set to `sync`. "
+      <> "Always use `ai4x-worker` on the next call too. The hook changes the receiver internally.\n\n"
+      <> "Use exactly one of these lines as the first line of the prompt. "
+      <> "Its second word must equal the current `result.task`.\n\n```\n"
+      <> pack (unlines ["ai4x " <> task | task <- tasks])
+      <> "```\n\nPut the complete brief and evidence immediately after a real newline. "
+      <> "For review, line 1 is `ai4x independent-review` and line 2 is `Original requirements`. "
+      <> "Follow the profile layout exactly. "
+      <> "For a design handoff include the agreed contract, exact signature and "
       <> "constraints. Keep original review criteria and subject intact. Write a fresh prompt for every call. "
       <> "The hook routes the call and sends instructions directly to the child. Never transcribe them "
       <> "or imitate a previous expanded call. Wait for the worker "
