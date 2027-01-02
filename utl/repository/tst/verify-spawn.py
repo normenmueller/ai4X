@@ -503,7 +503,7 @@ class SpawnTest(unittest.TestCase):
             else:
                 group, = codex[event]
                 if event == "PreToolUse":
-                    self.assertTrue(re.search(group["matcher"], "spawn_agent"))
+                    self.assertRegex(changes.get("tool_name", "spawn_agent"), group["matcher"])
                 hook, = group["hooks"]
                 command = hook["command"]
                 data = dict(hook_event_name=event, tool_name="spawn_agent")
@@ -517,11 +517,22 @@ class SpawnTest(unittest.TestCase):
         root.write_bytes(b"First\n" + root.read_bytes() + "Mitte ü\r\nLast\n".encode())
         limit = repo / ".codex/config.toml"
         settings = limit.read_text()
+        # Codex reports the namespaced tool without a separator.
+        tools = ("spawn_agent", "Agent", "collaborationspawn_agent")
+        group, = codex["PreToolUse"]
+        for tool in tools:
+            self.assertNotRegex("other" + tool, group["matcher"])
+            self.assertNotRegex(tool + "_extra", group["matcher"])
         limit.write_text(settings.replace("max_depth = 1", "max_depth = 2"))
-        self.assertEqual(call("PreToolUse")["hookSpecificOutput"]["permissionDecision"], "deny")
+        for tool in tools:
+            with self.subTest(tool=tool, depth=2):
+                denied = call("PreToolUse", tool_name=tool)["hookSpecificOutput"]
+                self.assertEqual(denied["permissionDecision"], "deny")
         limit.write_text(settings)
         before = snapshot(repo)
-        self.assertEqual(call("PreToolUse"), {})
+        for tool in tools:
+            with self.subTest(tool=tool, depth=1):
+                self.assertEqual(call("PreToolUse", tool_name=tool), {})
         packet = call("SubagentStart")["hookSpecificOutput"]
         self.assertEqual(packet["hookEventName"], "SubagentStart")
         reply = call("task")
