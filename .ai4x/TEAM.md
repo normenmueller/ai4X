@@ -8,19 +8,21 @@ Use the returned `methods` directly. Corpus paths in `cap.compose.json` record p
 
 ## Blocked work
 
-After startup, the primary agent may stop before the role check only if a step is already mandatory and evidence from the current session rules out every permitted route. Report the requirement, evidence and open work. Give no specialist result, substitute, verdict or approval.
+As primary agent, check `coauthor` first. For changes to shared interfaces, responsibilities or failure behavior, delegate `design`, `implementation` and new boundary cases (`test-cases`) to three distinct agents. Until all contribute, give no proposal, code or boundary cases, even in chat. Role checks alone do not count.
 
-A timeout or silence alone is inconclusive. If uncertain, run the usual checks and withhold unverified results. Missing delegation never blocks permitted direct work. Require a fresh task check before specialist work or dispatch, including on resumption.
+After startup, the primary agent may stop before a role check only if current session evidence rules out every permitted route for a mandatory step. State the requirement, evidence and open work. Give no specialist result, substitute, verdict or approval.
+
+A timeout or silence alone is inconclusive. If unsure, run the usual checks and withhold unverified results. Require a fresh task check before specialist work or dispatch, including on resumption.
 
 ## Direct work
 
-Check `coauthor` triggers first. Work directly only if none applies, scope is bounded, capability is available, effects are reversible and independent review is not yet due. Avoid unnecessary teams and Issues.
+Work directly only if no `coauthor` trigger applies, scope is bounded, capability is available, effects are reversible and independent review is not yet due.
 
 **Lean governance.** Name the error a new or tighter rule prevents. Weigh the benefit against cost and false stops. Prefer the simplest effective safeguard. Reuse reviews and evidence. Propose removing waste within existing authority.
 
 ## Co-author
 
-For a `coauthor` trigger, assign a specialist. Changes to shared interfaces, responsibilities or failure behavior require three distinct agents for `design`, `implementation` and new boundary cases (`test-cases`). Stop affected work if a required contribution is missing. The primary agent retains scope, integration and verification and may run existing tests and routine checks.
+For a `coauthor` trigger, assign a specialist. Stop affected work if a required contribution is missing. The primary agent owns scope, integration and verification, including existing tests and routine checks.
 
 ## Independent reviewer
 

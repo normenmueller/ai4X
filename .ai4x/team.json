@@ -27,7 +27,7 @@
       "method": "overlap-detection"
     },
     "independent-review": {
-      "deliverable": "Independent challenge of a proposal or revision",
+      "deliverable": "Independent review comparing Original requirements (exact signature if applicable) with a separate Review subject (exact proposal or revision). Report expected and actual behavior. Stop without a verdict if evidence is insufficient.",
       "role": "critical-reviewer",
       "method": "critical-peer-discipline"
     },
@@ -51,7 +51,8 @@
   "coauthor": [
     "missing capability",
     "required by contract",
-    "material risk"
+    "material risk",
+    "change to a shared interface, responsibilities or failure behavior"
   ],
   "independent_review": [
     "issue implementation",

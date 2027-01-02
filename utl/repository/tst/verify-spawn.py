@@ -535,6 +535,9 @@ class SpawnTest(unittest.TestCase):
                 self.assertEqual(call("PreToolUse", tool_name=tool), {})
         packet = call("SubagentStart")["hookSpecificOutput"]
         self.assertEqual(packet["hookEventName"], "SubagentStart")
+        limit_bytes = codex["SubagentStart"][0]["hooks"][0]["additionalContextLimit"]
+        self.assertEqual(limit_bytes, 32768)
+        self.assertLessEqual(len(packet["additionalContext"].encode("utf-8")), limit_bytes)
         reply = call("task")
         self.assertEqual(set(reply), {"modifiedArgs"})
         self.assertEqual(call("task", toolArgs=json.dumps(args)), reply)
@@ -602,6 +605,13 @@ class SpawnTest(unittest.TestCase):
             packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
             current, _ = json.JSONDecoder().raw_decode(packet)
             self.assertEqual(current["task"], task)
+            for route in (checked, current):
+                self.assertIn("change to a shared interface, responsibilities or failure behavior",
+                              route["policy"]["coauthor"])
+                if task == "independent-review":
+                    for field in ("deliverable", "profile"):
+                        self.assertIn("Original requirements", route[field])
+                        self.assertIn("Review subject", route[field])
             self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
                 f"Project task check completed before dispatch for {task}."))
             selection = repo / ".ai4x/agent" / checked["role"] / "cap.compose.json"
@@ -616,8 +626,8 @@ class SpawnTest(unittest.TestCase):
                                  int(task in ("ai-suitability", "independent-review")))
         # A renamed function can reach a reviewer unchanged and still fail the contract.
         candidate = "def validate(packet, expected):\n    return False"
-        review = dict(args, prompt="ai4x independent-review\nReview against:\n" + criteria +
-                      "\nCandidate:\n" + candidate)
+        review = dict(args, prompt="ai4x independent-review\nOriginal requirements\n" + criteria +
+                      "\nReview subject\n" + candidate)
         received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
         self.assertTrue(received.endswith(review["prompt"]))
         # Equivalent Markdown destinations must not change the transfer contract.
@@ -783,10 +793,10 @@ class SpawnTest(unittest.TestCase):
         primary = ".ai4x/" + team["roles"][team["primary"]]
         prefix = [".ai4x/BEHAVIOR.md", ".ai4x/CONTEXT.md", ".ai4x/TEAM.md",
                   ".ai4x/team.json", primary]
-        for name in [*prefix, "src/lib/project/status.py"]:
+        for name in [*prefix[:-1], "src/lib/project/status.py"]:
             (own / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / name, own / name)
-        shutil.copytree(ROOT / ".ai4x/agent/testing", own / ".ai4x/agent/testing")
+        shutil.copytree(ROOT / ".ai4x/agent", own / ".ai4x/agent")
         for root, script in [(own, "src/lib/project/status.py"),
                              (generated, ".ai4x/utl/status.py")]:
             with self.subTest(script=script):
@@ -824,6 +834,19 @@ class SpawnTest(unittest.TestCase):
                 self.assertEqual(checked["role"], "testing")
                 self.assertEqual(checked["policy"], result["policy"])
                 self.assertFalse({"startup", "handoff", "assignments"} & checked.keys())
+
+                # A local handoff supplies the exact reply only for status discovery.
+                saved_work = {"state": "handoff", "next_decision": "Keep ‘Ä’ or ‘A’?",
+                              "current_goal": "Import contacts.", "last_result": "CSV chosen."}
+                (root / HANDOFF).parent.mkdir(exist_ok=True)
+                (root / HANDOFF).write_text(json.dumps(saved_work))
+                local = json.loads((root / ".ai4x/team.json").read_text())
+                other = [".ai4x/" + path for key, path in local["roles"].items() if key != local["primary"]]
+                status = self.observe_reader(root, script, (), [*prefix, *other, HANDOFF])
+                self.assertEqual(status["handoff"], saved_work)
+                self.assertEqual(status["reply_verbatim"], "CSV chosen.\nImport contacts.\nKeep ‘Ä’ or ‘A’?")
+                for flags, files in ((prepare, prefix), (task, reads)):
+                    self.assertNotIn("reply_verbatim", self.observe_reader(root, script, flags, files))
 
     def observe_reader(self, root, script, args, expected, code=0):
         """Check actual open calls and the all-or-nothing CLI contract."""
@@ -889,7 +912,9 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         repo = self.fresh("status")
         self.created(repo, ".", cwd=repo)
         memory = repo / ".ai4x"
-        self.assertEqual(self.status(repo)["handoff"], {"state": "not_started"})
+        initial = self.status(repo)
+        self.assertEqual(initial["handoff"], {"state": "not_started"})
+        self.assertNotIn("reply_verbatim", initial)
         team = memory / "team.json"
         original = team.read_text()
         routes = json.loads(original)
@@ -949,6 +974,7 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         binding.write_text('{"system":"Example Tracker","credential":"private-marker"}')
         result = self.status(repo)
         self.assertEqual(result["handoff"], {"state": "external", "system": "Example Tracker"})
+        self.assertNotIn("reply_verbatim", result)
         self.assertNotIn("private-marker", str(result))
         folder.rename(repo / "moved")
         folder.symlink_to(repo / "moved")
@@ -1172,7 +1198,9 @@ runpy.run_path(sys.argv[0], run_name='__main__')
             local = root / ".ai4x"
             self.assertIn("](coordination/handoff.json)", (local / "BEHAVIOR.md").read_text())
             self.assertEqual(json.loads((root / HANDOFF).read_text()), current)
-            self.assertEqual(self.status(root)["handoff"], current)
+            status = self.status(root)
+            self.assertEqual(status["handoff"], current)
+            self.assertEqual(status["reply_verbatim"], "CSV chosen.\nImport contacts.\nSkip or update duplicates?")
             self.assertIn("](team.json)", (local / "TEAM.md").read_text())
             routes = json.loads((local / "team.json").read_text())
             self.assertEqual(routes["assignments"]["test-cases"]["role"], "testing")

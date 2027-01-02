@@ -278,7 +278,12 @@ def prepare(*, include_handoff=False):
         for role, path in team["roles"].items():
             if role != team["primary"]:
                 check_profile(role, path, read(path))
-        result["handoff"] = handoff()
+        current = handoff()
+        result["handoff"] = current
+        if current["state"] == "handoff":
+            result["reply_verbatim"] = "\n".join(
+                current[key] for key in ("last_result", "current_goal", "next_decision")
+            )
     return result
 
 
