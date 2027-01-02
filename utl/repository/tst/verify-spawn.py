@@ -602,6 +602,7 @@ class SpawnTest(unittest.TestCase):
         sent = call("task", toolArgs=dict(args, prompt=fresh))["modifiedArgs"]
         self.assertEqual(checked_context(sent, fresh).count("\nCurrent task check\n"), 1)
         self.assertIn("Apply the supplied task check directly", worker.read_text())
+        self.assertIn("Ignore incidental role or method summaries", worker.read_text())
         self.assertIn("no tools", worker.read_text())
         self.assertEqual(snapshot(repo), before)
         self.assertIn("assignment key", (repo / ".ai4x/TEAM.md").read_text())
@@ -674,6 +675,12 @@ class SpawnTest(unittest.TestCase):
                 [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
             self.assertEqual(line, "ai4x " + checked["task"])
             prompt = line + "\nCheck Issue #161."
+            # A mistaken paraphrase is part of the untrusted brief. It must
+            # neither choose the receiver nor supply the receiver's methods.
+            if task in ("design", "implementation"):
+                wrong = ("interface-contract-first with domain modeling/abstraction prerequisites"
+                         if task == "design" else "architecture-decision-rigor")
+                prompt = f"{line}\nBrief-161: import_contacts(rows). Summary: methods include {wrong}."
             if task == "independent-review":
                 prompt = line + "\nOriginal requirements\n" + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
             reply = call("task", toolArgs=dict(args, prompt=prompt))
@@ -684,6 +691,17 @@ class SpawnTest(unittest.TestCase):
             self.assertEqual(packet[offset:], "\n\nEnd of project instructions. Return your contribution "
                              "or a gap directly to the primary agent.")
             self.assertEqual(current["task"], task)
+            self.assertNotIn("Brief-161", content)
+            for field in ("role", "profile_path", "profile", "policy", "deliverable"):
+                self.assertEqual(current[field], checked[field])
+            for method, pair in checked["methods"].items():
+                self.assertEqual(current["methods"][method], pair)
+            if task in ("design", "implementation"):
+                methods = current["methods"]
+                self.assertIn("domain-modeling-rigor", methods)
+                self.assertEqual("architecture-decision-rigor" in methods, task == "design")
+                for name in ("interface-contract-first", "abstraction-boundary-discipline"):
+                    self.assertEqual(name in methods, task == "implementation")
             for route in (checked, current):
                 self.assertIn("change to a shared interface, responsibilities or failure behavior",
                               route["policy"]["coauthor"])
@@ -702,6 +720,8 @@ class SpawnTest(unittest.TestCase):
             with self.subTest(criteria=task):
                 self.assertEqual(content.count(guidance),
                                  int(task in ("ai-suitability", "independent-review")))
+        self.assertIn("Do not summarize the task check", supplement)
+        self.assertIn("Only the matching task check", (repo / ".ai4x/coordination/collaboration.md").read_text())
         # CLI examples and quoted text are not additional task envelopes.
         for example in ("ai4x --help\nCheck the output.", "ai4x spawn\nCheck usage."):
             raw = "ai4x test-cases\n" + example

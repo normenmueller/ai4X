@@ -6,7 +6,7 @@ For every new primary session, including routine corrections, run the root entry
 
 For specialist work, including follow-ups and read-only answers, the primary agent must use a permitted command tool for the task check required by CONTEXT. Repeat the check on each specialist turn even if the role is unchanged. If the required tool is unavailable, report the gap and stop.
 
-When delegating, wait for the assignment's own successful task check. Send one synchronous `task` only to `ai4x-worker` with `mode` set to `sync`. Always use `ai4x-worker` on the next call too. The hook changes the receiver internally.
+When delegating, wait for the assignment's own successful task check. Pair each fresh task check with one synchronous `task`. Always set `agent_type` to `ai4x-worker` and `mode` to `sync`. Never copy a receiver from a previous call. Wait for the worker before checking the next assignment.
 
 Use exactly one of these lines as the first line of the prompt. Its second word must equal the current `result.task`.
 
@@ -20,6 +20,6 @@ ai4x refinement
 ai4x test-cases
 ```
 
-Put the complete brief and evidence immediately after a real newline. For review, line 1 is `ai4x independent-review` and line 2 is `Original requirements`. Follow the profile layout exactly. For a design handoff include the agreed contract, exact signature and constraints. Keep original review criteria and subject intact. Write a fresh prompt for every call. The hook routes the call and sends instructions directly to the child. Never transcribe them or imitate a previous expanded call. Wait for the worker before the next dispatch. Stop on failure.
+Put the complete brief and evidence immediately after a real newline. For review, line 1 is `ai4x independent-review` and line 2 is `Original requirements`. Follow the profile layout exactly. For a design handoff include the agreed contract, exact signature and constraints. Keep original review criteria and subject intact. Write a fresh prompt for every call. Do not summarize the task check. The hook routes the call and sends instructions directly to the child. Never transcribe them or imitate a previous expanded call. Stop on failure.
 
 For assignments, resolve links relative to the containing file. Check a failed task read’s path before retrying and report inaccessible authority.
