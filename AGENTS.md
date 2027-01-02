@@ -1,7 +1,9 @@
 # ai4X Agent Entry
 
-Read `.ai4x/BEHAVIOR.md`, `.ai4x/CONTEXT.md` and `.ai4x/TEAM.md` in order.
+Delegates follow their transfer. As primary agent, start each new session in the trusted root with permission. Whatever the opening request, including routine edits, make this first call alone.
 
-For a standalone continuation greeting, run only `python3 -B utl/repository/session-binding.py --cold-start` after those reads. Wait for the result. It loads the primary profile, verifies the checkout and resolves the return point. On failure report the reason and stop without another tool call. On success use the returned profile and evidence to summarize progress, gaps and the recommended next step. A greeting grants no execution authority.
+`cat .ai4x/BEHAVIOR.md .ai4x/CONTEXT.md .ai4x/TEAM.md`
 
-For a concrete task or question, even after a greeting, open the assigned profile linked from TEAM, follow CONTEXT and load the owning Issue when present. A permission question grants no authority to act.
+Wait for all three complete texts. On denial, failure or incomplete results report the gap and stop without another call.
+
+For a standalone continuation greeting like “Hi Gertrud, wo stehen wir?” follow only Cold Start in BEHAVIOR. For assignments and follow-ups follow CONTEXT. Permission questions grant no authority.

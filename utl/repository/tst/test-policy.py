@@ -33,7 +33,10 @@ class PolicyTests(unittest.TestCase):
 
     def test_named_roles_and_review_conditions(self):
         t = self.team
-        self.assertEqual(set(t["coauthor"]), {"missing capability", "required by contract", "material risk"})
+        self.assertEqual(set(t["coauthor"]), {
+            "missing capability", "required by contract", "material risk",
+            "change to a shared interface, responsibilities or failure behavior",
+        })
         self.assertEqual(set(t["independent_review"]),
                          {"issue implementation", "protected change", "agent-facing review trigger"})
         for key, value in [("default", "delegated"), ("remote_mutation_executor", "reviewer"),
@@ -133,14 +136,17 @@ class PolicyTests(unittest.TestCase):
             policy.check_authority(self.authority)
 
     def test_task_owners(self):
-        # Expected outcomes from the approved pre-migration routing table.
-        self.assertEqual(self.team["assignments"], {'AI suitability, model and tool limits, fallback': 'ai-strategy',
+        # Preserve the owners when the review brief changes.
+        owners = {task["deliverable"]: task["role"] for task in self.team["assignments"].values()}
+        self.assertEqual(owners, {'AI suitability, model and tool limits, fallback': 'ai-strategy',
             'Domain boundaries, architecture decisions': 'architecture',
             'Capability admission proposals, portfolio health and lifecycle': 'capability-governance',
-            'Independent challenge of a proposal or revision': 'critical-reviewer',
+            ('Independent review comparing Original requirements (exact signature if applicable) '
+             'with a separate Review subject (exact proposal or revision). Report expected and actual behavior. '
+             'Stop without a verdict if evidence is insufficient.'): 'critical-reviewer',
             'Implementation against accepted criteria': 'implementation',
-            'Epic and Story refinement, testable requirements': 'requirements',
-            'Behavior-first verification, regression coverage': 'testing'})
+            'Clarify requirements and open decisions, refine Epics and Stories': 'requirements',
+            'Test cases, behavior-first verification, regression coverage': 'testing'})
         self.assertEqual(policy.load(MEMORY / "startup.json"), {'architecture': 'context/architecture.md',
             'hybrid data and migration': 'context/hybrid-project-memory.md',
             'domain terms': 'context/domain-language.md',

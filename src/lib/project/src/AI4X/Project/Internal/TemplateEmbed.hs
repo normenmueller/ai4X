@@ -7,11 +7,12 @@ module AI4X.Project.Internal.TemplateEmbed (embed, seal) where
 import AI4X.Core (sha256, sha256Hex)
 import qualified AI4X.Project.Internal.Adapter.Codex as Codex
 import qualified AI4X.Project.Internal.Adapter.Copilot as Copilot
+import AI4X.Project.Internal.Host qualified as Host
 import Control.Monad (unless)
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
 import qualified Data.ByteString.Char8 as ASCII
-import Data.List (sortOn)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text.Encoding (encodeUtf8)
 import Language.Haskell.TH.Syntax (Exp, Q, addDependentFile, lift, makeRelativeToProject, runIO)
 import System.Exit (ExitCode (ExitSuccess))
@@ -34,12 +35,19 @@ embed = do
   script <- makeRelativeToProject "assemble.py"
   addDependentFile script
   let root = takeDirectory script </> "../../.."
-  output <- runIO (assemble script)
+      registry = (Codex.assets, Codex.render) :| [(Copilot.assets, Copilot.render)]
+      names = foldMap fst registry
+  output <- runIO (assemble script names)
   case BS.split 0 output of
     sources : version : entry : fields -> do
       mapM_ (addDependentFile . (root </>) . ASCII.unpack) (ASCII.lines sources)
-      resources <- pairs fields
-      let files = sortOn fst (Codex.render entry : Copilot.render entry : resources)
+      inputs <- pairs fields
+      let (assets, resources) = splitAt (length names) inputs
+          attach (paths, render) = render (filter ((`elem` paths) . fst) assets)
+          adapters = fmap attach registry
+      unless (map fst assets == names) $
+        fail "missing host adapter inputs"
+      files <- either fail pure (Host.project adapters entry resources)
       lift (version, seal version files, files)
     _ -> fail "incomplete bare template"
   where
@@ -47,9 +55,9 @@ embed = do
     pairs (name : bytes : rest) = ((ASCII.unpack name, bytes) :) <$> pairs rest
     pairs [_] = fail "missing template content"
 
-assemble :: FilePath -> IO ByteString
-assemble script =
-  withCreateProcess (proc "python3" ["-I", script]) {std_out = CreatePipe} $
+assemble :: FilePath -> [FilePath] -> IO ByteString
+assemble script assets =
+  withCreateProcess (proc "python3" (["-I", script] <> assets)) {std_out = CreatePipe} $
     \_ output _ process -> do
       bytes <- maybe (fail "missing template stream") BS.hGetContents output
       status <- waitForProcess process

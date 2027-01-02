@@ -1,0 +1,28 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(spawn_agent|collaborationspawn_agent|Agent)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -e .git && test ! -L .codex && test ! -L .codex/delegate.py && python3 -I -B -S .codex/delegate.py PreToolUse || exit 2",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -e .git && test ! -L .codex && test ! -L .codex/delegate.py && python3 -I -B -S .codex/delegate.py SubagentStart || exit 2",
+            "timeout": 10,
+            "additionalContextLimit": 32768
+          }
+        ]
+      }
+    ]
+  }
+}

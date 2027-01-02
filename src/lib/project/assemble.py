@@ -7,12 +7,12 @@ network requests, Git commands or reads from the user's project are involved.
 import json
 from pathlib import Path
 import re
+import runpy
 import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 SKELETON = "src/res/skeleton/bare/"
-ROLES = {"principal-adviser", "ai-strategy", "architecture", "capability-governance",
-         "critical-reviewer", "implementation", "requirements", "testing"}
+READER = "src/lib/project/status.py"
 
 
 def encode(data):
@@ -41,17 +41,19 @@ def project(read):
     for name in SHARED:
         files[".ai4x/" + name] = read(".ai4x/" + name)
 
-    team = json.loads(files[".ai4x/team.json"])
-    if (team["primary"] != "principal-adviser" or set(team["roles"]) != ROLES
-            or set(team["assignments"].values()) != ROLES - {team["primary"]}):
-        raise ValueError("review changed bare team")
-    for role, path in team["roles"].items():
-        if path != f"agent/{role}/ROLE.md":
-            raise ValueError(f"unexpected route for {role}")
+    files[".ai4x/utl/status.py"] = read(READER)
+    files[".ai4x/utl/LICENSE"] = read("src/lib/project/LICENSE")
+    # Use the same team contract that travels with the generated project.
+    reader = runpy.run_path(str(ROOT / READER))
+    unique_fields = reader["unique_fields"]
+    team = json.loads(files[".ai4x/team.json"], object_pairs_hook=unique_fields)
+    for role, path in reader["team_routes"](team).items():
         base = f".ai4x/agent/{role}/"
-        files[base + "ROLE.md"] = read(base + "ROLE.md")
+        files[base + "ROLE.md"] = reader["check_profile"](role, path, read(base + "ROLE.md"))
         selection = base + "cap.compose.json"
-        capabilities = json.loads(read(selection))["capabilities"]
+        capabilities = json.loads(read(selection), object_pairs_hook=unique_fields)["capabilities"]
+        if not capabilities:
+            raise ValueError(f"empty capability selection for {role}")
         local = {}
         for name, pin in capabilities.items():
             if not re.fullmatch(r"[a-z0-9-]+", name):
@@ -60,13 +62,25 @@ def project(read):
             metadata = "cap/" + name + ".meta.json"
             files[base + contract] = read(base + contract)
             files[base + metadata] = read(base + metadata)
-            meta = json.loads(files[base + metadata])
+            meta = json.loads(files[base + metadata], object_pairs_hook=unique_fields)
             if (meta["id"] != name or meta["version"] != pin["version"]
                     or not set(meta["requires"]) <= capabilities.keys()):
                 raise ValueError(f"incomplete selection for {role}/{name}")
             # Keep source evidence distinct from the paths that resolve offline.
             local[name] = dict(version=pin["version"], source=contract, metadata=metadata, origin=pin)
         files[selection] = encode({"capabilities": local})
+    # Exercise the same entry methods and dependency graph as the deployed reader.
+    def local(path):
+        return files[".ai4x/" + path]
+
+    def obj(path):
+        return json.loads(local(path), object_pairs_hook=unique_fields)
+
+    for rule in team["assignments"].values():
+        role = rule["role"]
+        pins = obj(f"agent/{role}/cap.compose.json")["capabilities"]
+        reader["load_methods"](rule, pins, local, obj,
+                               transfer_profile=local(team["roles"][role]))
     return files
 
 
@@ -105,7 +119,16 @@ def main():
     check_identity("entry.md", entry)
     for path, text in files.items():
         check_identity(path, text)
-    fields = ["\n".join(inputs), version, entry]
+    # Each registered adapter names its own static inputs. Relocate the reader
+    # at assembly time so a missing deployed reader can never select a fallback.
+    assets = []
+    for name in sys.argv[1:]:
+        if not re.fullmatch(r"[.a-zA-Z0-9_-]+(?:/[.a-zA-Z0-9_-]+)+", name) or ".." in name:
+            raise ValueError("invalid adapter source")
+        text = read(name).replace(READER, ".ai4x/utl/status.py")
+        check_identity(name, text)
+        assets.extend((name, text))
+    fields = ["\n".join(inputs), version, entry, *assets]
     for path, text in sorted(files.items()):
         fields.extend((path, text))
     sys.stdout.buffer.write("\0".join(fields).encode("utf-8"))

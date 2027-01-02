@@ -22,7 +22,7 @@ In this document, *host* means the environment that runs the agent, such as Code
 
 ## Host facades
 
-At session start, Codex CLI enters through [AGENTS.md](../../../AGENTS.md) and Copilot CLI through [copilot-instructions.md](../../../.github/copilot-instructions.md). Both route to the same [project behavior](../../../.ai4x/BEHAVIOR.md). The [team assignment](../../../.ai4x/TEAM.md) determines which role the agent assumes.
+Codex CLI and Copilot CLI both receive [AGENTS.md](../../../AGENTS.md) at session start. Copilot CLI also receives [its own reading instructions](../../../.github/copilot-instructions.md). The shared entry routes both hosts to the same [project behavior](../../../.ai4x/BEHAVIOR.md). The [team assignment](../../../.ai4x/TEAM.md) determines which role the agent assumes.
 
 A project may also expose a repeatable task, such as an independent review, through a shared `.agents/skills/<task>/SKILL.md`. Both [Codex CLI](https://developers.openai.com/codex/skills/) and [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) discover skills there. Such a stub supplies the skill name, its trigger and the path to the owning project instructions. Selecting it uses the authority of the current assignment.
 

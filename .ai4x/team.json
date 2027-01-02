@@ -11,19 +11,57 @@
     "testing": "agent/testing/ROLE.md"
   },
   "assignments": {
-    "AI suitability, model and tool limits, fallback": "ai-strategy",
-    "Domain boundaries, architecture decisions": "architecture",
-    "Capability admission proposals, portfolio health and lifecycle": "capability-governance",
-    "Independent challenge of a proposal or revision": "critical-reviewer",
-    "Implementation against accepted criteria": "implementation",
-    "Epic and Story refinement, testable requirements": "requirements",
-    "Behavior-first verification, regression coverage": "testing"
+    "ai-suitability": {
+      "deliverable": "AI suitability, model and tool limits, fallback",
+      "role": "ai-strategy",
+      "method": "ai-use-case-framing",
+      "required_methods": [
+        "model-selection-and-boundary-fit"
+      ]
+    },
+    "design": {
+      "deliverable": "Domain boundaries, architecture decisions",
+      "role": "architecture",
+      "method": "architecture-decision-rigor"
+    },
+    "capability-assessment": {
+      "deliverable": "Capability admission proposals, portfolio health and lifecycle",
+      "role": "capability-governance",
+      "method": "overlap-detection",
+      "required_methods": [
+        "comparison-dimension-discipline"
+      ]
+    },
+    "independent-review": {
+      "deliverable": "Independent review comparing Original requirements (exact signature if applicable) with a separate Review subject (exact proposal or revision). Report expected and actual behavior. Stop without a verdict if evidence is insufficient.",
+      "role": "critical-reviewer",
+      "method": "critical-peer-discipline",
+      "required_methods": [
+        "contradiction-detection"
+      ]
+    },
+    "implementation": {
+      "deliverable": "Implementation against accepted criteria",
+      "role": "implementation",
+      "method": "interface-contract-first"
+    },
+    "refinement": {
+      "deliverable": "Clarify requirements and open decisions, refine Epics and Stories",
+      "role": "requirements",
+      "method": "ambiguity-detection"
+    },
+    "test-cases": {
+      "deliverable": "Test cases, behavior-first verification, regression coverage",
+      "role": "testing",
+      "method": "interface-contract-first"
+    }
   },
   "default": "primary agent",
   "coauthor": [
     "missing capability",
     "required by contract",
-    "material risk"
+    "material risk",
+    "change to a shared interface, responsibilities or failure behavior"
   ],
   "independent_review": [
     "issue implementation",
