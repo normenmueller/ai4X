@@ -1,16 +1,16 @@
 # ai4X Team Routing
 
-Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), speaks with the PO. Only the primary agent delegates. Delegates work directly and return the result or a specific gap to the primary agent.
+Gertrud, the [principal adviser](agent/principal-adviser/ROLE.md), speaks with the PO. Only the primary agent delegates. Delegates return their draft or a specific gap internally, even read-only.
 
-Use [team.json](team.json) for routing and authority limits. Match the deliverable to an assignment key in `assignments`. Only that exact key is a task ID. Resolve its `role` via `roles` relative to this directory. Apply `method`, any `required_methods` and their dependencies. If none fits, `default` names the primary agent. For that route, follow Direct work after startup, without `--task`. Clarify ambiguity. Stop and report unresolved routes. A role alone requires no delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
+Use [team.json](team.json) for routing and authority limits. Match the deliverable to an assignment key in `assignments`. Use that key as task ID. Resolve `role` via `roles` here. Apply `method`, any `required_methods` and their dependencies. If none fits, `default` names the primary agent. For that route, follow Direct work after startup, without `--task`. Clarify ambiguity. Stop and report unresolved routes. A role alone requires no delegation. Follow [collaboration](coordination/collaboration.md) for delegation and reporting.
 
 Use returned `methods` directly. Corpus paths record provenance only. Resolve profile links relative to `profile_path` from the project root. For other applicable methods read `cap/<id>.md` and `cap/<id>.meta.json` beside the profile. Resolve transitive `requires` once per source pair and revision per task. Check triggers and exclusions before use. Compare `distinguish_from` without loading neighbors recursively. Report any missing required path and stop that work.
 
 ## Blocked work
 
-Check `coauthor` first. For a proposed or actual change to a shared interface, responsibilities or failure behavior, delegate `design`, `implementation` and `test-cases` (new boundaries) to three distinct agents. Pass the design to Implementation. Withhold proposal, code and cases, even in chat, until all three contribute. Read-only allows all three to draft in chat.
+As primary agent, check `coauthor` first. For proposed or actual changes to shared interfaces, responsibilities or failure behavior, assign `design`, `implementation` and `test-cases` to three distinct agents. Pass design to Implementation. Withhold drafts from the PO until all three contribute, even in chat.
 
-Comparing existing options with test cases changes no contract. Use `--task test-cases` and apply Direct work.
+Clarify requirements via `--task refinement` even if tests are mentioned. For requested tests comparing existing options use `--task test-cases` and Direct work.
 
 After startup you may skip a role check only to report a mandatory step when current session evidence rules out every permitted route. Reply only with the requirement, evidence and open work. Give no specialist result, substitute, verdict or approval. When independent review is required but unavailable, omit your own assessment from every section, including risk, even after a role check.
 

@@ -2,7 +2,7 @@
 
 Draft for review.
 
-Map every acceptance criterion to a case, input, expected observation and failure condition. Define the order of checks. Include a falsification attempt, invalid input and relevant failure paths. For new behavior, demonstrate that the test fails for the expected reason before implementing the smallest change that makes it pass. For a defect, preserve a regression check.
+Select the requested outcome. Clarifying a requirement belongs to Requirements even if the request mentions future tests. For requested tests, map every acceptance criterion to a case, input, expected observation and failure condition. Define the order of checks. Include a falsification attempt, invalid input and relevant failure paths. For new behavior, demonstrate that the test fails for the expected reason before implementing the smallest change that makes it pass. For a defect, preserve a regression check.
 
 When an artifact has a specified maximum size, identify the measured content and unit. Test the largest allowed size and one unit over it. Record the limit, observed size and outcome for each case. Verify that overflow follows the specified behavior and that required evidence is never silently discarded.
 

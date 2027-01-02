@@ -145,7 +145,7 @@ class PolicyTests(unittest.TestCase):
              'with a separate Review subject (exact proposal or revision). Report expected and actual behavior. '
              'Stop without a verdict if evidence is insufficient.'): 'critical-reviewer',
             'Implementation against accepted criteria': 'implementation',
-            'Epic and Story refinement, testable requirements': 'requirements',
+            'Clarify requirements and open decisions, refine Epics and Stories': 'requirements',
             'Test cases, behavior-first verification, regression coverage': 'testing'})
         self.assertEqual(policy.load(MEMORY / "startup.json"), {'architecture': 'context/architecture.md',
             'hybrid data and migration': 'context/hybrid-project-memory.md',

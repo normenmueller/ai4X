@@ -261,7 +261,7 @@ def delegation(task=None, *, brief=None):
     text = entry.read_bytes().decode("utf-8")
     if not nonblank(text):
         raise ValueError("empty project entry")
-    parts = ["Delegated assignment. Apply these current project instructions in order.",
+    parts = ["Delegated assignment. Return your part to the primary agent without waiting for other agents.",
              "AGENTS.md\n" + text]
     startup, team, _ = checked_entry()
     parts.extend(item["path"] + "\n" + item["text"] for item in startup)

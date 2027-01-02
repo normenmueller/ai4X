@@ -612,6 +612,7 @@ class SpawnTest(unittest.TestCase):
                 prompt = header + unsigned + "Keep the limit inclusive.\nReview subject\nAccept 10."
             reply = call("task", toolArgs=dict(args, prompt=prompt))
             self.assertTrue(reply["modifiedArgs"]["prompt"].endswith("\n\n" + prompt))
+            self.assertIn("without waiting for other agents", reply["modifiedArgs"]["prompt"])
             packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
             current, _ = json.JSONDecoder().raw_decode(packet)
             self.assertEqual(current["task"], task)
@@ -1228,6 +1229,8 @@ runpy.run_path(sys.argv[0], run_name='__main__')
         self.assertIn("current session", rule)
         self.assertIn("no specialist result", rule)
         self.assertIn("own assessment", rule)
+        self.assertIn("--task refinement", rule)
+        self.assertIn("Withhold drafts from the PO", rule)
         self.assertIn("timeout", rule)
         self.assertIn("fresh task check", rule)
         packet = self.status(repo)

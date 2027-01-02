@@ -46,7 +46,7 @@
       "method": "interface-contract-first"
     },
     "refinement": {
-      "deliverable": "Epic and Story refinement, testable requirements",
+      "deliverable": "Clarify requirements and open decisions, refine Epics and Stories",
       "role": "requirements",
       "method": "ambiguity-detection"
     },
