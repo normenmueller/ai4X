@@ -38,3 +38,4 @@ When responsibilities change, finding out what a team needs is **discovery**. Co
 | `level:story` | A scoped outcome with its own acceptance criteria. GitHub's parent and sub-issue links show the hierarchy. |
 | `signal:cold-start` | The single open Issue a new session reads to resume work on `trunk`. |
 | `signal:deferred` | The Product Owner reviewed the idea in the Inbox and postponed the decision to admit it to the Backlog. |
+| [`signal:second-mac`](https://github.com/normenmueller/ai4X/labels/signal%3Asecond-mac) | The test needs a second Mac. Its original Issue can proceed independently. |

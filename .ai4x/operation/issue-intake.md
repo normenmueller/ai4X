@@ -35,6 +35,8 @@ Reviewing sources or running a trial can support discovery, evaluation or resear
 | `area:knowledge` | Help people find or understand information, including onboarding |
 | `area:portfolio` | Maintain, evolve or reuse Portfolio offerings |
 
+`signal:second-mac` identifies a separate test that requires another Mac. Link the test and its source Issue in both directions. Only the test needs this label. It leaves board status and the source Issue’s progress unchanged.
+
 Classification grants no permission to edit, move or implement an Issue. For an authorized kind or area change, preserve all unrelated labels and verify the result on GitHub. Leave the board and native hierarchy unchanged. Preserve `level:epic` and `level:story` (hierarchy), `signal:cold-start` (session entry), `signal:deferred` (deferred Inbox decision) and `topic:tsr` (typed separation of responsibilities).
 
 ## Tracked changes
