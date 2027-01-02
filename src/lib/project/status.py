@@ -6,12 +6,22 @@ access. File checks reject indirect paths, not concurrent filesystem changes.
 
 import json
 from pathlib import Path
+import posixpath
 import re
 import sys
 
 
 ROLES = {"principal-adviser", "ai-strategy", "architecture", "capability-governance",
          "critical-reviewer", "implementation", "requirements", "testing"}
+
+# A receiver without tools cannot follow links. Only these project documents
+# travel automatically alongside the startup texts and the role's methods.
+ARTIFACT_RULES = "governance/quality/agentic-artifacts.md"
+ROLE_GUIDANCE = {
+    "ai-strategy": (ARTIFACT_RULES,),
+    "critical-reviewer": (ARTIFACT_RULES,),
+    "requirements": ("coordination/work-management.md", "governance/quality/requirements.md"),
+}
 
 
 def unique_fields(pairs):
@@ -125,7 +135,7 @@ def identifiers(values):
             and len(set(values)) == len(values))
 
 
-def load_methods(role, method, pins, read_text, read_object, additional=()):
+def load_methods(role, method, pins, read_text, read_object, *, transfer_profile=None):
     """Load each local source pair once, rejecting back edges before returning any work."""
     base = f"agent/{role}/cap/"
     methods = {}
@@ -159,10 +169,20 @@ def load_methods(role, method, pins, read_text, read_object, additional=()):
         methods[name] = {"text": text, "metadata": meta}
 
     visit(method)
-    for name in additional:
-        if not identifier(name):
-            raise ValueError("invalid linked capability")
-        visit(name)
+    if transfer_profile is not None:
+        # Links can expose a broken selection, but never select or open a file.
+        # Check inline and reference destinations, including ./cap/ and anchors.
+        destinations = r"\](?:\(|:)\s*<?([^#\s()<>]+)\.md(?=[#>\s)]|$)"
+        for link in re.findall(destinations, transfer_profile):
+            target = posixpath.normpath(f"agent/{role}/{link}")
+            if target.startswith(base) and target[len(base):] not in pins:
+                raise ValueError(f"missing selection for {target}")
+        # Source and installed manifests can differ in key order. Preserve
+        # prerequisite order and check conflicts across the whole selection.
+        for name in sorted(pins):
+            if not identifier(name):
+                raise ValueError("invalid selected capability")
+            visit(name)
     for name, pair in methods.items():
         for other in pair["metadata"]["conflicts"]:
             if other in methods:
@@ -188,10 +208,8 @@ def _assignment(team, task, *, self_contained=False):
     pins = object_at(selection).get("capabilities")
     if not isinstance(pins, dict):
         raise ValueError(f"invalid selection in {selection}")
-    # A receiver without tools cannot follow the profile's other method links.
-    # Check the combined graph in one traversal, including cross-method conflicts.
-    linked = re.findall(r"\]\(cap/([^)]+)\.md\)", profile) if self_contained else ()
-    methods = load_methods(role, rule["method"], pins, read, object_at, linked)
+    methods = load_methods(role, rule["method"], pins, read, object_at,
+                           transfer_profile=profile if self_contained else None)
     # Relative links in the embedded profile need the same base as the source file.
     return {"task": task, "role": role, "profile_path": ".ai4x/" + path,
             "profile": profile, "methods": methods, "policy": policy(team),
@@ -217,10 +235,8 @@ def delegation(task=None):
     parts.append(".ai4x/coordination/collaboration.md\n" + read("coordination/collaboration.md"))
     if task is not None:
         result = _assignment(team, task, self_contained=True)
-        for name in ("coordination/work-management.md", "governance/quality/requirements.md",
-                     "governance/quality/agentic-artifacts.md"):
-            if "](../../" + name in result["profile"]:
-                parts.append(".ai4x/" + name + "\n" + read(name))
+        for name in ROLE_GUIDANCE.get(result["role"], ()):
+            parts.append(".ai4x/" + name + "\n" + read(name))
         parts.append("Current task check\n" + json.dumps(result, ensure_ascii=False, separators=(",", ":")))
     else:
         parts.append("Run the required task check for this assignment before working.")

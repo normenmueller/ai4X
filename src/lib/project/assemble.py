@@ -79,7 +79,8 @@ def project(read):
     for rule in team["assignments"].values():
         role = rule["role"]
         pins = obj(f"agent/{role}/cap.compose.json")["capabilities"]
-        reader["load_methods"](role, rule["method"], pins, local, obj)
+        reader["load_methods"](role, rule["method"], pins, local, obj,
+                               transfer_profile=local(team["roles"][role]))
     return files
 
 

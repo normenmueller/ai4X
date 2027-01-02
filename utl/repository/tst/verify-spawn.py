@@ -540,32 +540,7 @@ class SpawnTest(unittest.TestCase):
         self.assertEqual(snapshot(repo), before)
         self.assertIn("assignment key", (repo / ".ai4x/TEAM.md").read_text())
         self.assertIn("result.task", (repo / ".github/copilot-instructions.md").read_text())
-        for task in json.loads((repo / ".ai4x/team.json").read_text())["assignments"]:
-            # The issue number in a checkout or brief cannot name a specialist.
-            entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
-            checked = json.loads(subprocess.check_output(
-                [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
-            reply = call("task", toolArgs=dict(args, prompt="ai4x " + checked["task"] + "\nCheck Issue #161."))
-            packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
-            current, _ = json.JSONDecoder().raw_decode(packet)
-            self.assertEqual(current["task"], task)
-            self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
-                f"Project task check completed before dispatch for {task}."))
-            for name in re.findall(r"\]\(cap/([a-z0-9-]+)\.md\)", current["profile"]):
-                self.assertIn(name, current["methods"])
-            for pair in current["methods"].values():
-                self.assertTrue(set(pair["metadata"]["requires"]) <= current["methods"].keys())
-        # A renamed function can reach a reviewer unchanged and still fail the contract.
-        candidate = "def validate(packet, expected):\n    return False"
-        review = dict(args, prompt="ai4x independent-review\nReview against:\n" + criteria +
-                      "\nCandidate:\n" + candidate)
-        received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
-        self.assertTrue(received.endswith(review["prompt"]))
-        source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
-        saved = source.read_bytes()
-        source.write_bytes(b"{}")
-        self.assertEqual(call("task", toolArgs=review)["permissionDecision"], "deny")
-        source.write_bytes(saved)
+        self.check_transfer_contract(repo, call, args, criteria)
         self.assertEqual(call("task", toolArgs=dict(args, prompt="ai4x 161\nA"))["permissionDecision"], "deny")
         duplicate = json.dumps(args).replace('"prompt":', '"prompt":"ignored","prompt":')
         self.assertEqual(call("task", toolArgs=duplicate)["permissionDecision"], "deny")
@@ -603,6 +578,92 @@ class SpawnTest(unittest.TestCase):
             blocked = call("SubagentStart")["hookSpecificOutput"]["additionalContext"]
             self.assertIn("STOP", blocked)
             self.assertNotIn("First", blocked)
+
+    def check_transfer_contract(self, repo, call, args, criteria):
+        rules = repo / ".ai4x/governance/quality/agentic-artifacts.md"
+        guidance = rules.read_text()
+        entry = "src/lib/project/status.py" if (repo / "src/lib/project/status.py").exists() else ".ai4x/utl/status.py"
+        for task in json.loads((repo / ".ai4x/team.json").read_text())["assignments"]:
+            # The issue number in a checkout or brief cannot name a specialist.
+            checked = json.loads(subprocess.check_output(
+                [sys.executable, "-I", "-B", "-S", entry, "--task", task], cwd=repo, env=self.env))
+            reply = call("task", toolArgs=dict(args, prompt="ai4x " + checked["task"] + "\nCheck Issue #161."))
+            packet = reply["modifiedArgs"]["prompt"].split("Current task check\n", 1)[1]
+            current, _ = json.JSONDecoder().raw_decode(packet)
+            self.assertEqual(current["task"], task)
+            self.assertTrue(reply["modifiedArgs"]["prompt"].startswith(
+                f"Project task check completed before dispatch for {task}."))
+            selection = repo / ".ai4x/agent" / checked["role"] / "cap.compose.json"
+            pins = json.loads(selection.read_text())["capabilities"]
+            self.assertEqual(set(current["methods"]), set(pins))
+            seen = set()
+            for name, pair in current["methods"].items():
+                self.assertLessEqual(set(pair["metadata"]["requires"]), seen)
+                seen.add(name)
+            with self.subTest(criteria=task):
+                self.assertEqual(reply["modifiedArgs"]["prompt"].count(guidance),
+                                 int(task in ("ai-suitability", "independent-review")))
+        # A renamed function can reach a reviewer unchanged and still fail the contract.
+        candidate = "def validate(packet, expected):\n    return False"
+        review = dict(args, prompt="ai4x independent-review\nReview against:\n" + criteria +
+                      "\nCandidate:\n" + candidate)
+        received = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
+        self.assertTrue(received.endswith(review["prompt"]))
+        # Equivalent Markdown destinations must not change the transfer contract.
+        profile = repo / ".ai4x/agent/critical-reviewer/ROLE.md"
+        original_profile = profile.read_text()
+        link = "](cap/contradiction-detection.md)"
+        self.assertIn(link, original_profile)
+        variants = ("./cap/", "cap/./", "../critical-reviewer/cap/")
+        for prefix in variants:
+            with self.subTest(link=prefix):
+                alternate = f"]({prefix}contradiction-detection.md)"
+                profile.write_text(original_profile.replace(link, alternate))
+                changed = call("task", toolArgs=review)["modifiedArgs"]["prompt"]
+                self.assertEqual(changed, received.replace(link, alternate))
+        source = repo / ".ai4x/agent/critical-reviewer/cap/contradiction-detection.meta.json"
+        saved = source.read_bytes()
+        source.write_bytes(b"{}")
+        with self.subTest(link="broken metadata"):
+            self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        source.write_bytes(saved)
+        # A profile can still require a method after its pin was deleted.
+        manifest = profile.with_name("cap.compose.json")
+        original_manifest = manifest.read_bytes()
+        incomplete = json.loads(original_manifest)
+        del incomplete["capabilities"]["contradiction-detection"]
+        manifest.write_text(json.dumps(incomplete))
+        for prefix in variants:
+            with self.subTest(missing_selection=prefix):
+                reference = original_profile.replace(link, "][check]")
+                profile.write_text(reference + f"\n[check]: <{prefix}contradiction-detection.md#purpose>\n")
+                self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        manifest.write_bytes(original_manifest)
+        profile.write_text(original_profile)
+        rules.unlink()
+        with self.subTest(criteria="missing"):
+            self.assertEqual(call("task", toolArgs=review).get("permissionDecision"), "deny")
+        self.assertIn("modifiedArgs", call("task"))
+        rules.write_text(guidance)
+        requirements = repo / ".ai4x/agent/requirements/ROLE.md"
+        original = requirements.read_text()
+        requirements.write_text(original.replace("](../../", "](./../../"))
+        brief = dict(args, prompt="ai4x refinement\nRefine an idea.")
+        prompt = call("task", toolArgs=brief)["modifiedArgs"]["prompt"]
+        for path in ("coordination/work-management.md", "governance/quality/requirements.md"):
+            with self.subTest(requirements=path):
+                self.assertIn((repo / ".ai4x" / path).read_text(), prompt)
+        requirements.write_text(original)
+        # Bound the project packet, excluding the notice and caller's brief.
+        context = received.split("\n\n", 1)[1].removesuffix("\n\n" + review["prompt"])
+        padding = 32768 - len(context.encode("utf-8"))
+        self.assertGreaterEqual(padding, 2)
+        rules.write_text(guidance + "ü" + "x" * (padding - 2))
+        self.assertIn("modifiedArgs", call("task", toolArgs=review))
+        with rules.open("a") as out:
+            out.write("x")
+        self.assertEqual(call("task", toolArgs=review)["permissionDecision"], "deny")
+        rules.write_text(guidance)
 
     def test_agent_guidance_is_self_contained(self):
         repo = self.fresh("guidance")
@@ -675,6 +736,12 @@ class SpawnTest(unittest.TestCase):
         empty = ".ai4x/agent/testing/cap.compose.json"
         with self.assertRaises(ValueError):
             project(lambda name: '{"capabilities": {}}' if name == empty else (ROOT / name).read_text())
+
+        selection = ".ai4x/agent/critical-reviewer/cap.compose.json"
+        incomplete = json.loads((ROOT / selection).read_text())
+        del incomplete["capabilities"]["contradiction-detection"]
+        with self.assertRaisesRegex(ValueError, "contradiction-detection"):
+            project(lambda name: json.dumps(incomplete) if name == selection else (ROOT / name).read_text())
 
     def status(self, repo, error=None, args=()):
         before = snapshot(repo)
