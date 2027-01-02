@@ -82,6 +82,14 @@ Suppose you ask which requirement needs clarification *before* writing test case
 
 The reader controls the order of its own work. The host still chooses whether to call it and how to use the result. Check the actual calls, the response and what remained untouched when evaluating a host. Repeat those checks when a host or its integration changes. If a necessary check fails, the person needs to know what is missing before relying on the result.
 
+### What if the destination changes?
+
+Imagine asking an agent to edit a paragraph and create a second file. Both paths look safe. Just before the first edit, another process creates a link at the empty second path. The link points into a different checkout. In [our experiment](https://github.com/normenmueller/ai4X/pull/319#loss-of-control-during-a-request), the editor changed files in both checkouts. The path stayed the same while its destination changed. This is a [time-of-check to time-of-use race (TOCTOU, CWE-367)](https://cwe.mitre.org/data/definitions/367.html).
+
+One approach is to prepare both changes in a private copy. A separate component checks the entire request before it lets any changes reach the assigned checkout. If either destination is outside that checkout, both files should stay untouched. The aim is to let the agent finish without asking you to approve each file.
+
+In a second trial, checking again before copying the files caught the changed destination. A path can still change after the last check. In a separate test, we interrupted the transfer after the first file. A reader saw the new first file alongside the old second file. An error message alone cannot tell you whether it is safe to try again. [The worktree protection study](https://github.com/normenmueller/ai4X/issues/231) examines how to keep control through the last write and how to tell what happened after an interruption.
+
 ## Repository entry points
 
 ai4X maintains its own [shared entry](../../../AGENTS.md) and [Copilot supplement](../../../.github/copilot-instructions.md). In a new primary session both clients first read the same three files in order with one command. Only then does a greeting lead to the repository reader and a task to `--prepare`. This repeats the three texts on a new task but keeps competing commands out of the first step. The [repository reader](../../../utl/repository/session-binding.py) verifies the checkout and resolves the return point through GitHub. Generated projects use a local handoff. Both apply the [same standard for specialist work](operating-model.md#how-ai4x-applies-the-same-principle).
